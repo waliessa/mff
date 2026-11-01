@@ -1,0 +1,144 @@
+/* Bootstrap 5 Entry Point */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+/* Mehnaz Fatima Foundation
+   Website Design System
+*/
+
+:root {
+    /* Brand Colors */
+    --mff-orange: #EF7F2E;
+    --mff-green: #2AAC59;
+
+    /* Text */
+    --mff-heading: #212529;
+    --mff-text: #343A40;
+    --mff-muted: #6C757D;
+
+    /* Backgrounds */
+    --mff-white: #FFFFFF;
+    --mff-bg: #F8F5F1;
+    --mff-soft-green: #E7ECE8;
+    --mff-border: #DEE2E6;
+
+    /* Typography */
+    --mff-font: 'Inter', system-ui, -apple-system,
+                'Segoe UI', Arial, sans-serif;
+
+    --mff-body-size: 16px;
+    --mff-body-line-height: 1.7;
+    --mff-paragraph-spacing: 16px;
+
+    --bs-body-font-family: var(--mff-font);
+    --bs-body-color: var(--mff-text);
+    --bs-body-bg: var(--mff-white);
+    --bs-primary: var(--mff-orange);
+    --bs-success: #187A3C;
+}
+
+body {
+    font-family: var(--mff-font);
+    font-size: var(--mff-body-size);
+    font-weight: 400;
+    line-height: var(--mff-body-line-height);
+    color: var(--mff-text);
+    background: var(--mff-white);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--mff-heading);
+    font-family: var(--mff-font);
+    letter-spacing: -0.02em;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+h1 {
+    font-size: 40px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 32px;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+h3 {
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 600;
+}
+
+h4 {
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+p {
+    margin-bottom: var(--mff-paragraph-spacing);
+    line-height: var(--mff-body-line-height);
+}
+
+ul, ol {
+    padding-left: 24px;
+    margin-bottom: 16px;
+}
+
+li {
+    margin-bottom: 8px;
+    line-height: 1.7;
+}
+
+a {
+    color: #187A3C;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #125C2D;
+    text-decoration: underline;
+}
+
+.btn-primary {
+    background-color: var(--mff-orange);
+    border-color: var(--mff-orange);
+    color: #212529;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #D96B1D;
+    border-color: #D96B1D;
+    color: #212529;
+}
+
+.btn-success {
+    background-color: #187A3C;
+    border-color: #187A3C;
+    color: #FFFFFF;
+}
+
+.section {
+    padding-block: 72px;
+}
+
+.section-soft {
+    background-color: var(--mff-bg);
+}
+
+.text-muted {
+    color: var(--mff-muted);
+}
+
+@media (max-width: 767.98px) {
+    h1 { font-size: 30px; }
+    h2 { font-size: 26px; }
+    h3 { font-size: 21px; }
+
+    .section {
+        padding-block: 44px;
+    }
+}
