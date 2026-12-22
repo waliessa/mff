@@ -34,7 +34,6 @@ test('downloads page responds with 200 ok and displays active forms and document
 
 test('legacy URLs redirect to /downloads', function () {
     $this->get('/download')->assertRedirect('/downloads');
-    $this->get('/reports')->assertRedirect('/downloads');
     $this->get('/documents')->assertRedirect('/downloads');
     $this->get('/resources/downloads')->assertRedirect('/downloads');
 });

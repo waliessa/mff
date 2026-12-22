@@ -27,6 +27,7 @@ class AcademicCalendarController extends Controller
         $today = Carbon::today();
         $upcomingEvents = $allEvents->filter(function (AcademicEvent $event) use ($today) {
             $end = $event->end_date ?? $event->start_date;
+
             return $end->greaterThanOrEqualTo($today);
         })->take(6)->values();
 

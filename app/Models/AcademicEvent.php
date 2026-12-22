@@ -16,11 +16,17 @@ class AcademicEvent extends Model
     use HasFactory;
 
     public const CATEGORY_ACADEMIC = 'academic';
+
     public const CATEGORY_HOLIDAY = 'holiday';
+
     public const CATEGORY_EXAM = 'exam';
+
     public const CATEGORY_SPORTS = 'sports';
+
     public const CATEGORY_MEETING = 'meeting';
+
     public const CATEGORY_CELEBRATION = 'celebration';
+
     public const CATEGORY_ADMISSION = 'admission';
 
     protected $guarded = [];
@@ -156,14 +162,14 @@ class AcademicEvent extends Model
         }
 
         if ($this->start_date->isSameMonth($this->end_date)) {
-            return $this->start_date->format('M d') . ' – ' . $this->end_date->format('d, Y');
+            return $this->start_date->format('M d').' – '.$this->end_date->format('d, Y');
         }
 
         if ($this->start_date->isSameYear($this->end_date)) {
-            return $this->start_date->format('M d') . ' – ' . $this->end_date->format('M d, Y');
+            return $this->start_date->format('M d').' – '.$this->end_date->format('M d, Y');
         }
 
-        return $this->start_date->format('M d, Y') . ' – ' . $this->end_date->format('M d, Y');
+        return $this->start_date->format('M d, Y').' – '.$this->end_date->format('M d, Y');
     }
 
     public function getFormattedTimingAttribute(): ?string
@@ -179,7 +185,7 @@ class AcademicEvent extends Model
         $formatted = Carbon::parse($this->start_time)->format('g:i A');
 
         if (filled($this->end_time)) {
-            $formatted .= ' – ' . Carbon::parse($this->end_time)->format('g:i A');
+            $formatted .= ' – '.Carbon::parse($this->end_time)->format('g:i A');
         }
 
         return $formatted;
@@ -208,6 +214,6 @@ class AcademicEvent extends Model
             return asset($this->attachment_path);
         }
 
-        return asset('storage/' . ltrim($this->attachment_path, '/'));
+        return asset('storage/'.ltrim($this->attachment_path, '/'));
     }
 }

@@ -36,7 +36,7 @@ class AcademicEventFactory extends Factory
 
         return [
             'title' => rtrim($title, '.'),
-            'slug' => Str::slug($title) . '-' . Str::random(5),
+            'slug' => Str::slug($title).'-'.Str::random(5),
             'category' => fake()->randomElement($categories),
             'description' => fake()->paragraph(),
             'start_date' => $startDate->format('Y-m-d'),

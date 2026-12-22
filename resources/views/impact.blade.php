@@ -215,7 +215,7 @@
     <!-- Main Content Area -->
     <main class="flex-1">
         <!-- ================= SECTION 1: HERO & BREADCRUMB BANNER WITH IMAGE ================= -->
-        <section class="relative bg-slate-900 text-white overflow-hidden py-8 sm:py-10 lg:py-12 border-b border-slate-800">
+        <section class="relative bg-slate-900 text-white overflow-hidden py-5 sm:py-6 lg:py-7 border-b border-slate-800">
             <!-- Background Image -->
             <img
                 src="{{ $heroBgImage }}"
@@ -223,28 +223,33 @@
                 class="absolute inset-0 w-full h-full object-cover object-center"
             >
             <!-- Ambient Gradient Overlay (Balanced for high image visibility & sharp text legibility) -->
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-900/50 to-slate-950/35 pointer-events-none"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-25"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-900/45 to-slate-950/20 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-20"></div>
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Breadcrumb Trail (Matching Home / Impact in design) -->
-                <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-slate-300/90 mb-3 font-medium" aria-label="Breadcrumb">
-                    <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 text-white hover:text-slate-200 transition-colors !no-underline">
-                        <svg class="w-3.5 h-3.5 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span class="text-white">Home</span>
-                    </a>
-                    <span class="text-slate-400">/</span>
-                    <span class="text-white font-semibold">Impact</span>
-                </nav>
+                <!-- Breadcrumb Text Box with Soft Black/Gray Gradient Background -->
+                <div class="max-w-2xl bg-gradient-to-r from-black/80 via-slate-900/50 to-transparent rounded-xl px-4 sm:px-5 py-3 sm:py-4 space-y-2 text-left">
+                    <!-- Breadcrumbs Navigation -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <nav class="inline-flex items-center gap-1.5 text-xs text-slate-200 px-2.5 py-1 rounded-md bg-gradient-to-r from-black/80 via-slate-900/60 to-black/30 border border-white/15 font-medium drop-shadow-xs" aria-label="Breadcrumb">
+                            <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 text-white hover:text-[#EF7F2E] transition-colors !no-underline drop-shadow-xs">
+                                <svg class="w-3.5 h-3.5 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                </svg>
+                                <span class="text-white">Home</span>
+                            </a>
+                            <svg class="w-3 h-3 text-slate-300 drop-shadow-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                            <span class="text-[#EF7F2E] font-semibold drop-shadow-xs">Impact</span>
+                        </nav>
+                    </div>
 
-                <!-- Page Headline & Subtitle -->
-                <div class="max-w-3xl">
-                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight leading-tight drop-shadow-sm">
+                    <!-- Page Headline & Subtitle -->
+                    <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
                         {{ $siteSettings?->impact_hero_title ?: 'Our Impact' }}
                     </h1>
-                    <p class="mt-2 sm:mt-2.5 text-xs sm:text-sm text-slate-100/95 leading-relaxed font-normal max-w-2xl drop-shadow-xs">
+                    <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal drop-shadow-xs max-w-xl">
                         {{ $siteSettings?->impact_hero_subtitle ?: 'At Mehnaz Fatima School, our impact goes beyond classrooms. We take pride in the growth of our students, the achievements of our teachers, and the difference we make in our community.' }}
                     </p>
                 </div>

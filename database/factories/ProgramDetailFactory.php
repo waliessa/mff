@@ -20,6 +20,7 @@ class ProgramDetailFactory extends Factory
             'title' => fake()->sentence(3),
             'subtitle' => fake()->sentence(4),
             'content' => fake()->paragraphs(2, true),
+            'description_items' => null,
             'layout_style' => fake()->randomElement(['image_right', 'image_left', 'multi_image_grid']),
             'image' => '/images/cause-education.jpg',
             'images' => [

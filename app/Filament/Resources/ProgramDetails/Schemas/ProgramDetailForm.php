@@ -71,6 +71,51 @@ class ProgramDetailForm
                                 ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, collapsible details, and media.</span>')),
                         ]),
 
+                    Section::make('Collapsible Description Tabs')
+                        ->description('Add repeatable description items rendered as collapsible tabs inside this program detail section.')
+                        ->icon(Heroicon::OutlinedQueueList)
+                        ->schema([
+                            Repeater::make('description_items')
+                                ->label('Description Tabs')
+                                ->schema([
+                                    TextInput::make('title')
+                                        ->label('Tab Title')
+                                        ->placeholder('e.g. Overview, Objectives, Eligibility')
+                                        ->required()
+                                        ->maxLength(255)
+                                        ->columnSpanFull(),
+
+                                    RichEditor::make('content')
+                                        ->label('Description Content')
+                                        ->toolbarButtons([
+                                            ['undo', 'redo'],
+                                            ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                            ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                            ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                            ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                            ['bulletList', 'orderedList'],
+                                            ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                            ['link', 'attachFiles', 'table', 'grid'],
+                                        ])
+                                        ->fileAttachmentsDisk('public')
+                                        ->fileAttachmentsDirectory('programs/details/descriptions')
+                                        ->fileAttachmentsVisibility('public')
+                                        ->customTextColors()
+                                        ->resizableImages()
+                                        ->stickyToolbar()
+                                        ->placeholder('Write detailed description content for this collapsible tab...')
+                                        ->required()
+                                        ->columnSpanFull(),
+                                ])
+                                ->defaultItems(0)
+                                ->collapsible()
+                                ->collapsed()
+                                ->reorderable()
+                                ->itemLabel(fn (array $state): ?string => filled($state['title'] ?? null) ? $state['title'] : 'New Description Tab')
+                                ->addActionLabel('Add Description Tab')
+                                ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Each item renders as a collapsible tab on the frontend. All tabs start collapsed and visitors can open multiple tabs at once.</span>')),
+                        ]),
+
                     Section::make('Media & Multi-Image Layouts')
                         ->description('Upload single or multiple images and select how they are displayed.')
                         ->icon(Heroicon::OutlinedPhoto)
@@ -81,6 +126,7 @@ class ProgramDetailForm
                                     'image_right' => 'Content Left + Single Image Right (Offset Yellow Card)',
                                     'image_left' => 'Single Image Left (Offset Yellow Card) + Content Right',
                                     'multi_image_grid' => 'Content Left + 2x2 Multi-Image Grid (Offset Yellow Card)',
+                                    'multi_image_grid_left' => '2x2 Multi-Image Grid Left (Offset Yellow Card) + Content Right',
                                     'single_image' => 'Full-Width Showcase Image (Offset Yellow Card)',
                                     'content_only' => 'Content Only (No Media / Clean Typography)',
                                 ])
@@ -109,7 +155,7 @@ class ProgramDetailForm
                                         ->directory('programs/details/gallery')
                                         ->visibility('public')
                                         ->maxSize(20480)
-                                        ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Upload 2 to 4 photos for the multi-image grid style.</span>')),
+                                        ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Upload 2 to 4 photos for the left or right 2x2 multi-image grid styles.</span>')),
                                 ]),
                         ]),
 

@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -141,6 +142,132 @@ class ManageSettings extends Page
                                                     ->maxSize(1024)
                                                     ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Browser tab favicon icon (ICO, PNG, SVG up to 1MB).</span>')),
                                             ]),
+                                    ]),
+                            ]),
+
+                        Tab::make('Theme Options')
+                            ->icon(Heroicon::OutlinedSparkles)
+                            ->schema([
+                                Section::make('Breadcrumb & Page Header Banners')
+                                    ->description('Upload custom background photos for breadcrumb hero banners on public pages.')
+                                    ->icon(Heroicon::OutlinedPhoto)
+                                    ->collapsible()
+                                    ->schema([
+                                        Grid::make(2)
+                                            ->schema([
+                                                FileUpload::make('video_gallery_hero_bg_image')
+                                                    ->label('Video Gallery Breadcrumb Image')
+                                                    ->image()
+                                                    ->imageEditor()
+                                                    ->disk('public')
+                                                    ->directory('banners/video-gallery')
+                                                    ->visibility('public')
+                                                    ->maxSize(10240)
+                                                    ->helperText('Background image for /video-gallery breadcrumb banner.'),
+
+                                                FileUpload::make('gallery_hero_bg_image')
+                                                    ->label('Photo Gallery Breadcrumb Image')
+                                                    ->image()
+                                                    ->imageEditor()
+                                                    ->disk('public')
+                                                    ->directory('banners/photo-gallery')
+                                                    ->visibility('public')
+                                                    ->maxSize(10240)
+                                                    ->helperText('Background image for /gallery breadcrumb banner.'),
+                                            ]),
+                                    ]),
+
+                                Section::make('Statistics Section (Under Hero Slider)')
+                                    ->description('Configure the statistics counter cards displayed directly beneath the homepage hero slider.')
+                                    ->icon(Heroicon::OutlinedChartBarSquare)
+                                    ->schema([
+                                        Toggle::make('stats_section_is_active')
+                                            ->label('Enable Statistics Section Under Slider')
+                                            ->helperText('Toggle to display or hide the statistics section on the homepage.')
+                                            ->default(true),
+
+                                        Grid::make(2)
+                                            ->schema([
+                                                TextInput::make('stats_section_kicker')
+                                                    ->label('Section Subtitle / Kicker')
+                                                    ->placeholder('e.g. Statistics')
+                                                    ->default('Statistics'),
+
+                                                TextInput::make('stats_section_title')
+                                                    ->label('Section Title')
+                                                    ->placeholder('e.g. Some Statistics About MFF')
+                                                    ->default('Some Statistics About MFF'),
+                                            ]),
+
+                                        Textarea::make('stats_section_description')
+                                            ->label('Section Description (Optional)')
+                                            ->placeholder('Optional short subtitle text displayed under the section title...')
+                                            ->rows(2),
+
+                                        Repeater::make('stats')
+                                            ->label('Statistics Cards')
+                                            ->addActionLabel('Add Statistic Card')
+                                            ->reorderableWithButtons()
+                                            ->collapsible()
+                                            ->itemLabel(fn (array $state): ?string => ($state['label'] ?? null) ? ($state['value'] ?? '').' — '.($state['label'] ?? '') : 'New Statistic Card')
+                                            ->schema([
+                                                Grid::make(3)
+                                                    ->schema([
+                                                        TextInput::make('value')
+                                                            ->label('Counter Value')
+                                                            ->placeholder('e.g. 30 +, 900 +, 40+, 700+')
+                                                            ->required()
+                                                            ->helperText('Number animates starting from 0 on website load.'),
+
+                                                        TextInput::make('label')
+                                                            ->label('Card Label / Title')
+                                                            ->placeholder('e.g. Classrooms, Alumni, Teachers, Students')
+                                                            ->required(),
+
+                                                        Select::make('icon')
+                                                            ->label('Card Icon')
+                                                            ->options([
+                                                                'building' => 'Building / Classrooms (School)',
+                                                                'graduation-cap' => 'Graduation Cap / Alumni',
+                                                                'teachers' => 'Teachers / Educators Group',
+                                                                'students' => 'Students / Youth (Two People)',
+                                                                'book-open' => 'Open Book (Education)',
+                                                                'academic-cap' => 'Academic Cap',
+                                                                'award' => 'Award / Medal',
+                                                                'heart' => 'Heart / Special Needs Care',
+                                                                'users' => 'Users / Community Group',
+                                                                'globe' => 'Globe / Regional Outreach',
+                                                                'trophy' => 'Trophy / Excellence',
+                                                                'smile' => 'Happy Smiles / Wellbeing',
+                                                            ])
+                                                            ->searchable()
+                                                            ->default('building')
+                                                            ->required(),
+                                                    ]),
+
+                                                Grid::make(3)
+                                                    ->schema([
+                                                        ColorPicker::make('icon_color')
+                                                            ->label('Icon Color')
+                                                            ->default('#EF7F2E')
+                                                            ->helperText('Color of the icon inside the circular badge.'),
+
+                                                        ColorPicker::make('card_theme_color')
+                                                            ->label('Card Theme / Accent Color')
+                                                            ->default('#EF7F2E')
+                                                            ->helperText('Card accent color for circle background tint and hover border.'),
+
+                                                        ColorPicker::make('card_bg_color')
+                                                            ->label('Card Background Color')
+                                                            ->default('#ffffff')
+                                                            ->helperText('Card background color (defaults to white).'),
+                                                    ]),
+
+                                                Toggle::make('is_active')
+                                                    ->label('Active on Website')
+                                                    ->default(true),
+                                            ])
+                                            ->defaultItems(4),
                                     ]),
                             ]),
 

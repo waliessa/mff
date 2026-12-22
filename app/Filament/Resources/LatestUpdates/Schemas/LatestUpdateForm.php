@@ -160,6 +160,7 @@ class LatestUpdateForm
                                 ->directory('updates/images')
                                 ->image()
                                 ->imageEditor()
+                                ->imageEditorMode(2)
                                 ->helperText('Recommended aspect ratio 16:10 or 16:9.'),
                         ]),
 

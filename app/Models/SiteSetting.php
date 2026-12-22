@@ -20,6 +20,7 @@ class SiteSetting extends Model
         return [
             'social_links' => 'array',
             'stats' => 'array',
+            'stats_section_is_active' => 'boolean',
             'impact_metrics' => 'array',
             'turnstile_enabled' => 'boolean',
             'about_history_is_active' => 'boolean',
@@ -77,11 +78,15 @@ class SiteSetting extends Model
                 ['platform' => 'linkedin', 'label' => 'LinkedIn', 'url' => 'https://linkedin.com', 'is_active' => true],
                 ['platform' => 'youtube', 'label' => 'YouTube', 'url' => 'https://youtube.com', 'is_active' => true],
             ],
+            'stats_section_is_active' => true,
+            'stats_section_kicker' => 'Statistics',
+            'stats_section_title' => 'Some Statistics About MFF',
+            'stats_section_description' => null,
             'stats' => [
-                ['label' => 'Students Enrolled', 'value' => '1,500+'],
-                ['label' => 'Children Supported', 'value' => '3,200+'],
-                ['label' => 'Years of Service', 'value' => '25+'],
-                ['label' => 'Educators & Therapists', 'value' => '120+'],
+                ['label' => 'Classrooms', 'value' => '30 +', 'icon' => 'building', 'icon_color' => '#EF7F2E', 'card_theme_color' => '#EF7F2E', 'card_bg_color' => '#ffffff', 'is_active' => true],
+                ['label' => 'Alumni', 'value' => '900 +', 'icon' => 'graduation-cap', 'icon_color' => '#EF7F2E', 'card_theme_color' => '#EF7F2E', 'card_bg_color' => '#ffffff', 'is_active' => true],
+                ['label' => 'Teachers', 'value' => '40+', 'icon' => 'teachers', 'icon_color' => '#EF7F2E', 'card_theme_color' => '#EF7F2E', 'card_bg_color' => '#ffffff', 'is_active' => true],
+                ['label' => 'Students', 'value' => '700+', 'icon' => 'students', 'icon_color' => '#EF7F2E', 'card_theme_color' => '#EF7F2E', 'card_bg_color' => '#ffffff', 'is_active' => true],
             ],
             'impact_title' => 'Our Impact',
             'impact_subtitle' => "For over 15 years, we've been transforming lives through education. Here's the measurable impact we've made in our communities.",
@@ -316,6 +321,48 @@ class SiteSetting extends Model
             }
 
             return Storage::disk('public')->url($this->team_hero_bg_image);
+        }
+
+        return $this->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+    }
+
+    public function getVideoGalleryHeroBgImageUrlAttribute(): string
+    {
+        if (filled($this->video_gallery_hero_bg_image)) {
+            if (str_starts_with($this->video_gallery_hero_bg_image, 'http://') || str_starts_with($this->video_gallery_hero_bg_image, 'https://')) {
+                return $this->video_gallery_hero_bg_image;
+            }
+
+            if (Storage::disk('public')->exists($this->video_gallery_hero_bg_image)) {
+                return Storage::disk('public')->url($this->video_gallery_hero_bg_image);
+            }
+
+            if (file_exists(public_path($this->video_gallery_hero_bg_image))) {
+                return asset($this->video_gallery_hero_bg_image);
+            }
+
+            return Storage::disk('public')->url($this->video_gallery_hero_bg_image);
+        }
+
+        return $this->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+    }
+
+    public function getGalleryHeroBgImageUrlAttribute(): string
+    {
+        if (filled($this->gallery_hero_bg_image)) {
+            if (str_starts_with($this->gallery_hero_bg_image, 'http://') || str_starts_with($this->gallery_hero_bg_image, 'https://')) {
+                return $this->gallery_hero_bg_image;
+            }
+
+            if (Storage::disk('public')->exists($this->gallery_hero_bg_image)) {
+                return Storage::disk('public')->url($this->gallery_hero_bg_image);
+            }
+
+            if (file_exists(public_path($this->gallery_hero_bg_image))) {
+                return asset($this->gallery_hero_bg_image);
+            }
+
+            return Storage::disk('public')->url($this->gallery_hero_bg_image);
         }
 
         return $this->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');

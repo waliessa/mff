@@ -43,12 +43,13 @@ class ProgramDetailsTable
                     ->label('Layout')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'multi_image_grid' => 'info',
+                        'multi_image_grid', 'multi_image_grid_left' => 'info',
                         'image_left' => 'success',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'multi_image_grid' => '2x2 Grid',
+                        'multi_image_grid_left' => '2x2 Grid Left',
                         'image_left' => 'Image Left',
                         'image_right' => 'Image Right',
                         default => 'Single Image',

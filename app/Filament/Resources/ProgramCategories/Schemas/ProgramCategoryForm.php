@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ProgramCategories\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -51,6 +52,22 @@ class ProgramCategoryForm
                             ->rows(3)
                             ->maxLength(500)
                             ->columnSpanFull(),
+
+                        Select::make('icon')
+                            ->label('Category Icon')
+                            ->options([
+                                'education' => '🎓 Inclusive Education / Academic Cap',
+                                'rehabilitation' => '♿ Rehabilitation & Inclusive Care',
+                                'montessori' => '👶 Early Childhood & Montessori',
+                                'pbl' => '📖 Middle School & Project Learning',
+                                'heart' => '❤️ Compassion & Community Care',
+                                'sports' => '🏃 Health, Sports & Physical Therapy',
+                                'community' => '👥 Community Engagement & Support',
+                            ])
+                            ->default('education')
+                            ->searchable()
+                            ->columnSpanFull()
+                            ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Featured icon displayed on the homepage category cards.</span>')),
 
                         FileUpload::make('banner_image')
                             ->label('Default Category Breadcrumb Banner Photo')

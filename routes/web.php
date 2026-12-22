@@ -1,22 +1,29 @@
 <?php
 
+use App\Filament\Pages\ManageDatabaseBackups;
 use App\Http\Controllers\AcademicCalendarController;
 use App\Http\Controllers\AccreditationController;
 use App\Http\Controllers\AchievementAwardController;
+use App\Http\Controllers\AlumniController;
+use App\Http\Controllers\AnnualReportController;
+use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomPageController;
+use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\LatestUpdateController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\OrganogramController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\SchoolFacilityController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\VideoGalleryController;
 use App\Http\Controllers\VolunteerController;
 use App\Models\AboutPillar;
 use App\Models\Accreditation;
-use App\Models\AnnualReport;
 use App\Models\CallToAction;
 use App\Models\HistoryMilestone;
 use App\Models\ImpactMetric;
@@ -27,10 +34,10 @@ use App\Models\LatestUpdate;
 use App\Models\Partner;
 use App\Models\Post;
 use App\Models\Program;
+use App\Models\ProgramCategory;
 use App\Models\Slider;
+use App\Services\DatabaseBackupService;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 Route::get('/', function () {
     $sliders = rescue(
@@ -39,15 +46,49 @@ Route::get('/', function () {
         false
     );
 
+    $programCategories = rescue(
+        fn () => ProgramCategory::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->with([
+                'programs' => fn ($query) => $query->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->with([
+                        'category',
+                        'details' => fn ($q) => $q->where('is_active', true)->orderBy('display_order'),
+                    ]),
+            ])
+            ->get(),
+        collect(),
+        false
+    );
+
     $programs = rescue(
         fn () => Program::query()
-            ->with(['category'])
+            ->with(['category', 'details' => fn ($q) => $q->where('is_active', true)->orderBy('display_order')])
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->get(),
         collect(),
         false
     );
+
+    // If any active programs are not grouped under an active category, attach them to a fallback category
+    $categorizedProgramIds = $programCategories->flatMap(fn ($cat) => $cat->programs->pluck('id'))->all();
+    $orphanPrograms = $programs->whereNotIn('id', $categorizedProgramIds);
+
+    if ($orphanPrograms->isNotEmpty()) {
+        $extraCategory = new ProgramCategory([
+            'name' => 'Educational Programs',
+            'slug' => 'educational-programs',
+            'description' => 'Comprehensive learning and developmental programs tailored for students.',
+            'is_active' => true,
+            'sort_order' => 999,
+        ]);
+        $extraCategory->id = 999999;
+        $extraCategory->setRelation('programs', $orphanPrograms->values());
+        $programCategories->push($extraCategory);
+    }
 
     $impactMetrics = rescue(
         fn () => ImpactMetric::query()->active()->ordered()->get(),
@@ -85,7 +126,7 @@ Route::get('/', function () {
         false
     );
 
-    return view('welcome', compact('sliders', 'programs', 'impactMetrics', 'impactStories', 'involvementOpportunities', 'latestInsights', 'latestUpdates', 'partners'));
+    return view('welcome', compact('sliders', 'programCategories', 'programs', 'impactMetrics', 'impactStories', 'involvementOpportunities', 'latestInsights', 'latestUpdates', 'partners'));
 });
 
 Route::get('/about', function () {
@@ -142,9 +183,16 @@ Route::get('/downloads', [DownloadController::class, 'index'])->name('downloads.
 Route::get('/downloads/{download}/download', [DownloadController::class, 'download'])->name('downloads.download');
 Route::get('/downloads/{download}/view', [DownloadController::class, 'view'])->name('downloads.view');
 Route::redirect('/download', '/downloads');
-Route::redirect('/reports', '/downloads');
+Route::get('/annual-reports', [AnnualReportController::class, 'index'])->name('reports.index');
+Route::redirect('/reports', '/annual-reports');
+Route::redirect('/annual-report', '/annual-reports');
 Route::redirect('/documents', '/downloads');
 Route::redirect('/resources/downloads', '/downloads');
+
+Route::get('/donate', [DonationController::class, 'index'])->name('donate');
+Route::redirect('/donations', '/donate');
+Route::redirect('/donation', '/donate');
+Route::redirect('/give', '/donate');
 
 Route::get('/impact', [ImpactController::class, 'index'])->name('impact');
 Route::redirect('/our-impact', '/impact');
@@ -153,7 +201,17 @@ Route::get('/achievements-and-awards', [AchievementAwardController::class, 'inde
 Route::redirect('/achievements', '/achievements-and-awards');
 Route::redirect('/awards', '/achievements-and-awards');
 
+Route::get('/facilities', [SchoolFacilityController::class, 'index'])->name('facilities.index');
+Route::get('/facilities/{facility:slug}', [SchoolFacilityController::class, 'show'])->name('facilities.show');
+Route::redirect('/school-facilities', '/facilities');
+Route::redirect('/about/facilities', '/facilities');
+Route::redirect('/about/school-facilities', '/facilities');
+
+Route::get('/programs', [ProgramController::class, 'index'])->name('programs.index');
+Route::get('/programs/category/{category:slug}', [ProgramController::class, 'category'])->name('programs.category');
 Route::get('/programs/{program:slug}', [ProgramController::class, 'show'])->name('programs.show');
+Route::redirect('/category/{category:slug}', '/programs/category/{category:slug}');
+Route::redirect('/categories/{category:slug}', '/programs/category/{category:slug}');
 Route::get('/news-and-events', [LatestUpdateController::class, 'index'])->name('updates.index');
 Route::get('/updates', [LatestUpdateController::class, 'index']);
 Route::redirect('/news', '/news-and-events');
@@ -190,32 +248,44 @@ Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 Route::redirect('/contact-us', '/contact');
 
-Route::get('/reports/{annualReport}/download', function (AnnualReport $annualReport) {
-    if (filled($annualReport->file) && Storage::disk('public')->exists($annualReport->file)) {
-        $extension = pathinfo($annualReport->file, PATHINFO_EXTENSION) ?: 'pdf';
-        $filename = 'Annual-Report-'.Str::slug($annualReport->year.'-'.$annualReport->title).'.'.$extension;
+Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+Route::redirect('/image-gallery', '/gallery');
+Route::redirect('/photos', '/gallery');
+Route::redirect('/media/gallery', '/gallery');
 
-        return Storage::disk('public')->download($annualReport->file, $filename);
+Route::get('/video-gallery', [VideoGalleryController::class, 'index'])->name('videos.index');
+Route::redirect('/videos', '/video-gallery');
+Route::redirect('/media/videos', '/video-gallery');
+Route::redirect('/media/video-gallery', '/video-gallery');
+
+Route::get('/alumni', [AlumniController::class, 'index'])->name('alumni.index');
+Route::get('/alumni/register', [AlumniController::class, 'register'])->name('alumni.register');
+Route::post('/alumni/register', [AlumniController::class, 'storeRegistration'])->name('alumni.register.submit');
+Route::redirect('/alumni-registration', '/alumni/register');
+Route::redirect('/alumni-reg', '/alumni/register');
+Route::redirect('/alumnis', '/alumni');
+Route::redirect('/alumni-stories', '/alumni');
+Route::redirect('/our-alumni', '/alumni');
+
+Route::get('/careers', [CareerController::class, 'index'])->name('careers.index');
+Route::get('/careers/{job:slug}', [CareerController::class, 'show'])->name('careers.show');
+Route::post('/careers/{job:slug}/apply', [CareerController::class, 'apply'])->name('careers.apply');
+Route::redirect('/jobs', '/careers');
+Route::redirect('/career', '/careers');
+Route::redirect('/vacancies', '/careers');
+Route::redirect('/careers-archive', '/careers?tab=archived');
+
+Route::get('/reports/{annualReport}/download', [AnnualReportController::class, 'download'])->name('reports.download');
+Route::get('/reports/{annualReport}/view', [AnnualReportController::class, 'view'])->name('reports.view');
+
+// Admin Database Backup Secure Download
+Route::middleware(['auth'])->get('/admin/database-backups/{filename}/download', function (string $filename, DatabaseBackupService $service) {
+    if (! ManageDatabaseBackups::canAccess()) {
+        abort(403, 'Unauthorized access to database backups.');
     }
 
-    if (filled($annualReport->external_url)) {
-        return redirect()->away($annualReport->external_url);
-    }
-
-    abort(404, 'Report document not available.');
-})->name('reports.download');
-
-Route::get('/reports/{annualReport}/view', function (AnnualReport $annualReport) {
-    if (filled($annualReport->file) && Storage::disk('public')->exists($annualReport->file)) {
-        return response()->file(Storage::disk('public')->path($annualReport->file));
-    }
-
-    if (filled($annualReport->external_url)) {
-        return redirect()->away($annualReport->external_url);
-    }
-
-    abort(404, 'Report document not available.');
-})->name('reports.view');
+    return $service->downloadBackup($filename);
+})->name('admin.database-backups.download');
 
 Route::get('/bootstrap-demo', function () {
     return view('bootstrap-demo');

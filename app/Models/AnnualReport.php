@@ -89,4 +89,36 @@ class AnnualReport extends Model
     {
         return $this->title;
     }
+
+    public function getFileFormatAttribute(): string
+    {
+        if (filled($this->file)) {
+            $ext = strtoupper(pathinfo($this->file, PATHINFO_EXTENSION));
+
+            return $ext ?: 'PDF';
+        }
+
+        if (filled($this->external_url)) {
+            return 'ONLINE';
+        }
+
+        return 'PDF';
+    }
+
+    public function getFileSizeAttribute(): ?string
+    {
+        if (filled($this->file) && Storage::disk('public')->exists($this->file)) {
+            $bytes = Storage::disk('public')->size($this->file);
+            if ($bytes >= 1048576) {
+                return round($bytes / 1048576, 1).' MB';
+            }
+            if ($bytes >= 1024) {
+                return round($bytes / 1024, 0).' KB';
+            }
+
+            return $bytes.' B';
+        }
+
+        return null;
+    }
 }

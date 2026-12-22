@@ -96,7 +96,6 @@ test('homepage renders slides with configured overlay style', function () {
     $response->assertOk();
     $response->assertSee('Subtle Overlay Slide');
     $response->assertSee('No Overlay Slide');
-    $response->assertSee('bg-gradient-to-r from-black/75 via-black/35 to-transparent', false);
 });
 
 test('admin can access filament slider list page', function () {

@@ -36,7 +36,7 @@
                         'image_url' => asset('images/slider-1-bg.jpg'),
                         'overlay_style' => 'medium',
                         'primary_button_label' => 'Donate Now',
-                        'primary_button_url' => '#donate',
+                        'primary_button_url' => route('donate'),
                         'secondary_button_label' => 'Learn more about our program',
                         'secondary_button_url' => '#programs',
                     ],
@@ -77,18 +77,9 @@
                     this.startAutoplay();
                 }
             }"
-            class="relative w-full overflow-hidden bg-slate-950 min-h-[520px] sm:min-h-[580px] lg:min-h-[620px] xl:min-h-[660px] flex items-center"
+            class="relative w-full overflow-hidden bg-slate-950 min-h-[520px] sm:min-h-[580px] lg:min-h-[620px] xl:min-h-[660px] flex items-end"
         >
             @foreach ($slides as $index => $slide)
-                @php
-                    $overlay = $slide->overlay_style ?? 'medium';
-                    $overlayClass = match($overlay) {
-                        'subtle' => 'bg-gradient-to-r from-black/75 via-black/35 to-transparent sm:via-black/20 sm:to-transparent',
-                        'dark'   => 'bg-gradient-to-r from-black/95 via-black/75 to-black/35',
-                        'none'   => '',
-                        default  => 'bg-gradient-to-r from-black/85 via-black/50 to-black/15 sm:to-transparent',
-                    };
-                @endphp
                 <div
                     x-show="activeSlide === {{ $index }}"
                     x-cloak
@@ -98,48 +89,46 @@
                     x-transition:leave="transition-opacity ease-in duration-500"
                     x-transition:leave-start="opacity-100"
                     x-transition:leave-end="opacity-0"
-                    class="absolute inset-0 flex items-center"
+                    class="absolute inset-0 flex items-end"
                 >
+                    <!-- Background Image (Raw & Natural, No Color Overlay) -->
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->title }}"
-                        class="absolute inset-0 w-full h-full object-cover object-[center_right] sm:object-center select-none"
+                        class="absolute inset-0 w-full h-full object-cover object-center select-none"
                         style="image-rendering: -webkit-optimize-contrast;"
                         loading="{{ $loop->first ? 'eager' : 'lazy' }}"
                         fetchpriority="{{ $loop->first ? 'high' : 'auto' }}"
                     >
-                    @if ($overlay !== 'none')
-                        <div class="absolute inset-0 {{ $overlayClass }}"></div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent sm:hidden"></div>
-                    @endif
 
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 sm:py-16 relative z-10 {{ $overlay === 'none' ? 'drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]' : '' }}">
-                        <div class="max-w-2xl space-y-5 text-left">
+                    <!-- Caption with Subtle Gradient Background at Lower Third -->
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 pb-8 sm:pb-12 lg:pb-14">
+                        <div class="max-w-lg sm:max-w-xl bg-gradient-to-r from-black/50 via-slate-900/30 to-transparent rounded-2xl p-4 sm:p-5.5 space-y-2.5 sm:space-y-3 text-left transition-all duration-300">
                             @if (!empty($slide->badge))
-                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] sm:text-xs font-medium shadow-sm">
-                                    <span class="inline-flex shrink-0 w-3 h-3 items-center justify-center text-primary text-[#EF7F2E]">
-                                        {!! $slide->badge_icon_svg ?? '<svg class="w-3 h-3 text-primary text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>' !!}
+                                <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/25 backdrop-blur-sm border border-white/20 text-white text-[11px] font-semibold shadow-sm">
+                                    <span class="inline-flex shrink-0 w-3.5 h-3.5 items-center justify-center text-[#EF7F2E]">
+                                        {!! $slide->badge_icon_svg ?? '<svg class="w-3.5 h-3.5 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>' !!}
                                     </span>
-                                    <span class="tracking-wide text-[11px] sm:text-xs">{{ $slide->badge }}</span>
+                                    <span class="tracking-wide text-orange-200">{{ $slide->badge }}</span>
                                 </div>
                             @endif
 
-                            <h1 class="text-2xl sm:text-3xl lg:text-4xl xl:text-[40px] font-bold !text-white leading-tight tracking-tight">
+                            <h1 class="text-base sm:text-lg lg:text-xl font-bold !text-white leading-snug tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                                 {{ $slide->title }}
                             </h1>
 
-                            @if (!empty($slide->description))
-                                <p class="text-sm sm:text-base md:text-lg text-slate-200 font-normal leading-relaxed max-w-xl">
+                            @if (!empty($slide->description) && trim(strtolower($slide->description)) !== trim(strtolower($slide->title)))
+                                <p class="text-xs sm:text-sm text-white/95 font-normal leading-relaxed line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
                                     {{ $slide->description }}
                                 </p>
                             @endif
 
                             @if (!empty($slide->primary_button_label) || !empty($slide->secondary_button_label))
-                                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                                     @if (!empty($slide->primary_button_label))
                                         <a
                                             href="{{ $slide->primary_button_url ?: '#donate' }}"
-                                            class="inline-flex items-center gap-2 bg-[#f97316] hover:bg-[#ea580c] !text-white font-semibold text-sm px-6 py-3 rounded-lg shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 hover:-translate-y-0.5 transition-all !no-underline"
+                                            class="inline-flex items-center gap-2 bg-[#EF7F2E] hover:bg-[#D96B1D] !text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 hover:-translate-y-0.5 transition-all !no-underline"
                                         >
                                             <span>{{ $slide->primary_button_label }}</span>
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -151,10 +140,10 @@
                                     @if (!empty($slide->secondary_button_label))
                                         <a
                                             href="{{ $slide->secondary_button_url ?: '#programs' }}"
-                                            class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 !text-[#ea580c] font-semibold text-sm px-6 py-3 rounded-lg shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all !no-underline"
+                                            class="inline-flex items-center gap-2 {{ empty($slide->primary_button_label) ? 'bg-[#EF7F2E] hover:bg-[#D96B1D] text-white shadow-lg shadow-orange-500/25' : 'bg-black/25 hover:bg-black/40 text-white border border-white/20' }} font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl backdrop-blur-sm hover:-translate-y-0.5 transition-all !no-underline"
                                         >
                                             <span>{{ $slide->secondary_button_label }}</span>
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                             </svg>
                                         </a>
@@ -176,7 +165,7 @@
                                 type="button"
                                 @click="goToSlide({{ $index }})"
                                 class="transition-all duration-300 rounded-full"
-                                :class="activeSlide === {{ $index }} ? 'w-2.5 h-2.5 bg-[#f97316] ring-2 ring-orange-500/50 scale-110' : 'w-2.5 h-2.5 bg-orange-400/40 hover:bg-orange-400/70'"
+                                :class="activeSlide === {{ $index }} ? 'w-7 h-2 bg-[#EF7F2E] shadow-sm shadow-orange-500/50' : 'w-2 h-2 bg-white/40 hover:bg-white/70'"
                                 aria-label="Go to slide {{ $index + 1 }}"
                             ></button>
                         @endforeach
@@ -186,10 +175,10 @@
                     <button
                         type="button"
                         @click="nextSlide()"
-                        class="text-white hover:text-[#f97316] transition-colors p-1 flex items-center justify-center focus:outline-none"
+                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white hover:text-[#EF7F2E] backdrop-blur-sm border border-white/20 transition-all flex items-center justify-center focus:outline-none"
                         aria-label="Next Slide"
                     >
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
                     </button>
@@ -197,186 +186,218 @@
             @endif
         </section>
 
-        <!-- Educational Programs Feature Grid (Core Pillars) -->
+        <!-- Homepage Statistics Counter Section (Under Slider) -->
+        @include('partials.slider-statistics')
+
+        <!-- Educational Programs Feature Grid (Core Pillars & Categories) -->
         <div id="about" class="scroll-mt-24"></div>
-        <section id="beliefs" class="py-10 sm:py-14 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+        <div id="programs" class="scroll-mt-24"></div>
+        <section
+            id="beliefs"
+            class="py-12 sm:py-16 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 transition-colors"
+        >
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                @php
+                    $displayCategories = ($programCategories ?? collect());
+                @endphp
+
                 <!-- Section Header -->
-                <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 space-y-2.5">
+                <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-2.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#2AAC59]"></span>
+                        Academic Pillars &amp; Categories
+                    </div>
                     <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                        We believe in potential of every child
+                        We believe in the potential of every child
                     </h2>
                     <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-                        Comprehensive educational programs designed to meet the diverse needs of every child in our community.
+                        Comprehensive educational, developmental, and inclusive categories tailored to meet the diverse needs of every child in our community.
                     </p>
                 </div>
 
-                <!-- 5 Pillars Card Grid (Dynamic from Database with Fallback) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-                    @forelse ($programs as $prog)
-                        @php
-                            $isGreen = ($prog->color === 'green');
-                            $accentColorClass = $isGreen ? 'text-[#2AAC59]' : 'text-[#EF7F2E]';
-                            $accentBgClass = $isGreen ? 'bg-emerald-500/10 dark:bg-emerald-500/20' : 'bg-orange-500/10 dark:bg-orange-500/20';
-                            $hoverBorderClass = $isGreen ? 'hover:border-[#2AAC59]/40' : 'hover:border-[#EF7F2E]/40';
-                            $hoverTitleClass = $isGreen ? 'group-hover:text-[#2AAC59]' : 'group-hover:text-[#EF7F2E]';
-                        @endphp
+                @if ($displayCategories->isNotEmpty())
+                    <!-- Category Cards Grid (Icon-Driven with Distinct MFF Brand Color Themes, No Images) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
+                        @foreach ($displayCategories as $index => $category)
+                            @php
+                                $isGreen = ($index % 2 === 1);
+
+                                $theme = $isGreen ? [
+                                    'name' => 'green',
+                                    'primary' => '#2AAC59',
+                                    'primaryHover' => '#23924b',
+                                    'topBar' => 'from-[#2AAC59] via-[#34D399] to-[#2AAC59]',
+                                    'bgGradient' => 'from-emerald-50/70 via-white to-white dark:from-emerald-950/20 dark:via-slate-900 dark:to-slate-900',
+                                    'cardBorder' => 'border-emerald-200/90 dark:border-emerald-900/50 hover:border-[#2AAC59] dark:hover:border-emerald-500',
+                                    'cardShadow' => 'hover:shadow-2xl hover:shadow-emerald-500/15',
+                                    'iconBg' => 'bg-gradient-to-br from-[#2AAC59] to-[#1e8a46] text-white shadow-lg shadow-emerald-500/25',
+                                    'categoryBadge' => 'bg-emerald-100/90 text-[#2AAC59] dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800',
+                                    'countBadge' => 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200 border border-emerald-200/70 dark:border-emerald-800/60',
+                                    'disciplineText' => 'text-[#2AAC59]',
+                                    'titleHover' => 'group-hover:text-[#2AAC59]',
+                                    'pill' => 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-emerald-200/80 dark:border-emerald-800/60 hover:border-[#2AAC59]',
+                                    'footerText' => 'text-[#2AAC59]',
+                                    'btn' => 'bg-[#2AAC59] hover:bg-[#23924b] text-white shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/35',
+                                    'highlightBox' => 'bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-200',
+                                    'dot' => 'bg-[#2AAC59]',
+                                ] : [
+                                    'name' => 'orange',
+                                    'primary' => '#EF7F2E',
+                                    'primaryHover' => '#D96B1D',
+                                    'topBar' => 'from-[#EF7F2E] via-[#F59E0B] to-[#EF7F2E]',
+                                    'bgGradient' => 'from-orange-50/70 via-white to-white dark:from-orange-950/20 dark:via-slate-900 dark:to-slate-900',
+                                    'cardBorder' => 'border-orange-200/90 dark:border-orange-900/50 hover:border-[#EF7F2E] dark:hover:border-orange-500',
+                                    'cardShadow' => 'hover:shadow-2xl hover:shadow-orange-500/15',
+                                    'iconBg' => 'bg-gradient-to-br from-[#EF7F2E] to-[#D96B1D] text-white shadow-lg shadow-orange-500/25',
+                                    'categoryBadge' => 'bg-orange-100/90 text-[#EF7F2E] dark:bg-orange-950/80 dark:text-orange-300 border border-orange-200 dark:border-orange-800',
+                                    'countBadge' => 'bg-orange-50 text-orange-900 dark:bg-orange-950/50 dark:text-orange-200 border border-orange-200/70 dark:border-orange-800/60',
+                                    'disciplineText' => 'text-[#EF7F2E]',
+                                    'titleHover' => 'group-hover:text-[#EF7F2E]',
+                                    'pill' => 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-orange-200/80 dark:border-orange-800/60 hover:border-[#EF7F2E]',
+                                    'footerText' => 'text-[#EF7F2E]',
+                                    'btn' => 'bg-[#EF7F2E] hover:bg-[#D96B1D] text-white shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35',
+                                    'highlightBox' => 'bg-orange-50/80 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/60 text-orange-950 dark:text-orange-200',
+                                    'dot' => 'bg-[#EF7F2E]',
+                                ];
+
+                                $progCount = $category->programs->count();
+                                $categoryUrl = route('programs.category', $category->slug);
+                            @endphp
+
+                            <a
+                                href="{{ $categoryUrl }}"
+                                class="group relative bg-gradient-to-b {{ $theme['bgGradient'] }} rounded-3xl border-2 {{ $theme['cardBorder'] }} shadow-sm {{ $theme['cardShadow'] }} hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between !no-underline"
+                            >
+                                <!-- Top Decorative Color Accent Bar -->
+                                <div class="h-1.5 w-full bg-gradient-to-r {{ $theme['topBar'] }}"></div>
+
+                                <div class="p-6 sm:p-8 space-y-5">
+                                    <!-- Header Row: Category Icon & Program Count -->
+                                    <div class="flex items-start justify-between gap-4">
+                                        <!-- Category Featured Icon -->
+                                        <div class="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl {{ $theme['iconBg'] }} flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:rotate-1 transition-all duration-300">
+                                            <x-category-icon :icon="$category->resolved_icon" class="w-8 h-8 sm:w-9 sm:h-9" />
+                                        </div>
+
+                                        <!-- Program Count Badge -->
+                                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold {{ $theme['countBadge'] }} shadow-2xs">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                            </svg>
+                                            <span>{{ $progCount }} {{ Str::plural('Program', $progCount) }}</span>
+                                        </span>
+                                    </div>
+
+                                    <!-- Discipline Label & Category Title -->
+                                    <div class="space-y-1.5 pt-1">
+                                        <span class="inline-block text-xs font-bold uppercase tracking-wider {{ $theme['disciplineText'] }}">
+                                            Specialized Discipline
+                                        </span>
+                                        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight {{ $theme['titleHover'] }} transition-colors leading-tight">
+                                            {{ $category->name }}
+                                        </h3>
+                                    </div>
+
+                                    <!-- Description -->
+                                    <p class="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        {{ $category->description ?: 'Explore specialized academic and developmental programs tailored under ' . $category->name . '.' }}
+                                    </p>
+                                </div>
+
+                                <!-- Card Footer CTA -->
+                                <div class="px-6 sm:px-8 py-5 border-t border-slate-100 dark:border-slate-800/90 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-4">
+                                    <span class="text-xs font-bold {{ $theme['footerText'] }} flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                        <span>View category programs</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </span>
+                                    <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white px-5 py-2.5 rounded-xl {{ $theme['btn'] }} transition-all duration-200 shrink-0">
+                                        <span>View Programs</span>
+                                        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                        </svg>
+                                    </span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @else
+                    <!-- Fallback Static Categories & Pillars (When No Database Records Exist) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
+                        <!-- Orange Card: Inclusive Education -->
                         <a
-                            href="{{ route('programs.show', $prog->slug) }}"
-                            class="group bg-white dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/70 shadow-xs hover:shadow-lg hover:-translate-y-1 {{ $hoverBorderClass }} transition-all duration-300 flex flex-col items-center text-center !no-underline"
+                            href="{{ route('programs.index') }}"
+                            class="group relative bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-orange-950/20 dark:via-slate-900 dark:to-slate-900 rounded-3xl border-2 border-orange-200/90 dark:border-orange-900/50 hover:border-[#EF7F2E] dark:hover:border-orange-500 shadow-sm hover:shadow-2xl hover:shadow-orange-500/15 hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between !no-underline"
                         >
-                            <div class="w-14 h-14 rounded-full {{ $accentBgClass }} {{ $accentColorClass }} flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300 shrink-0">
-                                @if ($prog->icon === 'montessori')
-                                    <!-- Montessori Child Icon -->
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="5" r="2.5" />
-                                        <path d="M12 11c-3 0-5.5 2-5.5 5.5v1h11v-1c0-3.5-2.5-5.5-5.5-5.5z" />
-                                        <path d="M8.5 13.5c-.8.8-1.5 2-1.5 3.5" />
-                                        <path d="M15.5 13.5c.8.8 1.5 2 1.5 3.5" />
-                                    </svg>
-                                @elseif ($prog->icon === 'pbl')
-                                    <!-- Book / Academic Cap Icon -->
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                                        <path d="M12 7v10" />
-                                    </svg>
-                                @elseif ($prog->icon === 'inclusive')
-                                    <!-- Inclusive / Support Icon -->
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="4.5" r="2" />
-                                        <path d="M12 7.5v6" />
-                                        <path d="M7 10h10" />
-                                        <path d="M9 20l3-6.5 3 6.5" />
-                                    </svg>
-                                @elseif ($prog->icon === 'sports')
-                                    <!-- Health / Wellness / Sports Icon -->
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="4" r="2" />
-                                        <path d="M5 9l5-2 4 4 5-3" />
-                                        <path d="M10 13l-2 8" />
-                                        <path d="M14 11l2 3 3 7" />
-                                    </svg>
-                                @elseif ($prog->icon === 'hrd')
-                                    <!-- HRD / Teacher Training Icon -->
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                        <circle cx="9" cy="7" r="4" />
-                                        <circle cx="19" cy="11" r="2" />
-                                        <path d="M19 13v3" />
-                                        <path d="M22 17h-6" />
-                                    </svg>
-                                @else
-                                    <!-- Default Academic Cap Icon -->
-                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 14l9-5-9-5-9 5 9 5z" />
-                                        <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                                    </svg>
-                                @endif
+                            <div class="h-1.5 w-full bg-gradient-to-r from-[#EF7F2E] via-[#F59E0B] to-[#EF7F2E]"></div>
+                            <div class="p-6 sm:p-8 space-y-5">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div class="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-gradient-to-br from-[#EF7F2E] to-[#D96B1D] text-white shadow-lg shadow-orange-500/25 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:rotate-1 transition-all duration-300">
+                                        <x-category-icon icon="education" class="w-8 h-8 sm:w-9 sm:h-9" />
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5 pt-1">
+                                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#EF7F2E]">
+                                        Specialized Discipline
+                                    </span>
+                                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight group-hover:text-[#EF7F2E] transition-colors leading-tight">
+                                        Inclusive Education
+                                    </h3>
+                                </div>
+                                <p class="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Comprehensive inclusive schooling from early childhood through secondary levels, nurturing every learner to achieve their full potential.
+                                </p>
                             </div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white {{ $hoverTitleClass }} transition-colors leading-snug">
-                                {{ $prog->title }}
-                            </h3>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-2.5 line-clamp-3">
-                                {{ $prog->summary }}
-                            </p>
-                            <span class="mt-4 text-[11px] font-semibold {{ $accentColorClass }} inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                                Explore program &rarr;
-                            </span>
+                            <div class="px-6 sm:px-8 py-5 border-t border-slate-100 dark:border-slate-800/90 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-4">
+                                <span class="text-xs font-bold text-[#EF7F2E] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                    <span>Explore programs</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" /></svg>
+                                </span>
+                                <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white px-5 py-2.5 rounded-xl bg-[#EF7F2E] hover:bg-[#D96B1D] shadow-md shadow-orange-500/25 transition-all">
+                                    <span>View Programs</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </span>
+                            </div>
                         </a>
-                    @empty
-                        <!-- Static Fallback: Pillar 1 -->
-                        <div class="group bg-white dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/70 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-[#EF7F2E]/40 transition-all duration-300 flex flex-col items-center text-center">
-                            <div class="w-14 h-14 rounded-full bg-orange-500/10 dark:bg-orange-500/20 text-[#EF7F2E] flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300 shrink-0">
-                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="5" r="2.5" />
-                                    <path d="M12 11c-3 0-5.5 2-5.5 5.5v1h11v-1c0-3.5-2.5-5.5-5.5-5.5z" />
-                                    <path d="M8.5 13.5c-.8.8-1.5 2-1.5 3.5" />
-                                    <path d="M15.5 13.5c.8.8 1.5 2 1.5 3.5" />
-                                </svg>
-                            </div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#EF7F2E] transition-colors leading-snug">
-                                Montessori & Early Childhood
-                            </h3>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-2.5">
-                                Nurturing young minds through child-centered learning approaches that foster independence and creativity.
-                            </p>
-                        </div>
 
-                        <!-- Static Fallback: Pillar 2 -->
-                        <div class="group bg-white dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/70 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-[#2AAC59]/40 transition-all duration-300 flex flex-col items-center text-center">
-                            <div class="w-14 h-14 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-[#2AAC59] flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300 shrink-0">
-                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                                    <path d="M12 7v10" />
-                                </svg>
+                        <!-- Green Card: Rehabilitation & Inclusive Care -->
+                        <a
+                            href="{{ route('programs.index') }}"
+                            class="group relative bg-gradient-to-b from-emerald-50/70 via-white to-white dark:from-emerald-950/20 dark:via-slate-900 dark:to-slate-900 rounded-3xl border-2 border-emerald-200/90 dark:border-emerald-900/50 hover:border-[#2AAC59] dark:hover:border-emerald-500 shadow-sm hover:shadow-2xl hover:shadow-emerald-500/15 hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between !no-underline"
+                        >
+                            <div class="h-1.5 w-full bg-gradient-to-r from-[#2AAC59] via-[#34D399] to-[#2AAC59]"></div>
+                            <div class="p-6 sm:p-8 space-y-5">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div class="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-gradient-to-br from-[#2AAC59] to-[#1e8a46] text-white shadow-lg shadow-emerald-500/25 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:rotate-1 transition-all duration-300">
+                                        <x-category-icon icon="rehabilitation" class="w-8 h-8 sm:w-9 sm:h-9" />
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5 pt-1">
+                                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#2AAC59]">
+                                        Specialized Discipline
+                                    </span>
+                                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight group-hover:text-[#2AAC59] transition-colors leading-tight">
+                                        Rehabilitation &amp; Care
+                                    </h3>
+                                </div>
+                                <p class="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Specialized pediatric therapy, behavioral rehabilitation, and assistive support empowering children with special needs.
+                                </p>
                             </div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#2AAC59] transition-colors leading-snug">
-                                Middle School (AKU-EB PBL)
-                            </h3>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-2.5">
-                                Project-based learning program that develops critical thinking and problem-solving skills.
-                            </p>
-                        </div>
-
-                        <!-- Static Fallback: Pillar 3 -->
-                        <div class="group bg-white dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/70 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-[#EF7F2E]/40 transition-all duration-300 flex flex-col items-center text-center">
-                            <div class="w-14 h-14 rounded-full bg-orange-500/10 dark:bg-orange-500/20 text-[#EF7F2E] flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300 shrink-0">
-                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="4.5" r="2" />
-                                    <path d="M12 7.5v6" />
-                                    <path d="M7 10h10" />
-                                    <path d="M9 20l3-6.5 3 6.5" />
-                                </svg>
+                            <div class="px-6 sm:px-8 py-5 border-t border-slate-100 dark:border-slate-800/90 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-4">
+                                <span class="text-xs font-bold text-[#2AAC59] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                    <span>Explore programs</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" /></svg>
+                                </span>
+                                <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white px-5 py-2.5 rounded-xl bg-[#2AAC59] hover:bg-[#23924b] shadow-md shadow-emerald-500/25 transition-all">
+                                    <span>View Programs</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </span>
                             </div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#EF7F2E] transition-colors leading-snug">
-                                Rehabilitation & Inclusive Education
-                            </h3>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-2.5">
-                                Specialized support for children with special needs, ensuring no child is left behind.
-                            </p>
-                        </div>
-
-                        <!-- Static Fallback: Pillar 4 -->
-                        <div class="group bg-white dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/70 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-[#2AAC59]/40 transition-all duration-300 flex flex-col items-center text-center">
-                            <div class="w-14 h-14 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-[#2AAC59] flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300 shrink-0">
-                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="4" r="2" />
-                                    <path d="M5 9l5-2 4 4 5-3" />
-                                    <path d="M10 13l-2 8" />
-                                    <path d="M14 11l2 3 3 7" />
-                                </svg>
-                            </div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#2AAC59] transition-colors leading-snug">
-                                Health & Physical Education
-                            </h3>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-2.5">
-                                Promoting physical wellness and healthy lifestyle habits among students.
-                            </p>
-                        </div>
-
-                        <!-- Static Fallback: Pillar 5 -->
-                        <div class="group bg-white dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/70 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-[#EF7F2E]/40 transition-all duration-300 flex flex-col items-center text-center">
-                            <div class="w-14 h-14 rounded-full bg-orange-500/10 dark:bg-orange-500/20 text-[#EF7F2E] flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300 shrink-0">
-                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                    <circle cx="9" cy="7" r="4" />
-                                    <circle cx="19" cy="11" r="2" />
-                                    <path d="M19 13v3" />
-                                    <path d="M22 17h-6" />
-                                </svg>
-                            </div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#EF7F2E] transition-colors leading-snug">
-                                Human Resource Development
-                            </h3>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-2.5">
-                                Training and capacity building programs for teachers and education professionals.
-                            </p>
-                        </div>
-                    @endforelse
-                </div>
-
+                        </a>
+                    </div>
+                @endif
             </div>
         </section>
 
@@ -740,7 +761,7 @@
                                 'theme_style' => 'green_soft',
                                 'bullet_points' => ['Teaching Positions', 'Administrative Roles', 'Internship Programs'],
                                 'button_label' => 'Learn more',
-                                'button_url' => '#contact',
+                                'button_url' => url('/careers'),
                             ],
                             (object) [
                                 'title' => 'Corporate Partnership',
@@ -1050,11 +1071,16 @@
                 </div>
 
                 <!-- Centered "View Gallery" Button (MFF Theme Colors - No Blue) -->
+                @php
+                    $galleryBtnUrl = filled($siteSettings?->insights_gallery_button_url) && $siteSettings->insights_gallery_button_url !== 'https://www.youtube.com'
+                        ? $siteSettings->insights_gallery_button_url
+                        : route('videos.index');
+                    $isExternalGalleryUrl = (str_starts_with($galleryBtnUrl, 'http://') || str_starts_with($galleryBtnUrl, 'https://')) && ! str_contains($galleryBtnUrl, request()->getHost());
+                @endphp
                 <div class="text-center">
                     <a
-                        href="{{ $siteSettings?->insights_gallery_button_url ?: 'https://www.youtube.com' }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href="{{ $galleryBtnUrl }}"
+                        @if ($isExternalGalleryUrl) target="_blank" rel="noopener noreferrer" @endif
                         class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#EF7F2E] hover:bg-[#d96b1d] shadow-md shadow-orange-500/20 transition-all !no-underline hover:!no-underline"
                     >
                         <span>{{ $siteSettings?->insights_gallery_button_label ?: 'View Gallery' }}</span>

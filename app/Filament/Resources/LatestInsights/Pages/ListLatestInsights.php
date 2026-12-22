@@ -62,9 +62,24 @@ class ListLatestInsights extends ListRecords
                         'insights_patron_channel_name' => $setting->insights_patron_channel_name ?? 'Mehnaz Fatima Educational Welfare Organization',
                         'insights_gallery_button_label' => $setting->insights_gallery_button_label ?? 'View Gallery',
                         'insights_gallery_button_url' => $setting->insights_gallery_button_url ?? 'https://www.youtube.com',
+                        'video_gallery_hero_bg_image' => $setting->video_gallery_hero_bg_image ?? null,
                     ];
                 })
                 ->form([
+                    Section::make('Video Gallery Breadcrumb & Header Banner')
+                        ->description('Configure the background image displayed in the breadcrumb header banner on the public Video Gallery page.')
+                        ->icon(Heroicon::OutlinedPhoto)
+                        ->schema([
+                            FileUpload::make('video_gallery_hero_bg_image')
+                                ->label('Breadcrumb Banner Background Photo')
+                                ->image()
+                                ->imageEditor()
+                                ->disk('public')
+                                ->directory('insights/banners')
+                                ->visibility('public')
+                                ->maxSize(10240)
+                                ->helperText('Landscape photo (16:9 or 21:9). Displayed behind the Video Gallery breadcrumb and headline.'),
+                        ]),
                     Section::make('Section Header')
                         ->schema([
                             TextInput::make('insights_title')
@@ -159,6 +174,9 @@ class ListLatestInsights extends ListRecords
                     $setting->insights_patron_video_url = $data['insights_patron_video_url'];
                     if (isset($data['insights_patron_video_poster'])) {
                         $setting->insights_patron_video_poster = $data['insights_patron_video_poster'];
+                    }
+                    if (array_key_exists('video_gallery_hero_bg_image', $data)) {
+                        $setting->video_gallery_hero_bg_image = $data['video_gallery_hero_bg_image'];
                     }
                     $setting->insights_patron_channel_name = $data['insights_patron_channel_name'];
                     $setting->insights_gallery_button_label = $data['insights_gallery_button_label'];

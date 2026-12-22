@@ -40,7 +40,7 @@ class AcademicEventsTable
                     ->searchable()
                     ->wrap()
                     ->weight('bold')
-                    ->description(fn (AcademicEvent $record) => $record->location ? '📍 ' . $record->location : null),
+                    ->description(fn (AcademicEvent $record) => $record->location ? '📍 '.$record->location : null),
 
                 TextColumn::make('category')
                     ->label('Category')

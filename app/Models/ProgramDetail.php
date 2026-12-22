@@ -19,6 +19,7 @@ class ProgramDetail extends Model
         'title',
         'subtitle',
         'content',
+        'description_items',
         'layout_style',
         'image',
         'images',
@@ -28,6 +29,7 @@ class ProgramDetail extends Model
     ];
 
     protected $casts = [
+        'description_items' => 'array',
         'images' => 'array',
         'badges' => 'array',
         'is_active' => 'boolean',

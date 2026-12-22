@@ -631,6 +631,7 @@ footer h4 span {
     border-radius: 0.5rem;
     margin-top: 0.75rem;
     margin-bottom: 0.75rem;
+    cursor: zoom-in;
 }
 
 /* Rich Editor Content Formatting for Patron Excerpt & Modal */

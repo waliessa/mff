@@ -99,8 +99,8 @@
         $topbarItems = ($topbarMenu && $topbarMenu->is_active)
             ? $topbarMenu->rootItems
             : ($topbarMenu ? collect() : collect([
-                (object) ['title' => 'Alumni', 'formatted_url' => url('/#alumni'), 'target' => '_self'],
-                (object) ['title' => 'Alumni Registration', 'formatted_url' => url('/#alumni-reg'), 'target' => '_self'],
+                (object) ['title' => 'Alumni', 'formatted_url' => url('/alumni'), 'target' => '_self'],
+                (object) ['title' => 'Alumni Registration', 'formatted_url' => url('/alumni/register'), 'target' => '_self'],
                 (object) ['title' => 'Our Team', 'formatted_url' => url('/our-team'), 'target' => '_self'],
                 (object) ['title' => 'Downloads', 'formatted_url' => url('/downloads'), 'target' => '_self'],
             ]));
@@ -112,7 +112,7 @@
             : ($mainMenu ? collect() : collect());
         $mainCtaItem = ($mainMenu && $mainMenu->is_active)
             ? ($mainMenu->rootItems->firstWhere('is_button', true))
-            : ($mainMenu ? null : (object) ['title' => 'Donate Now', 'formatted_url' => url('/#donate'), 'target' => '_self', 'button_style' => 'primary']);
+            : ($mainMenu ? null : (object) ['title' => 'Donate Now', 'formatted_url' => route('donate'), 'target' => '_self', 'button_style' => 'primary']);
 
         if (! $mainMenu && $mainNavItems->isEmpty()) {
             $mainNavItems = collect([
@@ -129,6 +129,7 @@
                         (object) ['title' => 'Accreditations & Achievements', 'description' => 'SECP, PCP, EAD & regional bodies', 'formatted_url' => route('accreditations.index'), 'target' => '_self'],
                         (object) ['title' => 'Our Team', 'description' => 'Patrons, Board & Leadership', 'formatted_url' => url('/our-team'), 'target' => '_self'],
                         (object) ['title' => 'Organogram', 'description' => 'Our leadership & organizational structure', 'formatted_url' => url('/organogram'), 'target' => '_self'],
+                        (object) ['title' => 'School Facilities', 'description' => 'Therapeutic, athletic & academic spaces', 'formatted_url' => route('facilities.index'), 'target' => '_self'],
                     ]),
                 ],
                 (object) [
@@ -156,7 +157,7 @@
                     'formatted_url' => url('/#involved'),
                     'target' => '_self',
                     'children' => collect([
-                        (object) ['title' => 'Sponsor a Child', 'description' => 'Provide monthly educational scholarships', 'formatted_url' => url('/#donate'), 'target' => '_self'],
+                        (object) ['title' => 'Donate & Sponsor a Child', 'description' => 'Online bank transfer, Raast & QR codes', 'formatted_url' => route('donate'), 'target' => '_self'],
                         (object) ['title' => 'Volunteer Opportunities', 'description' => 'Teach, mentor or support our clinics', 'formatted_url' => url('/volunteer'), 'target' => '_self'],
                         (object) ['title' => 'Corporate Partnerships', 'description' => 'Collaborative CSR initiatives', 'formatted_url' => url('/#contact'), 'target' => '_self'],
                     ]),
@@ -169,7 +170,9 @@
                     'children' => collect([
                         (object) ['title' => 'Academic Calendar', 'description' => 'Key term dates, exams & school holidays', 'formatted_url' => url('/academic-calendar'), 'target' => '_self'],
                         (object) ['title' => 'Forms & Prospectus', 'description' => 'Download registration & syllabus documents', 'formatted_url' => url('/downloads?category=Forms'), 'target' => '_self'],
-                        (object) ['title' => 'Annual Reports', 'description' => 'Transparency and impact metrics', 'formatted_url' => url('/downloads?category=Annual+Report'), 'target' => '_self'],
+                        (object) ['title' => 'Annual Reports', 'description' => 'Transparency and impact metrics', 'formatted_url' => url('/annual-reports'), 'target' => '_self'],
+                        (object) ['title' => 'Photo Gallery', 'description' => 'Campus moments, sports & activities', 'formatted_url' => url('/gallery'), 'target' => '_self'],
+                        (object) ['title' => 'Video Gallery', 'description' => 'Documentaries, student stories & events', 'formatted_url' => route('videos.index'), 'target' => '_self'],
                         (object) ['title' => 'Newsletters & Media', 'description' => 'Quarterly updates & community stories', 'formatted_url' => url('/downloads'), 'target' => '_self'],
                     ]),
                 ],
@@ -385,19 +388,19 @@
     @endif
 
     <!-- Main Navigation Header -->
-    <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 shadow-xs transition-colors z-30 px-4 sm:px-6 lg:px-8">
+    <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 shadow-xs transition-colors z-30 px-2.5 min-[380px]:px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
-            <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
+            <div class="flex items-center justify-between h-14 sm:h-20 gap-1.5 min-[380px]:gap-2 sm:gap-4">
                 <!-- Brand: Logo & Tagline -->
-                <a href="{{ url('/') }}" class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 group py-1 hover:no-underline no-underline shrink-0">
+                <a href="{{ url('/') }}" class="flex items-center gap-1.5 min-[380px]:gap-2.5 sm:gap-3.5 min-w-0 group py-1 hover:no-underline no-underline shrink min-w-0">
                     <!-- Official Mehnaz Fatima Foundation Circular Seal Logo -->
                     <img
                         src="{{ $siteSettings?->logo_url ?? asset('images/logo.png') }}"
                         alt="{{ $siteSettings?->logo_alt ?? ($siteSettings?->school_name ?? 'Mehnaz Fatima Foundation Logo') }}"
-                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform drop-shadow-xs"
+                        class="w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform drop-shadow-xs"
                     >
                     <div class="flex flex-col min-w-0">
-                        <span class="text-[15px] sm:text-[16px] md:text-[16px] lg:text-[16px] 2xl:text-[18px] font-bold text-[#EF7F2E] tracking-tight leading-tight whitespace-nowrap hover:no-underline no-underline transition-colors">
+                        <span class="text-[11.5px] min-[360px]:text-[12.5px] min-[400px]:text-[14px] sm:text-[15px] md:text-[16px] 2xl:text-[18px] font-bold text-[#EF7F2E] tracking-tight leading-tight whitespace-nowrap hover:no-underline no-underline transition-colors truncate max-w-[130px] min-[360px]:max-w-[170px] min-[420px]:max-w-none">
                             {{ $siteSettings?->school_name ?? 'Mehnaz Fatima Foundation' }}
                         </span>
                         <span class="hidden md:block text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-normal leading-tight mt-0.5 truncate tracking-tight hover:no-underline no-underline">
@@ -496,16 +499,16 @@
                 </nav>
 
                 <!-- Right Actions: Donate CTA & Mobile Hamburger -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     @if ($mainCtaItem)
                         <!-- CTA Button (Dynamic, matches Figma design) -->
                         <a
                             href="{{ $formatNavUrl($mainCtaItem->formatted_url) }}"
                             target="{{ $mainCtaItem->target ?? '_self' }}"
-                            class="inline-flex items-center gap-1.5 {{ ($mainCtaItem->button_style === 'orange') ? 'bg-[#EF7F2E] hover:bg-[#D96B1D]' : 'bg-[#16a34a] hover:bg-[#15803d]' }} text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg shadow-xs hover:shadow transition-all whitespace-nowrap"
+                            class="inline-flex items-center gap-1 sm:gap-1.5 {{ ($mainCtaItem->button_style === 'orange') ? 'bg-[#EF7F2E] hover:bg-[#D96B1D]' : 'bg-[#16a34a] hover:bg-[#15803d]' }} text-white font-semibold text-[11px] min-[380px]:text-xs sm:text-sm px-2.5 min-[380px]:px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-lg shadow-xs hover:shadow transition-all whitespace-nowrap shrink-0"
                         >
                             <span>{{ $mainCtaItem->title }}</span>
-                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="hidden min-[360px]:inline-block w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                         </a>
@@ -516,10 +519,10 @@
                         type="button"
                         id="mobile-menu-toggle"
                         @click="mobileMenuOpen = true"
-                        class="xl:hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#212529] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg focus:outline-none transition-colors border border-slate-200 dark:border-slate-700"
+                        class="xl:hidden w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#212529] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg focus:outline-none transition-colors border border-slate-200 dark:border-slate-700 shrink-0"
                         aria-label="Open Mobile Menu"
                     >
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 min-[380px]:w-5 min-[380px]:h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>

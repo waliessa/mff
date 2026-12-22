@@ -21,6 +21,7 @@ class ProgramCategoryFactory extends Factory
             'name' => ucfirst($name),
             'slug' => Str::slug($name),
             'description' => fake()->sentence(),
+            'icon' => 'education',
             'banner_image' => null,
             'is_active' => true,
             'sort_order' => fake()->numberBetween(0, 10),

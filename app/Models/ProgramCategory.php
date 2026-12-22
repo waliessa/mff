@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProgramCategory extends Model
 {
@@ -18,6 +19,7 @@ class ProgramCategory extends Model
         'name',
         'slug',
         'description',
+        'icon',
         'banner_image',
         'is_active',
         'sort_order',
@@ -27,6 +29,45 @@ class ProgramCategory extends Model
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
+     * Determine resolved icon name with fallback based on slug/name.
+     */
+    protected function resolvedIcon(): Attribute
+    {
+        return Attribute::make(
+            get: function (): string {
+                if (filled($this->icon)) {
+                    return $this->icon;
+                }
+
+                $slug = strtolower($this->slug ?? Str::slug($this->name ?? ''));
+
+                if (str_contains($slug, 'rehab') || str_contains($slug, 'therapy') || str_contains($slug, 'special') || str_contains($slug, 'inclusive')) {
+                    if (str_contains($slug, 'education') || str_contains($slug, 'school')) {
+                        return 'education';
+                    }
+
+                    return 'rehabilitation';
+                }
+
+                if (str_contains($slug, 'early') || str_contains($slug, 'montessori') || str_contains($slug, 'child')) {
+                    return 'montessori';
+                }
+
+                if (str_contains($slug, 'community') || str_contains($slug, 'water')) {
+                    return 'community';
+                }
+
+                return 'education';
+            }
+        );
+    }
 
     /**
      * @return HasMany<Program, $this>

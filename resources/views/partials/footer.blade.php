@@ -189,9 +189,33 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/#impact') }}" class="footer-nav-link group flex items-center gap-1.5 text-[#212529] font-bold hover:text-[#f5f5f5] transition-colors py-0.5 !no-underline">
+                            <a href="{{ url('/annual-reports') }}" class="footer-nav-link group flex items-center gap-1.5 text-[#212529] font-bold hover:text-[#f5f5f5] transition-colors py-0.5 !no-underline">
                                 <span class="text-white group-hover:text-[#f5f5f5] group-hover:translate-x-0.5 transition-all text-xs font-bold">&rsaquo;</span>
                                 <span>Annual Financials</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/gallery') }}" class="footer-nav-link group flex items-center gap-1.5 text-[#212529] font-bold hover:text-[#f5f5f5] transition-colors py-0.5 !no-underline">
+                                <span class="text-white group-hover:text-[#f5f5f5] group-hover:translate-x-0.5 transition-all text-xs font-bold">&rsaquo;</span>
+                                <span>Campus Photo Gallery</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('videos.index') }}" class="footer-nav-link group flex items-center gap-1.5 text-[#212529] font-bold hover:text-[#f5f5f5] transition-colors py-0.5 !no-underline">
+                                <span class="text-white group-hover:text-[#f5f5f5] group-hover:translate-x-0.5 transition-all text-xs font-bold">&rsaquo;</span>
+                                <span>Video Gallery</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/alumni') }}" class="footer-nav-link group flex items-center gap-1.5 text-[#212529] font-bold hover:text-[#f5f5f5] transition-colors py-0.5 !no-underline">
+                                <span class="text-white group-hover:text-[#f5f5f5] group-hover:translate-x-0.5 transition-all text-xs font-bold">&rsaquo;</span>
+                                <span>Alumni Stories &amp; Network</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/careers') }}" class="footer-nav-link group flex items-center gap-1.5 text-[#212529] font-bold hover:text-[#f5f5f5] transition-colors py-0.5 !no-underline">
+                                <span class="text-white group-hover:text-[#f5f5f5] group-hover:translate-x-0.5 transition-all text-xs font-bold">&rsaquo;</span>
+                                <span>Careers &amp; Opportunities</span>
                             </a>
                         </li>
                         <li>

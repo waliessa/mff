@@ -44,51 +44,57 @@
     <!-- Main Content Area -->
     <main class="flex-1">
         <!-- ================= SECTION 1: HERO & BREADCRUMB BANNER ================= -->
-        <section class="relative bg-slate-900 text-white overflow-hidden py-8 sm:py-10 lg:py-12 border-b border-slate-800 no-print">
+        <section class="relative bg-slate-900 text-white overflow-hidden py-5 sm:py-6 lg:py-7 border-b border-slate-800 no-print">
             <img
                 src="{{ $heroBgImage }}"
                 alt="Academic Calendar Banner"
                 class="absolute inset-0 w-full h-full object-cover object-center"
             >
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/55 to-slate-950/40 pointer-events-none"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-25"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-900/45 to-slate-950/20 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-20"></div>
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Breadcrumb Trail -->
-                <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-slate-300/90 mb-3 font-medium" aria-label="Breadcrumb">
-                    <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 text-white hover:text-slate-200 transition-colors !no-underline">
-                        <svg class="w-3.5 h-3.5 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span class="text-white">Home</span>
-                    </a>
-                    <span class="text-slate-400">/</span>
-                    <span class="text-[#EF7F2E] font-semibold">Academic Calendar</span>
-                </nav>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <!-- Breadcrumb Text Box with Soft Black/Gray Gradient Background -->
+                    <div class="max-w-2xl bg-gradient-to-r from-black/80 via-slate-900/50 to-transparent rounded-xl px-4 sm:px-5 py-3 sm:py-4 space-y-2 text-left">
+                        <!-- Breadcrumb Navigation & Session Badge (Inline) -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <nav class="inline-flex items-center gap-1.5 text-xs text-slate-200 px-2.5 py-1 rounded-md bg-gradient-to-r from-black/80 via-slate-900/60 to-black/30 border border-white/15 font-medium drop-shadow-xs" aria-label="Breadcrumb">
+                                <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 text-white hover:text-[#EF7F2E] transition-colors !no-underline drop-shadow-xs">
+                                    <svg class="w-3.5 h-3.5 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                    </svg>
+                                    <span class="text-white">Home</span>
+                                </a>
+                                <svg class="w-3 h-3 text-slate-300 drop-shadow-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                                <span class="text-[#EF7F2E] font-semibold drop-shadow-xs">Academic Calendar</span>
+                            </nav>
 
-                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div class="max-w-2xl space-y-2">
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-100/90 text-[#EF7F2E] dark:bg-orange-950/60 dark:text-orange-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
-                            <span>Session 2026–2027</span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#EF7F2E]/20 text-[#EF7F2E] border border-[#EF7F2E]/30 drop-shadow-xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
+                                <span>Session 2026–2027</span>
+                            </span>
                         </div>
-                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight leading-tight drop-shadow-sm">
+
+                        <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
                             Academic Calendar &amp; Important Dates
                         </h1>
-                        <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal max-w-xl">
+                        <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal drop-shadow-xs max-w-xl">
                             Key term schedules, assessment windows, school holidays, sports events, and parent-teacher consultations across Gilgit-Baltistan.
                         </p>
                     </div>
 
                     <!-- Quick Action Buttons -->
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                         <button
                             type="button"
                             @click="window.print()"
-                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 transition cursor-pointer"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 transition cursor-pointer"
                             title="Print this calendar"
                         >
-                            <svg class="w-4 h-4 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                             </svg>
                             <span>Print Calendar</span>

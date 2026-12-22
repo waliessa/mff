@@ -47,9 +47,9 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.5rem')
             ->favicon(fn () => rescue(fn () => SiteSetting::current()->favicon_url, asset('images/logo.png'), false))
             ->sidebarCollapsibleOnDesktop()
-            ->sidebarWidth('17rem')
+            ->sidebarWidth('17.5rem')
             ->maxContentWidth(Width::ScreenTwoExtraLarge)
-            ->font('Inter')
+            ->font('Plus Jakarta Sans')
             ->breadcrumbs(true)
             ->userMenuItems([
                 MenuItem::make()
@@ -59,9 +59,11 @@ class AdminPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare),
             ])
             ->navigationGroups([
+                NavigationGroup::make('Careers Section')->icon(Heroicon::OutlinedBriefcase),
                 NavigationGroup::make('Academic Management')->icon(Heroicon::OutlinedCalendarDays),
                 NavigationGroup::make('Academic Programs')->icon(Heroicon::OutlinedAcademicCap),
                 NavigationGroup::make('Website Management')->icon(Heroicon::OutlinedGlobeAlt),
+                NavigationGroup::make('Donation Section')->icon(Heroicon::OutlinedHeart),
                 NavigationGroup::make('Volunteer Section')->icon(Heroicon::OutlinedUserGroup),
                 NavigationGroup::make('Posts')->icon(Heroicon::OutlinedDocumentText),
                 NavigationGroup::make('About Page')->icon(Heroicon::OutlinedInformationCircle),
@@ -82,6 +84,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<style>
+                    @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap");
+
                     /* Global Typography & Refinement */
                     body {
                         letter-spacing: -0.01em;
@@ -284,16 +288,339 @@ class AdminPanelProvider extends PanelProvider
                         border-radius: 1rem !important;
                     }
 
-                    /* Polished Sidebar */
+                    /* ========================================================
+                       Refined Dashboard Sidebar: Typography & Colored Icons
+                       ======================================================== */
+                    .fi-sidebar,
+                    .fi-sidebar-nav,
+                    .fi-sidebar-item,
+                    .fi-sidebar-group {
+                        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif !important;
+                    }
+
+                    /* Sidebar Group Headers: Clean, Modern, Elegant */
                     .fi-sidebar-group-label {
-                        font-size: 0.72rem !important;
+                        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif !important;
+                        font-size: 0.6875rem !important; /* 11px */
                         font-weight: 700 !important;
-                        letter-spacing: 0.06em !important;
+                        letter-spacing: 0.08em !important;
                         text-transform: uppercase !important;
                         color: #64748b !important;
+                        padding-top: 0.25rem !important;
+                        padding-bottom: 0.25rem !important;
+                        transition: color 0.15s ease !important;
                     }
                     .dark .fi-sidebar-group-label {
                         color: #94a3b8 !important;
+                    }
+                    .fi-sidebar-group:hover .fi-sidebar-group-label {
+                        color: #1e293b !important;
+                    }
+                    .dark .fi-sidebar-group:hover .fi-sidebar-group-label {
+                        color: #f1f5f9 !important;
+                    }
+
+                    /* Sidebar Navigation Item Labels */
+                    .fi-sidebar-item-label {
+                        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif !important;
+                        font-size: 0.835rem !important; /* ~13.5px */
+                        font-weight: 500 !important;
+                        letter-spacing: -0.01em !important;
+                        line-height: 1.35 !important;
+                        color: #334155 !important;
+                        transition: all 0.15s ease !important;
+                    }
+                    .dark .fi-sidebar-item-label {
+                        color: #cbd5e1 !important;
+                    }
+                    .fi-sidebar-item-btn:hover .fi-sidebar-item-label {
+                        color: #0f172a !important;
+                        font-weight: 600 !important;
+                    }
+                    .dark .fi-sidebar-item-btn:hover .fi-sidebar-item-label {
+                        color: #ffffff !important;
+                    }
+
+                    /* Active Item Typography & Subtle Accent Highlight */
+                    .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+                    .fi-sidebar-item-btn[aria-current="page"] .fi-sidebar-item-label {
+                        font-weight: 700 !important;
+                        color: #EF7F2E !important;
+                    }
+                    .dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+                    .dark .fi-sidebar-item-btn[aria-current="page"] .fi-sidebar-item-label {
+                        color: #FB923C !important;
+                    }
+                    .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+                    .fi-sidebar-item-btn[aria-current="page"] {
+                        background: linear-gradient(90deg, rgba(239, 127, 46, 0.12) 0%, rgba(239, 127, 46, 0.03) 100%) !important;
+                        border-left: 3px solid #EF7F2E !important;
+                        border-radius: 0 0.5rem 0.5rem 0 !important;
+                    }
+                    .dark .fi-sidebar-item.fi-active .fi-sidebar-item-btn,
+                    .dark .fi-sidebar-item-btn[aria-current="page"] {
+                        background: linear-gradient(90deg, rgba(239, 127, 46, 0.22) 0%, rgba(239, 127, 46, 0.06) 100%) !important;
+                        border-left: 3px solid #FB923C !important;
+                    }
+
+                    /* --------------------------------------------------------
+                       Vibrant Color in Sidebar Icons
+                       -------------------------------------------------------- */
+                    .fi-sidebar-item-icon {
+                        width: 1.25rem !important;
+                        height: 1.25rem !important;
+                        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, color 0.15s ease !important;
+                    }
+                    .fi-sidebar-group-btn > svg:first-child {
+                        width: 1.15rem !important;
+                        height: 1.15rem !important;
+                        margin-right: 0.25rem !important;
+                        transition: transform 0.2s ease, color 0.15s ease !important;
+                    }
+
+                    /* Hover pop animation */
+                    .fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+                        transform: scale(1.15) !important;
+                        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15)) !important;
+                    }
+                    .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+                    .fi-sidebar-item-btn[aria-current="page"] .fi-sidebar-item-icon {
+                        transform: scale(1.1) !important;
+                        filter: drop-shadow(0 2px 6px currentColor) !important;
+                    }
+
+                    /* Dashboard Icon (Home) */
+                    a[href$="/admin"] .fi-sidebar-item-icon,
+                    a[href$="/admin/"] .fi-sidebar-item-icon {
+                        color: #EF7F2E !important; /* MFF Brand Orange */
+                    }
+                    .dark a[href$="/admin"] .fi-sidebar-item-icon,
+                    .dark a[href$="/admin/"] .fi-sidebar-item-icon {
+                        color: #FB923C !important;
+                    }
+
+                    /* Careers Section (Jobs & Applications) */
+                    li[data-group-label="Careers Section"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Careers Section"] .fi-sidebar-item-icon,
+                    a[href*="/job-listings"] .fi-sidebar-item-icon {
+                        color: #10B981 !important; /* Emerald Green */
+                    }
+                    a[href*="/job-applications"] .fi-sidebar-item-icon {
+                        color: #EF7F2E !important; /* MFF Orange */
+                    }
+                    .dark li[data-group-label="Careers Section"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Careers Section"] .fi-sidebar-item-icon,
+                    .dark a[href*="/job-listings"] .fi-sidebar-item-icon {
+                        color: #34D399 !important;
+                    }
+                    .dark a[href*="/job-applications"] .fi-sidebar-item-icon {
+                        color: #FB923C !important;
+                    }
+
+                    /* Academic Management (Calendar & Events) */
+                    li[data-group-label="Academic Management"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Academic Management"] .fi-sidebar-item-icon,
+                    a[href*="/academic-events"] .fi-sidebar-item-icon {
+                        color: #6366F1 !important; /* Indigo */
+                    }
+                    .dark li[data-group-label="Academic Management"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Academic Management"] .fi-sidebar-item-icon,
+                    .dark a[href*="/academic-events"] .fi-sidebar-item-icon {
+                        color: #818CF8 !important;
+                    }
+
+                    /* Academic Programs */
+                    li[data-group-label="Academic Programs"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Academic Programs"] .fi-sidebar-item-icon,
+                    a[href*="/programs"] .fi-sidebar-item-icon,
+                    a[href*="/program-categories"] .fi-sidebar-item-icon,
+                    a[href*="/program-details"] .fi-sidebar-item-icon {
+                        color: #0284C7 !important; /* Ocean Sky Blue */
+                    }
+                    .dark li[data-group-label="Academic Programs"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Academic Programs"] .fi-sidebar-item-icon,
+                    .dark a[href*="/programs"] .fi-sidebar-item-icon {
+                        color: #38BDF8 !important;
+                    }
+
+                    /* Website Management */
+                    li[data-group-label="Website Management"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Website Management"] .fi-sidebar-item-icon {
+                        color: #0D9488 !important; /* Teal */
+                    }
+                    .dark li[data-group-label="Website Management"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Website Management"] .fi-sidebar-item-icon {
+                        color: #2DD4BF !important;
+                    }
+                    /* Specific Website Management Items */
+                    a[href*="/gallery-categories"] .fi-sidebar-item-icon,
+                    a[href*="/gallery-images"] .fi-sidebar-item-icon {
+                        color: #8B5CF6 !important; /* Purple for Gallery */
+                    }
+                    .dark a[href*="/gallery-categories"] .fi-sidebar-item-icon,
+                    .dark a[href*="/gallery-images"] .fi-sidebar-item-icon {
+                        color: #A78BFA !important;
+                    }
+                    a[href*="/alumnis"] .fi-sidebar-item-icon,
+                    a[href*="/alumni-registrations"] .fi-sidebar-item-icon {
+                        color: #2AAC59 !important; /* Brand Green for Alumni */
+                    }
+                    .dark a[href*="/alumnis"] .fi-sidebar-item-icon,
+                    .dark a[href*="/alumni-registrations"] .fi-sidebar-item-icon {
+                        color: #4ADE80 !important;
+                    }
+                    a[href*="/school-facilities"] .fi-sidebar-item-icon {
+                        color: #06B6D4 !important; /* Cyan for Facilities */
+                    }
+                    .dark a[href*="/school-facilities"] .fi-sidebar-item-icon {
+                        color: #22D3EE !important;
+                    }
+                    a[href*="/sliders"] .fi-sidebar-item-icon {
+                        color: #F59E0B !important; /* Amber for Hero Sliders */
+                    }
+                    .dark a[href*="/sliders"] .fi-sidebar-item-icon {
+                        color: #FBBF24 !important;
+                    }
+                    a[href*="/partners"] .fi-sidebar-item-icon {
+                        color: #3B82F6 !important; /* Blue for Partners */
+                    }
+                    .dark a[href*="/partners"] .fi-sidebar-item-icon {
+                        color: #60A5FA !important;
+                    }
+                    a[href*="/contact-messages"] .fi-sidebar-item-icon {
+                        color: #EC4899 !important; /* Pink for Contact Messages */
+                    }
+                    .dark a[href*="/contact-messages"] .fi-sidebar-item-icon {
+                        color: #F472B6 !important;
+                    }
+                    a[href*="/downloads"] .fi-sidebar-item-icon {
+                        color: #6366F1 !important; /* Indigo for Downloads */
+                    }
+                    .dark a[href*="/downloads"] .fi-sidebar-item-icon {
+                        color: #818CF8 !important;
+                    }
+
+                    /* Donation Section */
+                    li[data-group-label="Donation Section"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Donation Section"] .fi-sidebar-item-icon,
+                    a[href*="/donation"] .fi-sidebar-item-icon,
+                    a[href*="/manage-donation-page"] .fi-sidebar-item-icon {
+                        color: #F59E0B !important; /* Warm Gold / Amber */
+                    }
+                    .dark li[data-group-label="Donation Section"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Donation Section"] .fi-sidebar-item-icon,
+                    .dark a[href*="/donation"] .fi-sidebar-item-icon {
+                        color: #FBBF24 !important;
+                    }
+
+                    /* Volunteer Section */
+                    li[data-group-label="Volunteer Section"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Volunteer Section"] .fi-sidebar-item-icon,
+                    a[href*="/volunteer"] .fi-sidebar-item-icon {
+                        color: #F43F5E !important; /* Rose / Coral */
+                    }
+                    .dark li[data-group-label="Volunteer Section"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Volunteer Section"] .fi-sidebar-item-icon,
+                    .dark a[href*="/volunteer"] .fi-sidebar-item-icon {
+                        color: #FB7185 !important;
+                    }
+
+                    /* Posts (Blog & News) */
+                    li[data-group-label="Posts"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Posts"] .fi-sidebar-item-icon,
+                    a[href*="/posts"] .fi-sidebar-item-icon,
+                    a[href*="/post-categories"] .fi-sidebar-item-icon {
+                        color: #EA580C !important; /* Editorial Orange */
+                    }
+                    .dark li[data-group-label="Posts"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Posts"] .fi-sidebar-item-icon,
+                    .dark a[href*="/posts"] .fi-sidebar-item-icon {
+                        color: #FB923C !important;
+                    }
+
+                    /* About Page */
+                    li[data-group-label="About Page"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="About Page"] .fi-sidebar-item-icon,
+                    a[href*="/about-"] .fi-sidebar-item-icon,
+                    a[href*="/team-members"] .fi-sidebar-item-icon,
+                    a[href*="/accreditations"] .fi-sidebar-item-icon,
+                    a[href*="/organogram-nodes"] .fi-sidebar-item-icon,
+                    a[href*="/history-milestones"] .fi-sidebar-item-icon {
+                        color: #8B5CF6 !important; /* Royal Violet */
+                    }
+                    .dark li[data-group-label="About Page"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="About Page"] .fi-sidebar-item-icon,
+                    .dark a[href*="/about-"] .fi-sidebar-item-icon {
+                        color: #A78BFA !important;
+                    }
+
+                    /* Reports */
+                    li[data-group-label="Reports"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Reports"] .fi-sidebar-item-icon,
+                    a[href*="/annual-reports"] .fi-sidebar-item-icon {
+                        color: #06B6D4 !important; /* Cyan */
+                    }
+                    .dark li[data-group-label="Reports"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Reports"] .fi-sidebar-item-icon,
+                    .dark a[href*="/annual-reports"] .fi-sidebar-item-icon {
+                        color: #22D3EE !important;
+                    }
+
+                    /* Pages */
+                    li[data-group-label="Pages"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Pages"] .fi-sidebar-item-icon,
+                    a[href*="/custom-pages"] .fi-sidebar-item-icon {
+                        color: #3B82F6 !important; /* Azure Blue */
+                    }
+                    .dark li[data-group-label="Pages"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Pages"] .fi-sidebar-item-icon,
+                    .dark a[href*="/custom-pages"] .fi-sidebar-item-icon {
+                        color: #60A5FA !important;
+                    }
+
+                    /* Navigation Menu */
+                    li[data-group-label="Navigation Menu"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Navigation Menu"] .fi-sidebar-item-icon,
+                    a[href*="/menus"] .fi-sidebar-item-icon,
+                    a[href*="/menu-items"] .fi-sidebar-item-icon {
+                        color: #84CC16 !important; /* Lime Green */
+                    }
+                    .dark li[data-group-label="Navigation Menu"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Navigation Menu"] .fi-sidebar-item-icon,
+                    .dark a[href*="/menus"] .fi-sidebar-item-icon {
+                        color: #A3E635 !important;
+                    }
+
+                    /* Access Control (Shield & Users) */
+                    li[data-group-label="Access Control"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Access Control"] .fi-sidebar-item-icon,
+                    a[href*="/users"] .fi-sidebar-item-icon,
+                    a[href*="/roles"] .fi-sidebar-item-icon,
+                    a[href*="/permissions"] .fi-sidebar-item-icon {
+                        color: #EF4444 !important; /* Crimson Security Red */
+                    }
+                    .dark li[data-group-label="Access Control"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Access Control"] .fi-sidebar-item-icon,
+                    .dark a[href*="/users"] .fi-sidebar-item-icon {
+                        color: #F87171 !important;
+                    }
+
+                    /* Settings & Theme Options */
+                    li[data-group-label="Settings"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Settings"] .fi-sidebar-item-icon,
+                    a[href*="/manage-settings"] .fi-sidebar-item-icon {
+                        color: #64748B !important; /* Steel Slate */
+                    }
+                    a[href*="/manage-theme-options"] .fi-sidebar-item-icon {
+                        color: #EC4899 !important; /* Theme Pink */
+                    }
+                    .dark li[data-group-label="Settings"] .fi-sidebar-group-btn > svg:first-child,
+                    .dark li[data-group-label="Settings"] .fi-sidebar-item-icon,
+                    .dark a[href*="/manage-settings"] .fi-sidebar-item-icon {
+                        color: #94A3B8 !important;
+                    }
+                    .dark a[href*="/manage-theme-options"] .fi-sidebar-item-icon {
+                        color: #F472B6 !important;
                     }
 
                     /* Table headers & hover */
