@@ -57,7 +57,7 @@ class SchoolFacility extends Model
     public function getImageUrlAttribute(): string
     {
         if (blank($this->image)) {
-            return asset('images/about/about-intro-classroom.png');
+            return asset('images/facilities/default-facility.jpg');
         }
 
         if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {

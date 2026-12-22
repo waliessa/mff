@@ -110,3 +110,13 @@ test('school facility gallery images cast to array and resolve urls', function (
         ->and($facility->images)->toHaveCount(2)
         ->and($facility->gallery_images)->toHaveCount(3);
 });
+
+test('school facility uses default facility image when no image is uploaded', function () {
+    $facility = SchoolFacility::factory()->create([
+        'image' => null,
+        'images' => null,
+    ]);
+
+    expect($facility->image_url)->toEndWith('/images/facilities/default-facility.jpg')
+        ->and($facility->gallery_images)->toBe([$facility->image_url]);
+});
