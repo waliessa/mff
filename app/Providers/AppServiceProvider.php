@@ -34,6 +34,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Permission::class, PermissionPolicy::class);
 
-        View::composer(['welcome', 'about', 'donate', 'donations.*', 'gallery.*', 'gallery', 'alumni.*', 'alumni', 'careers.*', 'careers', 'jobs.*', 'reports.*', 'bootstrap-demo', 'programs.*', 'updates.*', 'facilities.*', 'partials.*', 'layouts.*'], NavigationComposer::class);
+        View::composer(['welcome', 'about', 'donate', 'donations.*', 'gallery.*', 'gallery', 'alumni.*', 'alumni', 'careers.*', 'careers', 'jobs.*', 'reports.*', 'bootstrap-demo', 'programs.*', 'updates.*', 'facilities.*', 'team.*', 'partials.*', 'layouts.*'], NavigationComposer::class);
     }
 }

@@ -2,10 +2,12 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\TeamCategories\TeamCategoryResource;
 use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -20,6 +22,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -33,7 +36,7 @@ class ManageTeamPage extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'About Page';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $navigationLabel = 'Our Team Page Settings';
 
@@ -65,8 +68,8 @@ class ManageTeamPage extends Page
     {
         return $schema
             ->components([
-                Section::make('Page Sections Visibility (Add or Remove Sections)')
-                    ->description('Control which sections appear on the public Our Team page (/our-team). You can add or remove Organogram, Annual Reports, and member tiers.')
+                Section::make('Page Sections Visibility')
+                    ->description('Control optional sections on the public Our Team page (/our-team). Team sections are driven dynamically by Team Categories.')
                     ->icon(Heroicon::OutlinedEye)
                     ->schema([
                         Grid::make(['default' => 1, 'md' => 2])
@@ -80,19 +83,16 @@ class ManageTeamPage extends Page
                                     ->label('Display Annual Reports / Governance Table')
                                     ->helperText('Enable or remove the downloadable annual reports and audit table on the team page.')
                                     ->default(true),
-
-                                Toggle::make('team_show_patrons')
-                                    ->label('Display Patrons Section')
-                                    ->default(true),
-
-                                Toggle::make('team_show_board')
-                                    ->label('Display Board Members Section')
-                                    ->default(true),
-
-                                Toggle::make('team_show_founding')
-                                    ->label('Display Founding Members Section')
-                                    ->default(true),
                             ]),
+
+                        Placeholder::make('team_categories_link')
+                            ->label('Team Categories')
+                            ->content(fn (): HtmlString => new HtmlString(
+                                '<div class="flex items-center justify-between gap-4 p-3 rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-800 dark:text-orange-300 text-xs sm:text-sm">'
+                                .'<span>Create, edit, reorder, or toggle visibility of team categories and their section subtitles:</span>'
+                                .'<a href="'.e(TeamCategoryResource::getUrl('index')).'" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-white bg-[#EF7F2E] hover:bg-[#d96b1d] transition shrink-0">Manage Team Categories &rarr;</a>'
+                                .'</div>'
+                            )),
                     ]),
 
                 Section::make('Hero & Breadcrumb Banner')
@@ -128,39 +128,6 @@ class ManageTeamPage extends Page
                                     ->label('Intro Narrative Text')
                                     ->placeholder('e.g. Our dedicated team of educators, therapists, and professionals drives...')
                                     ->rows(3),
-                            ]),
-                    ]),
-
-                Section::make('Section Headings & Subtitles')
-                    ->description('Customize the section headings and narrative intro for each group on the team page.')
-                    ->icon(Heroicon::OutlinedDocumentText)
-                    ->collapsed()
-                    ->schema([
-                        Grid::make(['default' => 1, 'md' => 2])
-                            ->schema([
-                                TextInput::make('team_patrons_title')
-                                    ->label('Patrons Section Title')
-                                    ->default('Patrons'),
-
-                                Textarea::make('team_patrons_subtitle')
-                                    ->label('Patrons Subtitle')
-                                    ->rows(2),
-
-                                TextInput::make('team_board_title')
-                                    ->label('Board Members Section Title')
-                                    ->default('Board members'),
-
-                                Textarea::make('team_board_subtitle')
-                                    ->label('Board Members Subtitle')
-                                    ->rows(2),
-
-                                TextInput::make('team_founding_title')
-                                    ->label('Founding Members Section Title')
-                                    ->default('Founding member'),
-
-                                Textarea::make('team_founding_subtitle')
-                                    ->label('Founding Members Subtitle')
-                                    ->rows(2),
                             ]),
                     ]),
             ]);

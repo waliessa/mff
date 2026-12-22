@@ -36,14 +36,11 @@ class TeamMemberInfolist
                                     ->color('warning'),
                             ]),
 
-                        Grid::make(3)
+                        Grid::make(2)
                             ->schema([
-                                TextEntry::make('category_name')
-                                    ->label('Primary Category')
-                                    ->badge(),
-
-                                TextEntry::make('department')
-                                    ->label('Department')
+                                TextEntry::make('teamCategories.name')
+                                    ->label('Category')
+                                    ->badge()
                                     ->placeholder('—'),
 
                                 IconEntry::make('is_active')

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\TeamCategory;
 use App\Models\TeamMember;
 use Illuminate\Database\Seeder;
 
@@ -12,23 +13,16 @@ class TeamMemberSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(TeamCategorySeeder::class);
+
+        $categoriesBySlug = TeamCategory::query()->pluck('id', 'slug');
+
         $members = [
             [
                 'name' => 'Dr. Zeba Asisali Rasmussen',
                 'slug' => 'dr-zeba-asisali-rasmussen',
-                'category' => TeamMember::CATEGORY_PATRONS,
-                'categories' => [
-                    TeamMember::CATEGORY_PATRONS,
-                    TeamMember::CATEGORY_BOARD,
-                    TeamMember::CATEGORY_FOUNDING,
-                ],
+                'category_slugs' => ['patrons', 'board-members', 'founding-members'],
                 'designation' => 'Patron & Chairperson',
-                'role_badges' => [
-                    TeamMember::CATEGORY_PATRONS => 'Patron',
-                    TeamMember::CATEGORY_BOARD => 'Chairperson',
-                    TeamMember::CATEGORY_FOUNDING => 'Founding member',
-                ],
-                'department' => 'Pediatrics & Executive Governance',
                 'summary' => 'Zeba is a dedicated pediatrician committed to improving child health outcomes in Gilgit-Baltistan.',
                 'bio' => '<p><strong>Dr. Zeba Asisali Rasmussen</strong> is an internationally recognized pediatrician, child health researcher, and founding patron of the Mehnaz Fatima Foundation. With over three decades of clinical leadership, academic research, and grassroots humanitarian service across Gilgit-Baltistan and internationally, she has championed integrated child health, early developmental screening, and specialized therapies for neurodivergent children.</p><p>As Chairperson of the MFF Board of Directors, Dr. Zeba provides strategic vision, oversees governance excellence, and spearheads partnerships with global pedagogical and medical institutions to bring state-of-the-art rehabilitation and inclusive learning methodologies to underserved communities in northern Pakistan.</p>',
                 'qualifications' => 'MD, Pediatrics & Global Health, Harvard Medical School Fellow',
@@ -50,15 +44,8 @@ class TeamMemberSeeder extends Seeder
             [
                 'name' => 'Mr. Steve Rasmussen',
                 'slug' => 'mr-steve-rasmussen',
-                'category' => TeamMember::CATEGORY_PATRONS,
-                'categories' => [
-                    TeamMember::CATEGORY_PATRONS,
-                ],
+                'category_slugs' => ['patrons'],
                 'designation' => 'Patron',
-                'role_badges' => [
-                    TeamMember::CATEGORY_PATRONS => 'Patron',
-                ],
-                'department' => 'Community Development & Strategy',
                 'summary' => 'Steve is a dedicated supporter of inclusive education and community development initiatives.',
                 'bio' => '<p><strong>Mr. Steve Rasmussen</strong> has dedicated over 30 years to community-driven regional development, rural poverty alleviation, and civil society governance across northern Pakistan. As an esteemed Patron of the Mehnaz Fatima Foundation, his mentorship has been instrumental in shaping MFF’s sustainable institutional governance, cross-sector development alliances, and community trust.</p><p>His advisory guidance steers MFF’s capacity expansion, infrastructure resilience, and community-embedded educational models.</p>',
                 'qualifications' => 'MA, Rural Development & Public Administration',
@@ -79,15 +66,8 @@ class TeamMemberSeeder extends Seeder
             [
                 'name' => 'Dr. Aziz Ali Mohammad',
                 'slug' => 'dr-aziz-ali-mohammad',
-                'category' => TeamMember::CATEGORY_PATRONS,
-                'categories' => [
-                    TeamMember::CATEGORY_PATRONS,
-                ],
+                'category_slugs' => ['patrons'],
                 'designation' => 'Patron',
-                'role_badges' => [
-                    TeamMember::CATEGORY_PATRONS => 'Patron',
-                ],
-                'department' => 'Pedagogy & Early Childhood Education',
                 'summary' => 'Dr. Aziz is a leading expert in early childhood education and inclusive practices.',
                 'bio' => '<p><strong>Dr. Aziz Ali Mohammad</strong> is a distinguished scholar and educationalist specializing in early childhood development, teacher education frameworks, and inclusive pedagogical reform. He has authored several landmark curricula and guidance manuals designed to integrate differently-abled children into mainstream classrooms.</p><p>As Patron of MFF, Dr. Aziz guides our Teacher Training Institute and Academic Oversight Committee to maintain progressive, student-centered learning methodologies.</p>',
                 'qualifications' => 'Ph.D., Early Childhood Pedagogy & Teacher Education',
@@ -108,17 +88,8 @@ class TeamMemberSeeder extends Seeder
             [
                 'name' => 'Dr. Afreenish Hassan',
                 'slug' => 'dr-afreenish-hassan',
-                'category' => TeamMember::CATEGORY_BOARD,
-                'categories' => [
-                    TeamMember::CATEGORY_BOARD,
-                    TeamMember::CATEGORY_FOUNDING,
-                ],
+                'category_slugs' => ['board-members', 'founding-members'],
                 'designation' => 'Director',
-                'role_badges' => [
-                    TeamMember::CATEGORY_BOARD => 'Director',
-                    TeamMember::CATEGORY_FOUNDING => 'Founding member',
-                ],
-                'department' => 'Academic Quality Assurance',
                 'summary' => 'Afreenish is dedicated to promoting quality education and innovative programs.',
                 'bio' => '<p><strong>Dr. Afreenish Hassan</strong> serves as a Director on the Board of Mehnaz Fatima Foundation and is one of its visionary Founding Members. Her lifelong commitment to educational equality has driven modern pedagogical standards, formative assessment practices, and STEM integration for young learners of all abilities.</p><p>She champions institutional partnerships and continuous professional development for MFF’s multidisciplinary teaching and clinical staff.</p>',
                 'qualifications' => 'Ph.D., Educational Leadership & Innovation',
@@ -139,17 +110,8 @@ class TeamMemberSeeder extends Seeder
             [
                 'name' => 'Mr. Aqueel E. Merchant',
                 'slug' => 'mr-aqueel-e-merchant',
-                'category' => TeamMember::CATEGORY_BOARD,
-                'categories' => [
-                    TeamMember::CATEGORY_BOARD,
-                    TeamMember::CATEGORY_FOUNDING,
-                ],
+                'category_slugs' => ['board-members', 'founding-members'],
                 'designation' => 'Director',
-                'role_badges' => [
-                    TeamMember::CATEGORY_BOARD => 'Director',
-                    TeamMember::CATEGORY_FOUNDING => 'Founding member',
-                ],
-                'department' => 'Finance & Governance Oversight',
                 'summary' => 'Aqueel is dedicated to fostering community growth and sustainable development.',
                 'bio' => '<p><strong>Mr. Aqueel E. Merchant</strong> is an experienced corporate governance expert and financial strategist with deep roots in social enterprise and philanthropic management. As a Director and Founding Member, he oversees fiscal transparency, audit compliance, and endowment sustainability.</p><p>His stewardship has ensured that MFF maintains the highest ratings for financial integrity and donor accountability under SECP and Pakistan Centre for Philanthropy (PCP) standards.</p>',
                 'qualifications' => 'FCA, Corporate Governance & Strategic Finance',
@@ -170,17 +132,8 @@ class TeamMemberSeeder extends Seeder
             [
                 'name' => 'Ms. Sonia Malik',
                 'slug' => 'ms-sonia-malik',
-                'category' => TeamMember::CATEGORY_BOARD,
-                'categories' => [
-                    TeamMember::CATEGORY_BOARD,
-                    TeamMember::CATEGORY_FOUNDING,
-                ],
+                'category_slugs' => ['board-members', 'founding-members'],
                 'designation' => 'Director',
-                'role_badges' => [
-                    TeamMember::CATEGORY_BOARD => 'Director',
-                    TeamMember::CATEGORY_FOUNDING => 'Founding member',
-                ],
-                'department' => 'Gender Inclusion & Community Outreach',
                 'summary' => 'Sonia champions gender equality and empowerment through community-led initiatives.',
                 'bio' => '<p><strong>Ms. Sonia Malik</strong> is a prominent advocate for women’s social empowerment, inclusive education access for young girls, and disability rights in northern Pakistan. As a Director and Founding Member, Sonia leads MFF’s community liaison and parent engagement councils.</p><p>She has established grassroots support circles that break cultural taboos surrounding disabilities and encourage early intervention for neurodivergent girls.</p>',
                 'qualifications' => 'MS, Social Policy & Inclusive Development',
@@ -201,17 +154,8 @@ class TeamMemberSeeder extends Seeder
             [
                 'name' => 'Mr. Nadeem Raza',
                 'slug' => 'mr-nadeem-raza',
-                'category' => TeamMember::CATEGORY_BOARD,
-                'categories' => [
-                    TeamMember::CATEGORY_BOARD,
-                    TeamMember::CATEGORY_FOUNDING,
-                ],
+                'category_slugs' => ['board-members', 'founding-members'],
                 'designation' => 'Director',
-                'role_badges' => [
-                    TeamMember::CATEGORY_BOARD => 'Director',
-                    TeamMember::CATEGORY_FOUNDING => 'Founding member',
-                ],
-                'department' => 'Public Health & Rural Rehabilitation',
                 'summary' => 'Nadeem has a wealth of experience in community-led development and health initiatives.',
                 'bio' => '<p><strong>Mr. Nadeem Raza</strong> brings over two decades of experience in public health systems, rural developmental interventions, and medical logistics. A Director and Founding Member of MFF, Nadeem oversees the Foundation’s regional therapy satellite screening camps and clinical supply chains.</p><p>His operational expertise ensures that mobile screening units and assistive devices reach families in the most remote valleys of Gilgit-Baltistan.</p>',
                 'qualifications' => 'MPH, Public Health & Health Systems Management',
@@ -232,17 +176,8 @@ class TeamMemberSeeder extends Seeder
             [
                 'name' => 'Dr. Kamal Choudhry',
                 'slug' => 'dr-kamal-choudhry',
-                'category' => TeamMember::CATEGORY_BOARD,
-                'categories' => [
-                    TeamMember::CATEGORY_BOARD,
-                    TeamMember::CATEGORY_FOUNDING,
-                ],
+                'category_slugs' => ['board-members', 'founding-members'],
                 'designation' => 'Director',
-                'role_badges' => [
-                    TeamMember::CATEGORY_BOARD => 'Director',
-                    TeamMember::CATEGORY_FOUNDING => 'Founding member',
-                ],
-                'department' => 'Psychology & Mental Health Research',
                 'summary' => 'Kamal is a renowned researcher focusing on mental health in adolescents, driven to enhance psychological support services.',
                 'bio' => '<p><strong>Dr. Kamal Choudhry</strong> is a clinical researcher, psychologist, and senior mental health advisor. A Director and Founding Member of MFF, he oversees behavioral therapy protocols, psychosocial counseling programs, and adolescent transition initiatives.</p><p>His clinical research provides empirical foundations for MFF’s behavioral interventions, anti-bullying policies, and inclusive psychological frameworks.</p>',
                 'qualifications' => 'Ph.D., Clinical Psychology & Cognitive Neurosciences',
@@ -263,10 +198,23 @@ class TeamMemberSeeder extends Seeder
         ];
 
         foreach ($members as $data) {
-            TeamMember::updateOrCreate(
+            $categorySlugs = $data['category_slugs'];
+            unset($data['category_slugs']);
+
+            $member = TeamMember::updateOrCreate(
                 ['slug' => $data['slug']],
                 $data
             );
+
+            $categoryIds = collect($categorySlugs)
+                ->map(fn (string $slug) => $categoriesBySlug->get($slug))
+                ->filter()
+                ->values()
+                ->all();
+
+            if ($categoryIds !== []) {
+                $member->teamCategories()->sync($categoryIds);
+            }
         }
     }
 }

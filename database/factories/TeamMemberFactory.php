@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\TeamCategory;
 use App\Models\TeamMember;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -25,15 +26,7 @@ class TeamMemberFactory extends Factory
         return [
             'name' => $name,
             'slug' => Str::slug($name).'-'.fake()->unique()->randomNumber(4),
-            'category' => fake()->randomElement([
-                TeamMember::CATEGORY_PATRONS,
-                TeamMember::CATEGORY_BOARD,
-                TeamMember::CATEGORY_FOUNDING,
-            ]),
-            'categories' => [TeamMember::CATEGORY_BOARD],
             'designation' => fake()->randomElement(['Chairperson', 'Director', 'Patron', 'Founding member']),
-            'role_badges' => null,
-            'department' => 'Governance',
             'photo' => null,
             'summary' => fake()->sentence(12),
             'bio' => '<p>'.fake()->paragraphs(3, true).'</p>',
@@ -51,30 +44,49 @@ class TeamMemberFactory extends Factory
         ];
     }
 
+    public function inCategory(TeamCategory $category): static
+    {
+        return $this->afterCreating(function (TeamMember $member) use ($category): void {
+            $member->teamCategories()->syncWithoutDetaching([$category->id]);
+        });
+    }
+
     public function patron(): static
     {
         return $this->state(fn () => [
-            'category' => TeamMember::CATEGORY_PATRONS,
-            'categories' => [TeamMember::CATEGORY_PATRONS],
             'designation' => 'Patron',
-        ]);
+        ])->afterCreating(function (TeamMember $member): void {
+            $category = TeamCategory::firstOrCreate(
+                ['slug' => 'patrons'],
+                ['name' => 'Patrons', 'sort_order' => 1, 'is_active' => true]
+            );
+            $member->teamCategories()->syncWithoutDetaching([$category->id]);
+        });
     }
 
     public function boardMember(): static
     {
         return $this->state(fn () => [
-            'category' => TeamMember::CATEGORY_BOARD,
-            'categories' => [TeamMember::CATEGORY_BOARD],
             'designation' => 'Director',
-        ]);
+        ])->afterCreating(function (TeamMember $member): void {
+            $category = TeamCategory::firstOrCreate(
+                ['slug' => 'board-members'],
+                ['name' => 'Board Members', 'sort_order' => 2, 'is_active' => true]
+            );
+            $member->teamCategories()->syncWithoutDetaching([$category->id]);
+        });
     }
 
     public function foundingMember(): static
     {
         return $this->state(fn () => [
-            'category' => TeamMember::CATEGORY_FOUNDING,
-            'categories' => [TeamMember::CATEGORY_FOUNDING],
             'designation' => 'Founding member',
-        ]);
+        ])->afterCreating(function (TeamMember $member): void {
+            $category = TeamCategory::firstOrCreate(
+                ['slug' => 'founding-members'],
+                ['name' => 'Founding Members', 'sort_order' => 3, 'is_active' => true]
+            );
+            $member->teamCategories()->syncWithoutDetaching([$category->id]);
+        });
     }
 }

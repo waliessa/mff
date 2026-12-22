@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AnnualReport;
 use App\Models\OrganogramNode;
 use App\Models\SiteSetting;
+use App\Models\TeamCategory;
 use App\Models\TeamMember;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 class TeamController extends Controller
 {
@@ -17,36 +19,20 @@ class TeamController extends Controller
     {
         $siteSettings = rescue(fn () => SiteSetting::current(), null, false);
 
-        $allMembers = TeamMember::query()
+        $teamCategories = TeamCategory::query()
             ->active()
             ->ordered()
-            ->get();
+            ->with([
+                'teamMembers' => fn ($query) => $query
+                    ->active()
+                    ->ordered()
+                    ->with('teamCategories'),
+            ])
+            ->get()
+            ->filter(fn (TeamCategory $category): bool => $category->teamMembers->isNotEmpty())
+            ->values();
 
-        $patrons = $allMembers->filter(
-            fn (TeamMember $m) => in_array(TeamMember::CATEGORY_PATRONS, $m->all_categories, true)
-        )->values();
-
-        $boardMembers = $allMembers->filter(
-            fn (TeamMember $m) => in_array(TeamMember::CATEGORY_BOARD, $m->all_categories, true)
-        )->values();
-
-        $foundingMembers = $allMembers->filter(
-            fn (TeamMember $m) => in_array(TeamMember::CATEGORY_FOUNDING, $m->all_categories, true)
-        )->values();
-
-        $leadership = $allMembers->filter(
-            fn (TeamMember $m) => in_array(TeamMember::CATEGORY_LEADERSHIP, $m->all_categories, true)
-        )->values();
-
-        $faculty = $allMembers->filter(
-            fn (TeamMember $m) => in_array(TeamMember::CATEGORY_FACULTY, $m->all_categories, true)
-        )->values();
-
-        $staff = $allMembers->filter(
-            fn (TeamMember $m) => in_array(TeamMember::CATEGORY_STAFF, $m->all_categories, true)
-        )->values();
-
-        // Additional bottom sections shown in the mockup
+        // Additional bottom sections
         $organogramNodes = rescue(
             fn () => OrganogramNode::query()->active()->ordered()->get(),
             collect(),
@@ -61,15 +47,64 @@ class TeamController extends Controller
 
         return view('team.index', compact(
             'siteSettings',
-            'allMembers',
-            'patrons',
-            'boardMembers',
-            'foundingMembers',
-            'leadership',
-            'faculty',
-            'staff',
+            'teamCategories',
             'organogramNodes',
             'annualReports'
+        ));
+    }
+
+    /**
+     * Display an individual team member's profile page.
+     */
+    public function show(TeamMember $teamMember): View
+    {
+        abort_unless($teamMember->is_active, 404);
+
+        $teamMember->load([
+            'teamCategories' => fn ($query) => $query->active()->ordered(),
+        ]);
+
+        $siteSettings = rescue(fn () => SiteSetting::current(), null, false);
+
+        $categoryIds = $teamMember->teamCategories->pluck('id')->all();
+
+        $relatedMembers = TeamMember::query()
+            ->active()
+            ->where('id', '!=', $teamMember->id)
+            ->when(
+                $categoryIds !== [],
+                fn (Builder $query): Builder => $query->whereHas(
+                    'teamCategories',
+                    fn (Builder $categoryQuery): Builder => $categoryQuery->whereIn('team_categories.id', $categoryIds)
+                )
+            )
+            ->with([
+                'teamCategories' => fn ($query) => $query->active()->ordered(),
+            ])
+            ->ordered()
+            ->take(3)
+            ->get();
+
+        if ($relatedMembers->count() < 3) {
+            $excludedIds = array_merge([$teamMember->id], $relatedMembers->pluck('id')->all());
+
+            $additionalMembers = TeamMember::query()
+                ->active()
+                ->whereNotIn('id', $excludedIds)
+                ->with([
+                    'teamCategories' => fn ($query) => $query->active()->ordered(),
+                ])
+                ->ordered()
+                ->take(3 - $relatedMembers->count())
+                ->get();
+
+            $relatedMembers = $relatedMembers->concat($additionalMembers)->values();
+        }
+
+        return view('team.show', compact(
+            'teamMember',
+            'relatedMembers',
+            'siteSettings'
         ));
     }
 }

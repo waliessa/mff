@@ -6,6 +6,7 @@ use Database\Factories\TeamMemberFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -13,18 +14,6 @@ class TeamMember extends Model
 {
     /** @use HasFactory<TeamMemberFactory> */
     use HasFactory;
-
-    public const CATEGORY_PATRONS = 'patrons';
-
-    public const CATEGORY_BOARD = 'board_members';
-
-    public const CATEGORY_FOUNDING = 'founding_members';
-
-    public const CATEGORY_LEADERSHIP = 'leadership';
-
-    public const CATEGORY_FACULTY = 'faculty';
-
-    public const CATEGORY_STAFF = 'staff';
 
     protected $table = 'team_members';
 
@@ -36,8 +25,6 @@ class TeamMember extends Model
     protected function casts(): array
     {
         return [
-            'categories' => 'array',
-            'role_badges' => 'array',
             'expertise_areas' => 'array',
             'achievements' => 'array',
             'sort_order' => 'integer',
@@ -53,29 +40,18 @@ class TeamMember extends Model
                 $baseSlug = Str::slug($model->name);
                 $model->slug = $baseSlug ?: 'member-'.time();
             }
-
-            // Ensure categories is an array containing at least the primary category
-            $cats = is_array($model->categories) ? $model->categories : [];
-            if (filled($model->category) && ! in_array($model->category, $cats, true)) {
-                $cats[] = $model->category;
-            }
-            $model->categories = array_values(array_unique(array_filter($cats)));
         });
     }
 
     /**
-     * @return array<string, string>
+     * @return BelongsToMany<TeamCategory, $this>
      */
-    public static function categoriesOptions(): array
+    public function teamCategories(): BelongsToMany
     {
-        return [
-            self::CATEGORY_PATRONS => 'Patrons',
-            self::CATEGORY_BOARD => 'Board Members',
-            self::CATEGORY_FOUNDING => 'Founding Members',
-            self::CATEGORY_LEADERSHIP => 'Executive Leadership & Management',
-            self::CATEGORY_FACULTY => 'Academic Faculty & Special Educators',
-            self::CATEGORY_STAFF => 'Clinical Therapists & Support Staff',
-        ];
+        return $this->belongsToMany(TeamCategory::class, 'team_category_team_member')
+            ->withTimestamps()
+            ->orderBy('team_categories.sort_order')
+            ->orderBy('team_categories.name');
     }
 
     public function scopeActive(Builder $query): Builder
@@ -88,11 +64,16 @@ class TeamMember extends Model
         return $query->orderBy('sort_order')->orderBy('name');
     }
 
-    public function scopeForCategory(Builder $query, string $category): Builder
+    public function scopeForCategory(Builder $query, string|int|TeamCategory $category): Builder
     {
-        return $query->where(function (Builder $q) use ($category): void {
-            $q->where('category', $category)
-                ->orWhereJsonContains('categories', $category);
+        return $query->whereHas('teamCategories', function (Builder $categoryQuery) use ($category): void {
+            if ($category instanceof TeamCategory) {
+                $categoryQuery->where('team_categories.id', $category->id);
+            } elseif (is_int($category)) {
+                $categoryQuery->where('team_categories.id', $category);
+            } else {
+                $categoryQuery->where('team_categories.slug', $category);
+            }
         });
     }
 
@@ -128,33 +109,12 @@ class TeamMember extends Model
 
     public function getCategoryNameAttribute(): string
     {
-        $options = static::categoriesOptions();
+        $categories = $this->relationLoaded('teamCategories')
+            ? $this->teamCategories
+            : $this->teamCategories()->get();
 
-        return $options[$this->category] ?? Str::headline($this->category);
-    }
+        $names = $categories->pluck('name')->filter()->all();
 
-    /**
-     * Return category-specific title if defined in role_badges, otherwise standard designation.
-     */
-    public function getRoleForCategory(?string $category = null): string
-    {
-        if ($category && is_array($this->role_badges) && filled($this->role_badges[$category] ?? null)) {
-            return (string) $this->role_badges[$category];
-        }
-
-        return (string) ($this->designation ?: 'Team Member');
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public function getAllCategoriesAttribute(): array
-    {
-        $cats = is_array($this->categories) ? $this->categories : [];
-        if (filled($this->category) && ! in_array($this->category, $cats, true)) {
-            $cats[] = $this->category;
-        }
-
-        return array_values(array_unique(array_filter($cats)));
+        return $names !== [] ? implode(', ', $names) : 'Uncategorized';
     }
 }

@@ -2,9 +2,7 @@
 
 namespace App\Filament\Resources\TeamMembers\Schemas;
 
-use App\Models\TeamMember;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -16,6 +14,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 class TeamMemberForm
@@ -27,7 +26,7 @@ class TeamMemberForm
             ->components([
                 Group::make([
                     Section::make('Basic Profile Information')
-                        ->description('Core member identification, designation, and organizational placement.')
+                        ->description('Core member identification, designation, and team category.')
                         ->icon(Heroicon::OutlinedUser)
                         ->schema([
                             TextInput::make('name')
@@ -58,39 +57,34 @@ class TeamMemberForm
                                         ->maxLength(255),
                                 ]),
 
-                            Grid::make(2)
-                                ->schema([
-                                    Select::make('category')
-                                        ->label('Primary Section / Group')
-                                        ->options(TeamMember::categoriesOptions())
-                                        ->default(TeamMember::CATEGORY_BOARD)
-                                        ->required()
-                                        ->native(false),
-
-                                    TextInput::make('department')
-                                        ->label('Department / Specialty')
-                                        ->placeholder('e.g. Governance, Pediatrics, Academic Oversight')
-                                        ->maxLength(255),
-                                ]),
-
-                            Select::make('categories')
-                                ->label('All Associated Sections')
-                                ->helperText('Select all sections where this member should appear (e.g. both Board Members and Founding Members).')
+                            Select::make('teamCategories')
+                                ->label('Category')
+                                ->relationship(
+                                    name: 'teamCategories',
+                                    titleAttribute: 'name',
+                                    modifyQueryUsing: fn (Builder $query): Builder => $query->ordered(),
+                                )
                                 ->multiple()
-                                ->options(TeamMember::categoriesOptions())
-                                ->default([TeamMember::CATEGORY_BOARD])
-                                ->native(false),
+                                ->preload()
+                                ->searchable()
+                                ->required()
+                                ->native(false)
+                                ->helperText('Select one or more team categories where this member should appear.')
+                                ->createOptionForm([
+                                    TextInput::make('name')
+                                        ->label('Category Name')
+                                        ->required()
+                                        ->maxLength(120),
 
-                            KeyValue::make('role_badges')
-                                ->label('Category-Specific Roles (Optional)')
-                                ->helperText('Override the role badge for specific groups. Key = category key (patrons, board_members, founding_members), Value = title (e.g. Chairperson).')
-                                ->keyLabel('Category Key (e.g. board_members)')
-                                ->valueLabel('Title (e.g. Chairperson)')
-                                ->reorderable(),
+                                    Textarea::make('description')
+                                        ->label('Description / Subtitle')
+                                        ->rows(2)
+                                        ->maxLength(500),
+                                ]),
                         ]),
 
                     Section::make('Profile Biography & Summary')
-                        ->description('Text shown on team card and expanded full profile modal.')
+                        ->description('Text shown on team card and the member\'s profile page.')
                         ->icon(Heroicon::OutlinedDocumentText)
                         ->schema([
                             Textarea::make('summary')
@@ -98,10 +92,10 @@ class TeamMemberForm
                                 ->placeholder('1–2 concise sentences displayed on the team grid card...')
                                 ->rows(3)
                                 ->maxLength(500)
-                                ->helperText('Shown directly on the team member card before opening modal.'),
+                                ->helperText('Shown directly on the team member card and profile page summary.'),
 
                             RichEditor::make('bio')
-                                ->label('Full Profile Biography (Modal View)')
+                                ->label('Full Profile Biography (Profile Page)')
                                 ->placeholder('Comprehensive background, career narrative, contributions to MFF, and educational philosophy...')
                                 ->toolbarButtons([
                                     'bold',
@@ -144,13 +138,13 @@ class TeamMemberForm
                             TagsInput::make('achievements')
                                 ->label('Key Milestones & Achievements')
                                 ->placeholder('Type a highlight and press Enter')
-                                ->helperText('Notable highlights shown in profile modal badges.'),
+                                ->helperText('Notable highlights shown on the profile page.'),
                         ]),
                 ])->columnSpan(['default' => 1, 'lg' => 2]),
 
                 Group::make([
                     Section::make('Profile Photo')
-                        ->description('Portrait image shown on cards and full profile modal.')
+                        ->description('Portrait image shown on cards and the member\'s profile page.')
                         ->icon(Heroicon::OutlinedPhoto)
                         ->schema([
                             FileUpload::make('photo')
@@ -209,7 +203,7 @@ class TeamMemberForm
                                 ->label('Display Sort Order')
                                 ->numeric()
                                 ->default(0)
-                                ->helperText('Lower numbers display first within their group.'),
+                                ->helperText('Lower numbers display first within their category.'),
 
                             Toggle::make('is_active')
                                 ->label('Published / Active')

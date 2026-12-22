@@ -25,7 +25,7 @@ class TeamMemberResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'About Page';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $navigationLabel = 'Our Team';
 

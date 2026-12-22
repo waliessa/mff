@@ -37,22 +37,11 @@ class TeamMembersTable
                     ->sortable()
                     ->description(fn (TeamMember $record) => $record->designation),
 
-                TextColumn::make('category')
-                    ->label('Section')
+                TextColumn::make('teamCategories.name')
+                    ->label('Category')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => TeamMember::categoriesOptions()[$state] ?? ucfirst($state))
-                    ->color(fn (string $state): string => match ($state) {
-                        TeamMember::CATEGORY_PATRONS => 'warning',
-                        TeamMember::CATEGORY_BOARD => 'success',
-                        TeamMember::CATEGORY_FOUNDING => 'info',
-                        default => 'gray',
-                    })
-                    ->sortable(),
-
-                TextColumn::make('department')
-                    ->label('Department')
-                    ->placeholder('—')
-                    ->toggleable(),
+                    ->color('warning')
+                    ->placeholder('—'),
 
                 TextColumn::make('qualifications')
                     ->label('Qualifications')
@@ -74,9 +63,11 @@ class TeamMembersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('category')
-                    ->label('Group / Section')
-                    ->options(TeamMember::categoriesOptions()),
+                SelectFilter::make('teamCategories')
+                    ->label('Category')
+                    ->relationship('teamCategories', 'name')
+                    ->multiple()
+                    ->preload(),
 
                 TernaryFilter::make('is_active')
                     ->label('Active Status'),
@@ -88,10 +79,10 @@ class TeamMembersTable
                 ViewAction::make(),
                 EditAction::make(),
                 Action::make('preview')
-                    ->label('View Team')
+                    ->label('View Profile')
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                     ->color('gray')
-                    ->url(fn () => url('/our-team'), shouldOpenInNewTab: true),
+                    ->url(fn (TeamMember $record): string => route('team.show', $record->slug), shouldOpenInNewTab: true),
                 DeleteAction::make(),
             ])
             ->bulkActions([
