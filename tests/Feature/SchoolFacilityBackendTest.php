@@ -87,9 +87,26 @@ test('school facility create page exposes full rich editor toolbar tools', funct
 
     $response->assertOk()
         ->assertSee('Facility Description &amp; Features', false)
+        ->assertSee('Additional Gallery Images')
         ->assertSee('h1')
         ->assertSee('h2')
         ->assertSee('table')
         ->assertSee('grid')
         ->assertSee('details');
+});
+
+test('school facility gallery images cast to array and resolve urls', function () {
+    $facility = SchoolFacility::factory()->create([
+        'image' => 'images/cause-education.jpg',
+        'images' => [
+            'images/hero-1.jpg',
+            'images/hero-2.jpg',
+        ],
+    ]);
+
+    $facility->refresh();
+
+    expect($facility->images)->toBeArray()
+        ->and($facility->images)->toHaveCount(2)
+        ->and($facility->gallery_images)->toHaveCount(3);
 });

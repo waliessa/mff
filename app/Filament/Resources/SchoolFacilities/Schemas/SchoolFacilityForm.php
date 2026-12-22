@@ -53,15 +53,30 @@ class SchoolFacilityForm
                                         ->maxLength(100),
                                 ]),
 
-                            FileUpload::make('image')
-                                ->label('Facility Photograph')
-                                ->image()
-                                ->imageEditor()
-                                ->disk('public')
-                                ->directory('facilities')
-                                ->visibility('public')
-                                ->maxSize(4096)
-                                ->helperText('High-resolution photo of this facility (JPG, PNG, WebP up to 4MB).'),
+                            Grid::make(2)
+                                ->schema([
+                                    FileUpload::make('image')
+                                        ->label('Featured Facility Photograph')
+                                        ->image()
+                                        ->imageEditor()
+                                        ->disk('public')
+                                        ->directory('facilities')
+                                        ->visibility('public')
+                                        ->maxSize(20480)
+                                        ->helperText('Main cover photo shown on facility listings and as the primary showcase image.'),
+
+                                    FileUpload::make('images')
+                                        ->label('Additional Gallery Images')
+                                        ->image()
+                                        ->multiple()
+                                        ->reorderable()
+                                        ->imageEditor()
+                                        ->disk('public')
+                                        ->directory('facilities/gallery')
+                                        ->visibility('public')
+                                        ->maxSize(20480)
+                                        ->helperText('Upload multiple photos to display in the facility gallery grid with click-to-zoom.'),
+                                ]),
                         ]),
 
                     Section::make('Detailed Facility Description & Amenities')

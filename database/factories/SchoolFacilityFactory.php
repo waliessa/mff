@@ -37,6 +37,7 @@ class SchoolFacilityFactory extends Factory
             'slug' => Str::slug($title),
             'description' => '<p>'.fake()->paragraph(3).'</p><p>'.fake()->paragraph(2).'</p>',
             'image' => null,
+            'images' => null,
             'category' => fake()->randomElement([
                 'Academic & Early Learning',
                 'Special Needs & Therapy',

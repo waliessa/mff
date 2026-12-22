@@ -103,11 +103,37 @@ test('public facilities show page displays redesigned overview without specifica
         ->assertSee('Audio-Visual Resource Library')
         ->assertSee('multimedia screening stations', false)
         ->assertSee('Facility Overview')
-        ->assertSee('Schedule a Campus Visit')
+        ->assertSee('Back to All Facilities')
         ->assertSee('aria-label="Facility Image Zoom Preview"', false)
         ->assertDontSee('Facility Specifications')
         ->assertDontSee('Facility Overview &amp; Specifications', false)
-        ->assertDontSee('Visit Our Campus');
+        ->assertDontSee('Visit Our Campus')
+        ->assertDontSee('Schedule a Campus Visit');
+});
+
+test('public facilities show page renders multi-image gallery and lightbox navigation', function () {
+    $facility = SchoolFacility::factory()->create([
+        'title' => 'Science & STEM Discovery Laboratory',
+        'slug' => 'science-stem-lab-gallery',
+        'image' => 'images/cause-education.jpg',
+        'images' => [
+            'images/hero-1.jpg',
+            'images/hero-2.jpg',
+        ],
+        'is_active' => true,
+    ]);
+
+    $response = $this->get(route('facilities.show', $facility->slug));
+
+    $response->assertSuccessful()
+        ->assertSee('3 Photos Available', false)
+        ->assertSee('aria-label="Zoom Science &amp; STEM Discovery Laboratory photo 1"', false)
+        ->assertSee('aria-label="Zoom Science &amp; STEM Discovery Laboratory photo 2"', false)
+        ->assertSee('aria-label="Zoom Science &amp; STEM Discovery Laboratory photo 3"', false)
+        ->assertDontSee('Inside Science &amp; STEM Discovery Laboratory', false)
+        ->assertDontSee('Open gallery photo', false)
+        ->assertSee('nextImage()', false)
+        ->assertSee('prevImage()', false);
 });
 
 test('inactive facility aborts 404 on show', function () {

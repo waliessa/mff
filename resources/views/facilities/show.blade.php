@@ -1,7 +1,16 @@
 @php
     $siteSettings = $siteSettings ?? rescue(fn () => \App\Models\SiteSetting::current(), null, false);
     $heroImage = $siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
-    $lightboxItem = [['url' => $facility->image_url, 'alt' => $facility->title]];
+    $galleryUrls = $facility->gallery_images;
+    $galleryItems = collect($galleryUrls)
+        ->values()
+        ->map(fn (string $url, int $idx): array => [
+            'url' => $url,
+            'alt' => count($galleryUrls) > 1 ? "{$facility->title} photo " . ($idx + 1) : $facility->title,
+        ])
+        ->all();
+    $primaryImage = $galleryItems[0] ?? ['url' => $facility->image_url, 'alt' => $facility->title];
+    $hasMultipleImages = count($galleryItems) > 1;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth bg-white dark:bg-slate-950">
@@ -32,11 +41,13 @@
         class="flex-1"
         x-data="{
             lightboxOpen: false,
-            lightboxImage: { url: '', alt: '' },
+            lightboxImages: [],
+            lightboxIndex: 0,
             zoomLevel: 1,
-            openLightbox(image) {
-                if (!image || !image.url) return;
-                this.lightboxImage = image;
+            openLightbox(images, index = 0) {
+                if (!Array.isArray(images) || images.length === 0) return;
+                this.lightboxImages = images;
+                this.lightboxIndex = index;
                 this.zoomLevel = 1;
                 this.lightboxOpen = true;
                 document.body.classList.add('overflow-hidden');
@@ -46,6 +57,16 @@
                 this.zoomLevel = 1;
                 document.body.classList.remove('overflow-hidden');
             },
+            nextImage() {
+                if (this.lightboxImages.length < 2) return;
+                this.lightboxIndex = (this.lightboxIndex + 1) % this.lightboxImages.length;
+                this.zoomLevel = 1;
+            },
+            prevImage() {
+                if (this.lightboxImages.length < 2) return;
+                this.lightboxIndex = (this.lightboxIndex - 1 + this.lightboxImages.length) % this.lightboxImages.length;
+                this.zoomLevel = 1;
+            },
             zoomIn() {
                 this.zoomLevel = Math.min(3, +(this.zoomLevel + 0.5).toFixed(1));
             },
@@ -54,10 +75,15 @@
             },
             toggleZoom() {
                 this.zoomLevel = this.zoomLevel > 1 ? 1 : 2;
+            },
+            get currentImage() {
+                return this.lightboxImages[this.lightboxIndex] ?? { url: '', alt: '' };
             }
         }"
         @keydown.escape.window="if (lightboxOpen) closeLightbox()"
-        @click="if ($event.target.matches('.page-rich-content img')) openLightbox({ url: $event.target.currentSrc || $event.target.src, alt: $event.target.alt || '' })"
+        @keydown.arrow-right.window="if (lightboxOpen) nextImage()"
+        @keydown.arrow-left.window="if (lightboxOpen) prevImage()"
+        @click="if ($event.target.matches('.page-rich-content img')) openLightbox([{ url: $event.target.currentSrc || $event.target.src, alt: $event.target.alt || '' }], 0)"
     >
         <!-- ================= SECTION 1: HERO & BREADCRUMB BANNER WITH IMAGE ================= -->
         <section class="relative bg-slate-900 text-white overflow-hidden py-5 sm:py-6 lg:py-7 border-b border-slate-800">
@@ -67,7 +93,7 @@
                 alt="{{ $facility->title }}"
                 class="absolute inset-0 w-full h-full object-cover object-center"
             >
-            <!-- Ambient Gradient Overlay (Balanced for high image visibility & sharp text legibility) -->
+            <!-- Ambient Gradient Overlay -->
             <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-900/45 to-slate-950/20 pointer-events-none"></div>
             <div class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-20"></div>
 
@@ -104,7 +130,7 @@
                     </div>
 
                     <!-- Page Headline -->
-                    <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
+                    <h1 class="text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight leading-snug drop-shadow-sm">
                         {{ $facility->title }}
                     </h1>
                 </div>
@@ -112,28 +138,28 @@
         </section>
 
         <!-- ================= SECTION 2: SHOWCASE & OVERVIEW ================= -->
-        <section class="py-12 sm:py-16 lg:py-20 bg-[#F8F5F1] dark:bg-slate-900/50 transition-colors">
+        <section class="py-10 sm:py-14 lg:py-16 bg-[#F8F5F1] dark:bg-slate-900/50 transition-colors">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-                    <!-- Left: Signature Offset Yellow Photo Showcase (Sticky on Desktop) -->
-                    <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                    <!-- Left: Signature Offset Yellow Photo Showcase + Thumbnails (Sticky on Desktop) -->
+                    <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
                         <div class="relative group">
                             <!-- Signature MFF Offset Gold Card -->
                             <div class="absolute inset-0 bg-[#FFB82E] rounded-3xl translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 transition-transform duration-300 group-hover:translate-x-5 group-hover:translate-y-5"></div>
-                            <!-- Clickable Zoomable Facility Photograph -->
+                            <!-- Clickable Zoomable Primary Photograph -->
                             <button
                                 type="button"
-                                @click="openLightbox({{ \Illuminate\Support\Js::from($lightboxItem[0]) }})"
+                                @click="openLightbox({{ \Illuminate\Support\Js::from($galleryItems) }}, 0)"
                                 class="relative z-10 block w-full overflow-hidden rounded-3xl shadow-xl border border-black/5 dark:border-white/10 bg-slate-100 dark:bg-slate-800 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF7F2E]"
-                                aria-label="Zoom {{ $facility->title }}"
+                                aria-label="Zoom {{ $primaryImage['alt'] }}"
                             >
                                 <img
-                                    src="{{ $facility->image_url }}"
-                                    alt="{{ $facility->title }}"
+                                    src="{{ $primaryImage['url'] }}"
+                                    alt="{{ $primaryImage['alt'] }}"
                                     class="w-full aspect-[4/3] object-cover object-center transition-transform duration-500 group-hover:scale-105"
                                 >
-                                <span class="pointer-events-none absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/65 text-white text-xs font-semibold opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity backdrop-blur-sm">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <span class="pointer-events-none absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/65 text-white text-xs font-semibold opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zm0-10v6m-3-3h6" />
                                     </svg>
                                     <span>Zoom</span>
@@ -141,10 +167,36 @@
                             </button>
                         </div>
 
-                        <div class="flex items-center justify-between gap-3 pt-4 px-1 text-xs text-slate-500 dark:text-slate-400">
+                        <!-- Quick Gallery Thumbnail Strip (When Multiple Images Exist) -->
+                        @if ($hasMultipleImages)
+                            <div class="grid grid-cols-4 gap-2.5 pt-2">
+                                @foreach (array_slice($galleryItems, 0, 4) as $thumbIdx => $thumb)
+                                    <button
+                                        type="button"
+                                        @click="openLightbox({{ \Illuminate\Support\Js::from($galleryItems) }}, {{ $thumbIdx }})"
+                                        class="relative aspect-square rounded-xl overflow-hidden border-2 {{ $thumbIdx === 0 ? 'border-[#EF7F2E]' : 'border-white dark:border-slate-800 hover:border-[#FFB82E]' }} shadow-xs cursor-zoom-in transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF7F2E] group"
+                                        aria-label="Zoom {{ $thumb['alt'] }}"
+                                    >
+                                        <img
+                                            src="{{ $thumb['url'] }}"
+                                            alt="{{ $thumb['alt'] }}"
+                                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                            loading="lazy"
+                                        >
+                                        @if ($thumbIdx === 3 && count($galleryItems) > 4)
+                                            <span class="absolute inset-0 bg-slate-950/65 flex items-center justify-center text-white text-xs font-bold">
+                                                +{{ count($galleryItems) - 4 }}
+                                            </span>
+                                        @endif
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="flex items-center justify-between gap-3 pt-1 px-1 text-xs text-slate-500 dark:text-slate-400">
                             <span class="inline-flex items-center gap-1.5 font-medium">
                                 <span class="w-2 h-2 rounded-full bg-[#2AAC59]"></span>
-                                {{ $facility->category ?: 'Campus Facility' }}
+                                {{ $hasMultipleImages ? count($galleryItems) . ' Photos Available' : ($facility->category ?: 'Campus Facility') }}
                             </span>
                             <span>Click photo to zoom</span>
                         </div>
@@ -156,15 +208,24 @@
                             <!-- Top Brand Accent Bar -->
                             <div class="h-1.5 w-full bg-gradient-to-r from-[#EF7F2E] via-[#FFB82E] to-[#2AAC59]"></div>
 
-                            <div class="p-6 sm:p-10 space-y-6">
-                                <div class="space-y-2.5 border-b border-slate-100 dark:border-slate-800 pb-5">
-                                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#EF7F2E]">
-                                        <span class="w-6 h-0.5 rounded-full bg-[#EF7F2E]"></span>
-                                        <span>Facility Overview</span>
+                            <div class="p-6 sm:p-8 lg:p-10 space-y-5">
+                                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                                    <div class="space-y-1">
+                                        <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">
+                                            <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
+                                            <span>Facility Overview</span>
+                                        </div>
+                                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+                                            {{ $facility->title }}
+                                        </h2>
                                     </div>
-                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
-                                        About {{ $facility->title }}
-                                    </h2>
+
+                                    @if ($facility->is_featured)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#187A3C] dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-[#2AAC59]"></span>
+                                            Featured
+                                        </span>
+                                    @endif
                                 </div>
 
                                 <div class="page-rich-content [&_img]:cursor-zoom-in text-slate-700 dark:text-slate-200 leading-relaxed">
@@ -172,7 +233,7 @@
                                 </div>
 
                                 <!-- Card Footer Actions -->
-                                <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                                <div class="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
                                     <a
                                         href="{{ route('facilities.index') }}"
                                         class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#EF7F2E] transition-colors !no-underline"
@@ -181,16 +242,6 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                                         </svg>
                                         <span>Back to All Facilities</span>
-                                    </a>
-
-                                    <a
-                                        href="{{ route('contact') }}"
-                                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2AAC59] hover:bg-[#187A3C] text-white font-bold text-xs sm:text-sm shadow-sm transition-all !no-underline"
-                                    >
-                                        <span>Schedule a Campus Visit</span>
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                        </svg>
                                     </a>
                                 </div>
                             </div>
@@ -202,12 +253,12 @@
 
         <!-- ================= SECTION 3: RELATED FACILITIES ================= -->
         @if ($relatedFacilities && $relatedFacilities->isNotEmpty())
-            <section class="py-12 sm:py-16 bg-white dark:bg-slate-950 border-t border-slate-200/70 dark:border-slate-800 transition-colors">
+            <section class="py-10 sm:py-14 bg-white dark:bg-slate-950 border-t border-slate-200/70 dark:border-slate-800 transition-colors">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
-                        <div class="space-y-1.5">
-                            <span class="text-xs font-bold uppercase tracking-widest text-[#EF7F2E]">Discover More Spaces</span>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 sm:mb-8">
+                        <div class="space-y-1">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">Discover More Spaces</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                                 Other Learning &amp; Therapeutic Spaces
                             </h2>
                             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -256,7 +307,7 @@
                                     </a>
 
                                     <div class="p-5 sm:p-6 space-y-2">
-                                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white group-hover:text-[#EF7F2E] transition-colors leading-snug">
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#EF7F2E] transition-colors leading-snug">
                                             <a href="{{ route('facilities.show', $related->slug) }}" class="!no-underline text-inherit">
                                                 {{ $related->title }}
                                             </a>
@@ -301,7 +352,16 @@
             @click.self="closeLightbox()"
         >
             <div class="relative z-20 flex items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-gradient-to-b from-slate-950/90 to-transparent">
-                <span class="text-xs sm:text-sm font-medium text-slate-200 truncate" x-text="lightboxImage.alt"></span>
+                <div class="flex items-center gap-3 text-white min-w-0">
+                    <span
+                        x-show="lightboxImages.length > 1"
+                        x-cloak
+                        class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-white/10 border border-white/15 text-[#EF7F2E] shrink-0"
+                    >
+                        <span x-text="lightboxIndex + 1"></span> / <span x-text="lightboxImages.length"></span>
+                    </span>
+                    <span class="text-xs sm:text-sm font-medium text-slate-200 truncate" x-text="currentImage.alt"></span>
+                </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
@@ -333,7 +393,7 @@
                     </button>
 
                     <a
-                        :href="lightboxImage.url"
+                        :href="currentImage.url"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors !no-underline"
@@ -363,18 +423,46 @@
                 class="relative flex-1 flex items-center justify-center px-4 sm:px-14 py-2 overflow-auto"
                 @click.self="closeLightbox()"
             >
+                <button
+                    type="button"
+                    x-show="lightboxImages.length > 1"
+                    x-cloak
+                    @click.stop="prevImage()"
+                    class="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/70 hover:bg-[#EF7F2E] text-white flex items-center justify-center transition-all backdrop-blur-md border border-white/10 shadow-xl cursor-pointer hover:scale-105"
+                    title="Previous Photo (Left Arrow)"
+                    aria-label="Previous Photo"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+
                 <img
-                    :src="lightboxImage.url"
-                    :alt="lightboxImage.alt"
+                    :src="currentImage.url"
+                    :alt="currentImage.alt"
                     @click.stop="toggleZoom()"
                     :style="{ transform: 'scale(' + zoomLevel + ')' }"
                     :class="zoomLevel > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'"
                     class="max-h-[76vh] max-w-[90vw] sm:max-w-[82vw] object-contain rounded-xl shadow-2xl transition-transform duration-200 origin-center ring-1 ring-white/10"
                 >
+
+                <button
+                    type="button"
+                    x-show="lightboxImages.length > 1"
+                    x-cloak
+                    @click.stop="nextImage()"
+                    class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/70 hover:bg-[#EF7F2E] text-white flex items-center justify-center transition-all backdrop-blur-md border border-white/10 shadow-xl cursor-pointer hover:scale-105"
+                    title="Next Photo (Right Arrow)"
+                    aria-label="Next Photo"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
             </div>
 
             <div class="relative z-20 px-4 py-3 text-center text-[11px] text-slate-400 bg-gradient-to-t from-slate-950/90 to-transparent">
-                Click the image to toggle zoom &middot; Press Esc to close
+                Click the image to toggle zoom &middot; Use arrow keys for gallery &middot; Press Esc to close
             </div>
         </div>
     </main>
