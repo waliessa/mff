@@ -1,6 +1,6 @@
 @php
     $siteSettings = $siteSettings ?? rescue(fn () => \App\Models\SiteSetting::current(), null, false);
-    $heroBgImage = $siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+    $heroBgImage = asset('images/facilities/facility-breadcrumb.jpg');
     $pageTitle = 'School Facilities';
     $pageSubtitle = 'Purpose-built, barrier-free, and therapeutically equipped facilities empowering every learner with dignity, discovery, and holistic development.';
 @endphp

@@ -1,6 +1,6 @@
 @php
     $siteSettings = $siteSettings ?? rescue(fn () => \App\Models\SiteSetting::current(), null, false);
-    $heroImage = $siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+    $heroImage = asset('images/facilities/facility-breadcrumb.jpg');
     $galleryUrls = $facility->gallery_images;
     $galleryItems = collect($galleryUrls)
         ->values()

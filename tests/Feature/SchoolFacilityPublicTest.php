@@ -17,6 +17,7 @@ test('public facilities page returns 200 and renders breadcrumbs and facilities'
     $response->assertSuccessful()
         ->assertSee('Home')
         ->assertSee('School Facilities')
+        ->assertSee('images/facilities/facility-breadcrumb.jpg', false)
         ->assertSee('Sensory Integration Gymnasium')
         ->assertSee('Special Needs &amp; Therapy', false);
 });
@@ -101,6 +102,7 @@ test('public facilities show page displays redesigned overview without specifica
 
     $response->assertSuccessful()
         ->assertSee('Audio-Visual Resource Library')
+        ->assertSee('images/facilities/facility-breadcrumb.jpg', false)
         ->assertSee('multimedia screening stations', false)
         ->assertSee('Facility Overview')
         ->assertSee('Back to All Facilities')
