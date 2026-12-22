@@ -81,3 +81,15 @@ test('admin can delete a school facility', function () {
 
     $this->assertModelMissing($facility);
 });
+
+test('school facility create page exposes full rich editor toolbar tools', function () {
+    $response = $this->actingAs($this->admin)->get('/admin/school-facilities/create');
+
+    $response->assertOk()
+        ->assertSee('Facility Description &amp; Features', false)
+        ->assertSee('h1')
+        ->assertSee('h2')
+        ->assertSee('table')
+        ->assertSee('grid')
+        ->assertSee('details');
+});

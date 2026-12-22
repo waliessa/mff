@@ -72,21 +72,23 @@ class SchoolFacilityForm
                                 ->label('Facility Description & Features')
                                 ->placeholder('Detail the specialized equipment, capacity, therapies, or educational resources available in this facility...')
                                 ->toolbarButtons([
-                                    'bold',
-                                    'italic',
-                                    'underline',
-                                    'strike',
-                                    'h2',
-                                    'h3',
-                                    'bulletList',
-                                    'orderedList',
-                                    'blockquote',
-                                    'link',
-                                    'undo',
-                                    'redo',
+                                    ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
                                 ])
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('facilities/content')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
                                 ->columnSpanFull()
-                                ->helperText('Rich HTML content rendered directly on the public facilities page.'),
+                                ->helperText('Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, collapsible details, and media.'),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),
