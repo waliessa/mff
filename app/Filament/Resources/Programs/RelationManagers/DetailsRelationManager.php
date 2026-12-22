@@ -106,7 +106,7 @@ class DetailsRelationManager extends RelationManager
                     ->itemLabel(fn (array $state): ?string => filled($state['title'] ?? null) ? $state['title'] : 'New Description Tab')
                     ->addActionLabel('Add Description Tab')
                     ->columnSpanFull()
-                    ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Each item renders as a collapsible tab on the frontend. All tabs start collapsed and visitors can open multiple tabs at once.</span>')),
+                    ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Each item renders as a collapsible accordion tab on the frontend. All tabs start collapsed and only one tab stays open at a time.</span>')),
 
                 Select::make('layout_style')
                     ->label('Image Presentation Style')

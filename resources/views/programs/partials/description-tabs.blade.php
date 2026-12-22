@@ -6,7 +6,7 @@
 @endphp
 
 @if ($validItems->isNotEmpty())
-    <div class="space-y-3 pt-2 text-left">
+    <div x-data="{ openIndex: null }" class="space-y-3 pt-2 text-left">
         @foreach ($validItems as $descIndex => $item)
             @php
                 $itemTitle = (string) ($item['title'] ?? 'Details');
@@ -17,22 +17,21 @@
             @endphp
 
             <div
-                x-data="{ open: false }"
                 class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden transition-colors"
-                :class="{ 'border-[#EF7F2E]/60 dark:border-[#EF7F2E]/50 shadow-sm': open }"
+                :class="{ 'border-[#EF7F2E]/60 dark:border-[#EF7F2E]/50 shadow-sm': openIndex === {{ $descIndex }} }"
             >
                 <button
                     id="{{ $triggerId }}"
                     type="button"
-                    @click="open = !open"
-                    :aria-expanded="open.toString()"
+                    @click="openIndex = openIndex === {{ $descIndex }} ? null : {{ $descIndex }}"
+                    :aria-expanded="(openIndex === {{ $descIndex }}).toString()"
                     aria-controls="{{ $panelId }}"
                     class="w-full flex items-center justify-between gap-4 px-5 py-3.5 text-left hover:bg-slate-50/80 dark:hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#EF7F2E] transition-colors cursor-pointer"
                 >
                     <span class="flex items-center gap-3 min-w-0">
                         <span
                             class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-[11px] font-bold shrink-0 transition-colors"
-                            :class="open ? 'bg-[#EF7F2E] text-white' : 'bg-[#EF7F2E]/10 text-[#EF7F2E] dark:bg-[#EF7F2E]/20'"
+                            :class="openIndex === {{ $descIndex }} ? 'bg-[#EF7F2E] text-white' : 'bg-[#EF7F2E]/10 text-[#EF7F2E] dark:bg-[#EF7F2E]/20'"
                         >
                             {{ $descIndex + 1 }}
                         </span>
@@ -43,7 +42,7 @@
 
                     <svg
                         class="w-4.5 h-4.5 text-slate-400 dark:text-slate-500 shrink-0 transition-transform duration-200"
-                        :class="{ 'rotate-180 text-[#EF7F2E] dark:text-[#EF7F2E]': open }"
+                        :class="{ 'rotate-180 text-[#EF7F2E] dark:text-[#EF7F2E]': openIndex === {{ $descIndex }} }"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -57,7 +56,7 @@
                     id="{{ $panelId }}"
                     role="region"
                     aria-labelledby="{{ $triggerId }}"
-                    x-show="open"
+                    x-show="openIndex === {{ $descIndex }}"
                     x-cloak
                     x-transition:enter="transition ease-out duration-200"
                     x-transition:enter-start="opacity-0 -translate-y-1"

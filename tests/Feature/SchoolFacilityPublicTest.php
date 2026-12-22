@@ -89,7 +89,7 @@ test('public facilities page shows empty state when no records match', function 
         ->assertSee('View All School Facilities');
 });
 
-test('public facilities show page displays facility details and specifications', function () {
+test('public facilities show page displays redesigned overview without specifications sidebar', function () {
     $facility = SchoolFacility::factory()->create([
         'title' => 'Audio-Visual Resource Library',
         'slug' => 'audio-visual-resource-library',
@@ -102,8 +102,12 @@ test('public facilities show page displays facility details and specifications',
     $response->assertSuccessful()
         ->assertSee('Audio-Visual Resource Library')
         ->assertSee('multimedia screening stations', false)
-        ->assertSee('Facility Overview &amp; Specifications', false)
-        ->assertSee('Schedule a Campus Visit');
+        ->assertSee('Facility Overview')
+        ->assertSee('Schedule a Campus Visit')
+        ->assertSee('aria-label="Facility Image Zoom Preview"', false)
+        ->assertDontSee('Facility Specifications')
+        ->assertDontSee('Facility Overview &amp; Specifications', false)
+        ->assertDontSee('Visit Our Campus');
 });
 
 test('inactive facility aborts 404 on show', function () {

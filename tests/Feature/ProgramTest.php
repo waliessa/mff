@@ -551,7 +551,7 @@ test('program detail description items cast to array and persist on edit', funct
         ->assertSee('Objectives');
 });
 
-test('program details page renders description items as independently collapsible tabs with unique ids', function () {
+test('program details page renders description items as single-open accordion tabs with unique ids', function () {
     $program = Program::factory()->create([
         'title' => 'Collapsible Detail Tabs Program',
         'slug' => 'collapsible-detail-tabs-program',
@@ -592,7 +592,9 @@ test('program details page renders description items as independently collapsibl
     $response->assertSee('Plain line one<br />', false);
     $response->assertSee('Schedule Details');
     $response->assertSee('Monday to Friday.');
-    $response->assertSee('x-data="{ open: false }"', false);
+    $response->assertSee('x-data="{ openIndex: null }"', false);
+    $response->assertSee('openIndex = openIndex === 0 ? null : 0', false);
+    $response->assertSee('openIndex = openIndex === 1 ? null : 1', false);
     $response->assertSee("id=\"program-detail-{$detailOne->id}-tab-trigger-0\"", false);
     $response->assertSee("id=\"program-detail-{$detailOne->id}-tab-trigger-1\"", false);
     $response->assertSee("id=\"program-detail-{$detailTwo->id}-tab-trigger-0\"", false);
