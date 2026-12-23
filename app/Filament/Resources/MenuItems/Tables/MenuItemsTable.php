@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\MenuItems\Tables;
 
-use App\Models\MenuItem;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -26,8 +25,7 @@ class MenuItemsTable
                     ->label('Title')
                     ->searchable()
                     ->sortable()
-                    ->weight(FontWeight::SemiBold)
-                    ->description(fn (MenuItem $record): ?string => $record->description),
+                    ->weight(FontWeight::SemiBold),
                 TextColumn::make('menu.name')
                     ->label('Menu')
                     ->badge()

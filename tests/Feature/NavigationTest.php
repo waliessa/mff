@@ -44,9 +44,9 @@ test('homepage renders dynamic main navigation root items and dropdown sub-items
     $response->assertOk();
     $response->assertSee('About Us');
     $response->assertSee('Our Story & Mission');
-    $response->assertSee('History and foundational values');
+    $response->assertDontSee('History and foundational values');
     $response->assertSee('Inclusive School Education');
-    $response->assertSee('From early learning to secondary schooling');
+    $response->assertDontSee('From early learning to secondary schooling');
     $response->assertSee('Impact');
     $response->assertSee('Get Involved');
     $response->assertSee('Sponsor a Child');
@@ -167,11 +167,11 @@ test('admin can access filament menu items list and create pages', function () {
     $mainMenu = Menu::where('location', 'main')->first();
 
     Livewire::test(CreateMenuItem::class)
+        ->assertFormFieldDoesNotExist('description')
         ->fillForm([
             'menu_id' => $mainMenu->id,
             'title' => 'Special Summer Camp',
             'url' => '#summer-camp',
-            'description' => 'Interactive skills program for kids',
             'target' => '_self',
             'is_button' => false,
             'is_active' => true,

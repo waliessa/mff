@@ -464,12 +464,12 @@
                                             href="{{ $formatNavUrl($child->formatted_url) }}"
                                             target="{{ $child->target ?? '_self' }}"
                                             @click="closeAll()"
-                                            class="group/sub flex items-start gap-2.5 px-3 py-2.5 text-xs text-[#212529] dark:text-slate-100 hover:bg-orange-50/60 dark:hover:bg-slate-800/80 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:no-underline no-underline transition-colors rounded-lg mx-1.5 {{ $childActive ? 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold' : '' }}"
+                                            class="group/sub flex items-center gap-2.5 px-3 py-2 text-xs text-[#212529] dark:text-slate-100 hover:bg-orange-50/60 dark:hover:bg-slate-800/80 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:no-underline no-underline transition-colors rounded-lg mx-1.5 {{ $childActive ? 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold' : '' }}"
                                             :class="{ 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
                                             @if ($childActive) aria-current="page" @endif
                                         >
                                             <span
-                                                class="nav-dropdown-icon mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-orange-50/90 text-[#EF7F2E] dark:bg-slate-800 dark:text-orange-400 group-hover/sub:bg-[#EF7F2E] group-hover/sub:text-white transition-colors {{ $childActive ? '!bg-[#EF7F2E] !text-white' : '' }}"
+                                                class="nav-dropdown-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-orange-50/90 text-[#EF7F2E] dark:bg-slate-800 dark:text-orange-400 group-hover/sub:bg-[#EF7F2E] group-hover/sub:text-white transition-colors {{ $childActive ? '!bg-[#EF7F2E] !text-white' : '' }}"
                                                 :class="{ '!bg-[#EF7F2E] !text-white': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
                                                 aria-hidden="true"
                                             >
@@ -484,9 +484,6 @@
                                                 >
                                                     {{ $child->title }}
                                                 </div>
-                                                @if (!empty($child->description))
-                                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 hover:no-underline no-underline">{{ $child->description }}</div>
-                                                @endif
                                             </div>
                                         </a>
                                     @endforeach
@@ -665,9 +662,6 @@
                                             >
                                                 {{ $child->title }}
                                             </span>
-                                            @if (!empty($child->description))
-                                                <span class="text-[10px] text-slate-400 dark:text-slate-500 truncate hover:no-underline no-underline">{{ $child->description }}</span>
-                                            @endif
                                         </div>
                                     </a>
                                 @endforeach

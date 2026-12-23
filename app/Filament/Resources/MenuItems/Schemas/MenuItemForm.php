@@ -4,7 +4,6 @@ namespace App\Filament\Resources\MenuItems\Schemas;
 
 use App\Models\MenuItem;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -23,7 +22,7 @@ class MenuItemForm
             ->components([
                 Group::make([
                     Section::make('Link & Content')
-                        ->description('Configure display label, destination URL, and dropdown description.')
+                        ->description('Configure display label, destination URL, and dropdown icon.')
                         ->icon(Heroicon::OutlinedLink)
                         ->schema([
                             Grid::make(2)
@@ -48,13 +47,6 @@ class MenuItemForm
                                 ->searchable()
                                 ->native(false)
                                 ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">A small icon is shown by default in dropdown menus. Pick a custom icon here if desired.</span>')),
-
-                            Textarea::make('description')
-                                ->label('Dropdown Subtitle / Description')
-                                ->placeholder('e.g. History and foundational values')
-                                ->rows(2)
-                                ->maxLength(255)
-                                ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Optional subtitle displayed beneath the title in dropdown menus.</span>')),
                         ]),
 
                     Section::make('Call to Action (CTA) Styling')

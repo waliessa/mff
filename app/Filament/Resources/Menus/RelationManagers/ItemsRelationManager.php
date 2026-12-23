@@ -48,11 +48,13 @@ class ItemsRelationManager extends RelationManager
                             ->maxLength(255)
                             ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Supports anchors (#about), routes, or full URLs.</span>')),
                     ]),
-                TextInput::make('description')
-                    ->label('Dropdown Subtitle / Description')
-                    ->placeholder('e.g. History and foundational values')
-                    ->maxLength(255)
-                    ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Optional subtitle displayed beneath the title in dropdown menus.</span>')),
+                Select::make('icon')
+                    ->label('Dropdown Item Icon (Optional)')
+                    ->placeholder('Default Small Icon')
+                    ->options(MenuItem::iconOptions())
+                    ->searchable()
+                    ->native(false)
+                    ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">A small icon is shown by default in dropdown menus. Pick a custom icon here if desired.</span>')),
                 Grid::make(2)
                     ->schema([
                         Select::make('parent_id')
@@ -115,8 +117,7 @@ class ItemsRelationManager extends RelationManager
                     ->label('Title')
                     ->searchable()
                     ->sortable()
-                    ->weight(FontWeight::SemiBold)
-                    ->description(fn (MenuItem $record): ?string => $record->description),
+                    ->weight(FontWeight::SemiBold),
                 TextColumn::make('parent.title')
                     ->label('Dropdown Parent')
                     ->badge()
