@@ -109,7 +109,7 @@
                                             <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
                                             <span>Full Message</span>
                                         </div>
-                                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                                             {{ $message->title }}
                                         </h2>
                                     </div>
@@ -165,7 +165,7 @@
                                 <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
                                 <span>More Perspectives</span>
                             </div>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                                 Other Leadership Messages
                             </h2>
                         </div>

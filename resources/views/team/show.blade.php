@@ -235,7 +235,7 @@
                                             <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
                                             <span>Full Profile &amp; Biography</span>
                                         </div>
-                                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                                             {{ $teamMember->name }}
                                         </h2>
                                         <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">
@@ -335,7 +335,7 @@
                                 <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
                                 <span>Our People</span>
                             </div>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                                 Meet More of Our Team
                             </h2>
                         </div>

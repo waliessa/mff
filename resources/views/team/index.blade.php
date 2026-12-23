@@ -78,7 +78,7 @@
                     <span>Leadership &amp; Faculty</span>
                 </div>
 
-                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                     {{ $siteSettings?->team_hero_subtitle ?: 'The People Behind MFF' }}
                 </h2>
 
@@ -149,7 +149,7 @@
                                 <span>Team Category</span>
                             </div>
                             <div class="flex flex-wrap items-center gap-3">
-                                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                                <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                                     {{ $teamCategory->name }}
                                 </h2>
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100/90 text-[#EF7F2E] dark:bg-orange-950/60 dark:text-orange-300 border border-orange-200/60 dark:border-orange-900/50">

@@ -29,7 +29,7 @@
     @include('partials.header')
 
     <!-- Main Content Area -->
-    <main class="flex-1" x-data="{ selectedMessage: 'all' }">
+    <main class="flex-1">
         <!-- ================= SECTION 1: HERO & BREADCRUMB BANNER ================= -->
         <section class="relative bg-slate-900 text-white overflow-hidden py-5 sm:py-6 lg:py-7 border-b border-slate-800">
             <!-- Background Image -->
@@ -83,69 +83,11 @@
             </div>
         </section>
 
-        <!-- ================= SECTION 2: INTRO & MESSAGE SWITCHER ================= -->
-        <section class="relative overflow-hidden py-12 sm:py-16 bg-white dark:bg-slate-950 transition-colors">
-            <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[36rem] h-[16rem] rounded-full bg-gradient-to-r from-[#EF7F2E]/10 via-[#FFB82E]/10 to-[#2AAC59]/10 blur-3xl"></div>
-
-            <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-orange-50 text-[#EF7F2E] border border-orange-200/70 dark:bg-orange-950/50 dark:text-orange-400 dark:border-orange-900/60">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
-                    <span>Leadership Messages</span>
-                </div>
-
-                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                    Words of Vision &amp; Purpose
-                </h2>
-
-                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-                    Read reflections, priorities, and commitments from the patrons, educators, and leaders shaping inclusive education and rehabilitation at Mehnaz Fatima Foundation.
-                </p>
-
-                @if ($messages->count() > 1)
-                    <div class="pt-3 flex justify-center">
-                        <div
-                            class="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs"
-                            role="tablist"
-                            aria-label="Filter messages"
-                        >
-                            <button
-                                type="button"
-                                @click="selectedMessage = 'all'"
-                                :class="selectedMessage === 'all'
-                                    ? 'bg-[#EF7F2E] text-white shadow-sm'
-                                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80'"
-                                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer"
-                            >
-                                All Messages
-                            </button>
-
-                            @foreach ($messages as $filterMessage)
-                                <button
-                                    type="button"
-                                    @click="selectedMessage = '{{ $filterMessage->slug }}'"
-                                    :class="selectedMessage === '{{ $filterMessage->slug }}'
-                                        ? 'bg-[#EF7F2E] text-white shadow-sm'
-                                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80'"
-                                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer"
-                                >
-                                    {{ $filterMessage->title }}
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-            </div>
-        </section>
-
-        <!-- ================= SECTION 3: FULL MESSAGE SECTIONS ================= -->
+        <!-- ================= SECTION 2: FULL MESSAGE SECTIONS ================= -->
         @forelse ($messages as $item)
             <section
                 id="{{ $item->slug }}"
-                x-show="selectedMessage === 'all' || selectedMessage === '{{ $item->slug }}'"
-                x-transition:enter="transition ease-out duration-250"
-                x-transition:enter-start="opacity-0 translate-y-2"
-                x-transition:enter-end="opacity-100 translate-y-0"
-                class="py-12 sm:py-16 lg:py-20 {{ $loop->even ? 'bg-white dark:bg-slate-950' : 'bg-[#F8F5F1] dark:bg-slate-900/40' }} border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
+                class="py-12 sm:py-16 lg:py-20 {{ $loop->even ? 'bg-white dark:bg-slate-950' : 'bg-[#F8F5F1] dark:bg-slate-900/40' }} {{ $loop->first ? '' : 'border-t border-slate-200/70 dark:border-slate-800/80' }} transition-colors"
             >
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -185,7 +127,7 @@
                                                 <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
                                                 <span>Message</span>
                                             </div>
-                                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+                                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                                                 {{ $item->title }}
                                             </h2>
                                         </div>
