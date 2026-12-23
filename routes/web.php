@@ -14,6 +14,7 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\LatestUpdateController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\OrganogramController;
 use App\Http\Controllers\PostController;
@@ -163,6 +164,11 @@ Route::get('/our-team/{teamMember:slug}', [TeamController::class, 'show'])->name
 Route::redirect('/team', '/our-team');
 Route::redirect('/about/team', '/our-team');
 Route::redirect('/about/our-team', '/our-team');
+
+Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+Route::get('/messages/{message:slug}', [MessageController::class, 'show'])->name('messages.show');
+Route::redirect('/about/messages', '/messages');
+Route::redirect('/leadership-messages', '/messages');
 
 Route::get('/academic-calendar', [AcademicCalendarController::class, 'index'])->name('academic-calendar');
 Route::redirect('/calendar', '/academic-calendar');

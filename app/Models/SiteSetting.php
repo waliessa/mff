@@ -367,4 +367,25 @@ class SiteSetting extends Model
 
         return $this->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
     }
+
+    public function getMessagesHeroBgImageUrlAttribute(): string
+    {
+        if (filled($this->messages_hero_bg_image)) {
+            if (str_starts_with($this->messages_hero_bg_image, 'http://') || str_starts_with($this->messages_hero_bg_image, 'https://')) {
+                return $this->messages_hero_bg_image;
+            }
+
+            if (Storage::disk('public')->exists($this->messages_hero_bg_image)) {
+                return Storage::disk('public')->url($this->messages_hero_bg_image);
+            }
+
+            if (file_exists(public_path($this->messages_hero_bg_image))) {
+                return asset($this->messages_hero_bg_image);
+            }
+
+            return Storage::disk('public')->url($this->messages_hero_bg_image);
+        }
+
+        return asset('images/messages/message-breadcrumb.jpg');
+    }
 }
