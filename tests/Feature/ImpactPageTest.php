@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Pages\ManageImpactPage;
+use App\Filament\Resources\ImpactMetrics\Pages\ListImpactMetrics;
 use App\Models\AchievementAward;
 use App\Models\LatestUpdate;
 use App\Models\SiteSetting;
@@ -24,6 +25,7 @@ test('public impact page returns 200 and renders breadcrumbs and sections', func
     $response->assertSuccessful()
         ->assertSee('Home')
         ->assertSee('Impact')
+        ->assertSee('images/bredcrum.jpg', false)
         ->assertSee('Our Impact')
         ->assertSee('At Mehnaz Fatima School, our impact goes beyond classrooms')
         ->assertSee('Impact at a Glance (Stats &amp; Infographics)', false)
@@ -131,4 +133,7 @@ test('admin can manage impact hero title and breadcrumb image in website setting
         'impact_hero_title' => 'Empowering Every Child',
         'impact_hero_subtitle' => 'Custom impact narrative for testing.',
     ]);
+
+    Livewire::test(ListImpactMetrics::class)
+        ->assertActionExists('breadcrumb_settings');
 });

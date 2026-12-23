@@ -1,6 +1,6 @@
 @php
     $siteSettings = $siteSettings ?? rescue(fn () => \App\Models\SiteSetting::current(), null, false);
-    $heroBgImage = $siteSettings?->impact_hero_bg_image_url ?? $siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+    $heroBgImage = $siteSettings?->impact_hero_bg_image_url ?? asset('images/bredcrum.jpg');
 
     // Default Stats matching the design
     $defaultStats = collect([

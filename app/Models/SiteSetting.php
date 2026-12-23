@@ -212,11 +212,7 @@ class SiteSetting extends Model
     public function getImpactHeroBgImageUrlAttribute(): string
     {
         if (blank($this->impact_hero_bg_image)) {
-            if (file_exists(public_path('images/hero-community.jpg'))) {
-                return asset('images/hero-community.jpg');
-            }
-
-            return asset('images/about/about-hero-bg.png');
+            return asset('images/bredcrum.jpg');
         }
 
         if (str_starts_with($this->impact_hero_bg_image, 'http://') || str_starts_with($this->impact_hero_bg_image, 'https://')) {

@@ -6,6 +6,7 @@ use App\Filament\Resources\ImpactMetrics\ImpactMetricResource;
 use App\Models\SiteSetting;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -36,6 +37,49 @@ class ListImpactMetrics extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('breadcrumb_settings')
+                ->label('Breadcrumb Image')
+                ->icon(Heroicon::OutlinedPhoto)
+                ->color('warning')
+                ->modalHeading('Impact Page Breadcrumb Image')
+                ->modalDescription('Upload a custom banner image for the Impact page (/impact). Leave empty to use the default breadcrumb image.')
+                ->modalSubmitActionLabel('Save Breadcrumb Image')
+                ->fillForm(fn (): array => [
+                    'impact_hero_bg_image' => SiteSetting::current()->impact_hero_bg_image,
+                ])
+                ->form([
+                    FileUpload::make('impact_hero_bg_image')
+                        ->label('Breadcrumb / Hero Background Photo')
+                        ->image()
+                        ->imageEditor()
+                        ->imageEditorAspectRatios([
+                            '21:9',
+                            '16:9',
+                            null,
+                        ])
+                        ->disk('public')
+                        ->directory('settings')
+                        ->visibility('public')
+                        ->maxSize(20480)
+                        ->helperText('Recommended size: 1920 × 500 px (landscape banner). If left empty, the default breadcrumb image is displayed.'),
+                ])
+                ->action(function (array $data): void {
+                    $image = $data['impact_hero_bg_image'] ?? null;
+
+                    if (is_array($image)) {
+                        $image = array_values($image)[0] ?? null;
+                    }
+
+                    SiteSetting::current()->update([
+                        'impact_hero_bg_image' => $image ?: null,
+                    ]);
+
+                    Notification::make()
+                        ->title('Impact breadcrumb image updated successfully')
+                        ->success()
+                        ->send();
+                }),
+
             Action::make('configure_section')
                 ->label('Section Title & Paragraph')
                 ->icon(Heroicon::OutlinedDocumentText)
