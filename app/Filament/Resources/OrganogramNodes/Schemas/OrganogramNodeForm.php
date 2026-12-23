@@ -4,6 +4,7 @@ namespace App\Filament\Resources\OrganogramNodes\Schemas;
 
 use App\Models\OrganogramNode;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -22,7 +23,7 @@ class OrganogramNodeForm
             ->components([
                 Group::make([
                     Section::make('Node Information')
-                        ->description('Configure organizational position, tier, and member details.')
+                        ->description('Configure organizational position, tier, parent branch, and heading details.')
                         ->icon(Heroicon::OutlinedUserGroup)
                         ->schema([
                             Grid::make(2)
@@ -32,33 +33,34 @@ class OrganogramNodeForm
                                         ->options(OrganogramNode::tierOptions())
                                         ->default(OrganogramNode::TIER_PATRONS)
                                         ->required()
-                                        ->helperText('Determines row placement in the chart.'),
+                                        ->native(false)
+                                        ->helperText('Determines level placement in the organogram chart.'),
 
                                     TextInput::make('role')
-                                        ->label('Role / Title')
-                                        ->placeholder('e.g. Patron, Board of Director, CEO, HR, Academics')
+                                        ->label('Box Heading / Role / Title')
+                                        ->placeholder('e.g. Board of Directors, CEO, Principal, Senior Section - Head: Ms. Ruby Bano')
                                         ->required()
                                         ->maxLength(150)
-                                        ->helperText('Displayed as the top role label on the card.'),
+                                        ->helperText('Displayed in the header bar of the organogram card.'),
                                 ]),
 
                             Grid::make(2)
                                 ->schema([
                                     TextInput::make('name')
-                                        ->label('Name / Member / Faculty')
-                                        ->placeholder('e.g. Dr. Zeba Asisali Rasmussen or Academic staffs')
+                                        ->label('Person Name (Single-Person Card)')
+                                        ->placeholder('e.g. Ms. Tahira Sher, Mr. Rustam Khan, Ms. Nadia Bashir')
                                         ->maxLength(200)
-                                        ->helperText('Primary name displayed in bold. Leave empty if role-only.'),
+                                        ->helperText('Use for individual leader cards. Leave empty when using the Members List below.'),
 
                                     TextInput::make('subtitle')
-                                        ->label('Subtitle / Department Note (Optional)')
-                                        ->placeholder('e.g. Admin Faculties or Inclusive Development')
+                                        ->label('Subtitle / Note (Optional)')
+                                        ->placeholder('e.g. Middle Section Head & MSP Project Coordinator')
                                         ->maxLength(255)
-                                        ->helperText('Secondary detail or team indicator.'),
+                                        ->helperText('Optional italic note shown above the members list.'),
                                 ]),
 
                             Select::make('parent_id')
-                                ->label('Reports To / Parent Node (Optional)')
+                                ->label('Reports To / Parent Branch (Optional)')
                                 ->options(fn (?OrganogramNode $record) => OrganogramNode::query()
                                     ->when($record, fn ($query) => $query->where('id', '!=', $record->id))
                                     ->ordered()
@@ -66,14 +68,43 @@ class OrganogramNodeForm
                                     ->mapWithKeys(fn ($node) => [$node->id => "Tier {$node->tier}: {$node->role}".($node->name ? " ({$node->name})" : '')]))
                                 ->searchable()
                                 ->nullable()
-                                ->helperText('Optional hierarchical relationship connection.'),
+                                ->native(false)
+                                ->helperText('Connects Tier 5/6 section boxes directly under their parent Director / Principal / Coordinator.'),
+                        ]),
+
+                    Section::make('Department / Team Members List (Optional)')
+                        ->description('Add multiple people inside this box (e.g. Board of Directors, Patrons, Administration & Finance, Support Staff, School Sections, Rehabilitation Team).')
+                        ->icon(Heroicon::OutlinedUsers)
+                        ->schema([
+                            Repeater::make('members')
+                                ->label('Members')
+                                ->schema([
+                                    Grid::make(2)
+                                        ->schema([
+                                            TextInput::make('name')
+                                                ->label('Member Name')
+                                                ->placeholder('e.g. Mr. Sohail Akash')
+                                                ->required()
+                                                ->maxLength(150),
+
+                                            TextInput::make('role')
+                                                ->label('Role / Position (Optional)')
+                                                ->placeholder('e.g. Senior Admin Officer')
+                                                ->maxLength(150),
+                                        ]),
+                                ])
+                                ->addActionLabel('Add Member')
+                                ->reorderable()
+                                ->collapsible()
+                                ->defaultItems(0)
+                                ->itemLabel(fn (array $state): ?string => trim(($state['name'] ?? '').(! empty($state['role']) ? ' — '.$state['role'] : '')) ?: null),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),
 
                 Group::make([
-                    Section::make('Profile Photograph')
-                        ->description('Circular photo displayed on the card.')
+                    Section::make('Profile Photograph (Optional)')
+                        ->description('Optional circular photo for individual leader cards.')
                         ->icon(Heroicon::OutlinedPhoto)
                         ->schema([
                             FileUpload::make('avatar')

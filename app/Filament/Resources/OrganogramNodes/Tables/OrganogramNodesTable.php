@@ -13,6 +13,7 @@ use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class OrganogramNodesTable
 {
@@ -34,7 +35,9 @@ class OrganogramNodesTable
                         OrganogramNode::TIER_PATRONS => 'warning',
                         OrganogramNode::TIER_BOD => 'info',
                         OrganogramNode::TIER_CEO => 'danger',
+                        OrganogramNode::TIER_DEPARTMENTS => 'success',
                         OrganogramNode::TIER_MANAGEMENT => 'primary',
+                        OrganogramNode::TIER_TEAMS => 'gray',
                         default => 'success',
                     })
                     ->sortable(),
@@ -46,9 +49,24 @@ class OrganogramNodesTable
                     ->sortable(),
 
                 TextColumn::make('name')
-                    ->label('Name / Faculty')
-                    ->searchable()
-                    ->placeholder('— (Role only)'),
+                    ->label('Name / Members')
+                    ->formatStateUsing(function ($state, OrganogramNode $record): string {
+                        $membersCount = is_array($record->members) ? count($record->members) : 0;
+
+                        if ($membersCount > 0) {
+                            return $membersCount.' '.Str::plural('member', $membersCount);
+                        }
+
+                        return filled($state) ? (string) $state : '—';
+                    })
+                    ->searchable(),
+
+                TextColumn::make('parent.role')
+                    ->label('Reports To')
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('—')
+                    ->toggleable(),
 
                 TextColumn::make('subtitle')
                     ->label('Subtitle')

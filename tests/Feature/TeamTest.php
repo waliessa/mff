@@ -304,7 +304,7 @@ test('admin can view team member infolist via filament', function () {
 test('organogram and annual reports sections can be toggled on and off via site settings', function () {
     OrganogramNode::create([
         'name' => 'Dr. Test Executive',
-        'role' => 'CEO',
+        'role' => 'Chief Executive Office',
         'tier' => OrganogramNode::TIER_CEO,
         'sort_order' => 1,
         'is_active' => true,
@@ -325,7 +325,7 @@ test('organogram and annual reports sections can be toggled on and off via site 
 
     $this->get('/our-team')
         ->assertOk()
-        ->assertSee('Dr. Test Executive')
+        ->assertSee('Chief Executive Office')
         ->assertSee('2025 Comprehensive Audit Report');
 
     // Toggle them off
@@ -336,7 +336,7 @@ test('organogram and annual reports sections can be toggled on and off via site 
 
     $this->get('/our-team')
         ->assertOk()
-        ->assertDontSee('Dr. Test Executive')
+        ->assertDontSee('Chief Executive Office')
         ->assertDontSee('2025 Comprehensive Audit Report');
 });
 

@@ -25,6 +25,8 @@ class OrganogramNode extends Model
 
     public const TIER_MANAGEMENT = 5;
 
+    public const TIER_TEAMS = 6;
+
     protected $guarded = [];
 
     /**
@@ -34,6 +36,7 @@ class OrganogramNode extends Model
     {
         return [
             'tier' => 'integer',
+            'members' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -45,11 +48,12 @@ class OrganogramNode extends Model
     public static function tierOptions(): array
     {
         return [
-            self::TIER_PATRONS => 'Tier 1 — Patrons',
+            self::TIER_PATRONS => 'Tier 1 — Patrons (Advisory)',
             self::TIER_BOD => 'Tier 2 — Board of Directors (BoD)',
             self::TIER_CEO => 'Tier 3 — Chief Executive Officer (CEO)',
-            self::TIER_DEPARTMENTS => 'Tier 4 — Departments (Academics, CICD, HR, Admin, Finance, IT)',
-            self::TIER_MANAGEMENT => 'Tier 5 — Sub-units / Additional Teams (Optional)',
+            self::TIER_DEPARTMENTS => 'Tier 4 — Directors / Branch Heads (Optional)',
+            self::TIER_MANAGEMENT => 'Tier 5 — Departments / Sections & Teams (Optional)',
+            self::TIER_TEAMS => 'Tier 6 — Sub-Units / Field & Support Teams (Optional)',
         ];
     }
 

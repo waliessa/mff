@@ -98,7 +98,7 @@ test('organogram scopes filter and sort accurately', function () {
         ->and(OrganogramNode::active()->ordered()->first()->tier)->toBe(1);
 });
 
-test('public organogram page loads successfully with breadcrumbs and chart', function () {
+test('public organogram page loads successfully with breadcrumbs and headings-only chart', function () {
     $this->artisan('db:seed', ['--class' => OrganogramNodeSeeder::class]);
 
     $response = $this->get('/organogram');
@@ -107,21 +107,25 @@ test('public organogram page loads successfully with breadcrumbs and chart', fun
         ->assertSee('Organogram')
         ->assertSee('Home')
         ->assertSee('About Us')
-        ->assertSee('Dr. Zeba Asisali Rasmussen')
-        ->assertSee('Mr. Steve Rasmussen')
-        ->assertSee('Dr. Aziz Ali Mohammad')
-        ->assertSee('CEO')
-        ->assertSee('Academics')
-        ->assertSee('Academic staffs')
-        ->assertSee('CICD')
-        ->assertSee('HR')
-        ->assertSee('HR Faculties')
-        ->assertSee('Admin')
-        ->assertSee('Admin Faculties')
-        ->assertSee('Finance')
-        ->assertSee('Finance Faculties')
-        ->assertSee('IT')
-        ->assertSee('IT Faculties');
+        ->assertSeeInOrder([
+            'Patrons',
+            'Board of Directors',
+            'CEO',
+        ])
+        ->assertSee('Director Finance &amp; Administration', false)
+        ->assertSee('Principal')
+        ->assertSee('Rehabilitation Coordinator')
+        ->assertSee('Administration &amp; Finance', false)
+        ->assertSee('Support Staff')
+        ->assertSee('Senior Section')
+        ->assertSee('Middle Section')
+        ->assertSee('Primary Section')
+        ->assertSee('ECD / Montessori')
+        ->assertSee('Rehabilitation Centre Team')
+        ->assertDontSee('Dr. Zeba Azizali Rasmussen')
+        ->assertDontSee('Ms. Tahira Sher')
+        ->assertDontSee('Mr. Rustam Khan')
+        ->assertDontSee('Mr. Sohail Akash');
 });
 
 test('organogram url redirects correctly', function () {
@@ -183,16 +187,86 @@ test('organogram chart component renders hierarchy with the six departments unde
 
     $view = $this->blade('<x-organogram-chart :nodes="$nodes" />', ['nodes' => $nodes]);
 
-    $view->assertSee('Organogram')
-        ->assertSee('Patron')
-        ->assertSee('Dr. Zeba Asisali Rasmussen')
+    $view->assertSee('Patron')
         ->assertSee('Board of Director')
         ->assertSee('CEO')
         ->assertSee('Academics')
-        ->assertSee('Academic staffs')
         ->assertSee('CICD')
         ->assertSee('HR')
         ->assertSee('Admin')
         ->assertSee('Finance')
-        ->assertSee('IT');
+        ->assertSee('IT')
+        ->assertDontSee('Dr. Zeba Asisali Rasmussen')
+        ->assertDontSee('Academic staffs');
+});
+
+test('organogram supports optional tier 4, tier 5, and tier 6 nodes in admin and chart', function () {
+    $this->actingAs($this->admin);
+
+    expect(OrganogramNode::tierOptions())
+        ->toHaveKeys([
+            OrganogramNode::TIER_PATRONS,
+            OrganogramNode::TIER_BOD,
+            OrganogramNode::TIER_CEO,
+            OrganogramNode::TIER_DEPARTMENTS,
+            OrganogramNode::TIER_MANAGEMENT,
+            OrganogramNode::TIER_TEAMS,
+        ]);
+
+    Livewire::test(CreateOrganogramNode::class)
+        ->fillForm([
+            'tier' => OrganogramNode::TIER_TEAMS,
+            'role' => 'Field Coordinators',
+            'name' => 'Regional Outreach Unit',
+            'subtitle' => 'Gilgit & Skardu',
+            'members' => [
+                ['name' => 'Mr. Tariq Ali', 'role' => 'Field Officer'],
+            ],
+            'sort_order' => 1,
+            'is_active' => true,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $created = OrganogramNode::where('role', 'Field Coordinators')->firstOrFail();
+
+    expect($created->tier)->toBe(OrganogramNode::TIER_TEAMS)
+        ->and($created->members)->toBe([
+            ['name' => 'Mr. Tariq Ali', 'role' => 'Field Officer'],
+        ]);
+
+    $nodes = collect([
+        OrganogramNode::factory()->make([
+            'tier' => OrganogramNode::TIER_CEO,
+            'role' => 'CEO',
+            'name' => 'Executive Lead',
+        ]),
+        OrganogramNode::factory()->make([
+            'tier' => OrganogramNode::TIER_DEPARTMENTS,
+            'role' => 'Academics',
+            'name' => 'Academic Heads',
+        ]),
+        OrganogramNode::factory()->make([
+            'tier' => OrganogramNode::TIER_MANAGEMENT,
+            'role' => 'Program Managers',
+            'name' => 'Inclusive Operations',
+        ]),
+        OrganogramNode::factory()->make([
+            'tier' => OrganogramNode::TIER_TEAMS,
+            'role' => 'Field Coordinators',
+            'name' => 'Regional Outreach Unit',
+            'subtitle' => 'Gilgit & Skardu',
+        ]),
+    ]);
+
+    $this->blade('<x-organogram-chart :nodes="$nodes" />', ['nodes' => $nodes])
+        ->assertSee('data-organogram-tier="4"', false)
+        ->assertSee('data-organogram-tier="5"', false)
+        ->assertSee('data-organogram-tier="6"', false)
+        ->assertSee('Academics')
+        ->assertSee('Program Managers')
+        ->assertSee('Field Coordinators')
+        ->assertDontSee('Academic Heads')
+        ->assertDontSee('Inclusive Operations')
+        ->assertDontSee('Regional Outreach Unit');
 });

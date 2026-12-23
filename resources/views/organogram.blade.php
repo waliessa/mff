@@ -70,16 +70,11 @@
                         </span>
                     </div>
 
-                    <!-- Page Headline & Subtitle -->
+                    <!-- Page Headline -->
                     <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
                         Organogram
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal drop-shadow-xs max-w-xl">
-                        Our organizational structure ensures transparent leadership, effective management, and seamless coordination across all programs.
-                    </p>
                 </div>
-            </div>
-        </section>
             </div>
         </section>
 
