@@ -388,4 +388,25 @@ class SiteSetting extends Model
 
         return asset('images/messages/message-breadcrumb.jpg');
     }
+
+    public function getOrganogramHeroBgImageUrlAttribute(): string
+    {
+        if (filled($this->organogram_hero_bg_image)) {
+            if (str_starts_with($this->organogram_hero_bg_image, 'http://') || str_starts_with($this->organogram_hero_bg_image, 'https://')) {
+                return $this->organogram_hero_bg_image;
+            }
+
+            if (Storage::disk('public')->exists($this->organogram_hero_bg_image)) {
+                return Storage::disk('public')->url($this->organogram_hero_bg_image);
+            }
+
+            if (file_exists(public_path($this->organogram_hero_bg_image))) {
+                return asset($this->organogram_hero_bg_image);
+            }
+
+            return Storage::disk('public')->url($this->organogram_hero_bg_image);
+        }
+
+        return asset('images/bredcrum.jpg');
+    }
 }

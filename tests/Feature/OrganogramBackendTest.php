@@ -4,6 +4,7 @@ use App\Filament\Resources\OrganogramNodes\Pages\CreateOrganogramNode;
 use App\Filament\Resources\OrganogramNodes\Pages\EditOrganogramNode;
 use App\Filament\Resources\OrganogramNodes\Pages\ListOrganogramNodes;
 use App\Models\OrganogramNode;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\OrganogramNodeSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -107,6 +108,7 @@ test('public organogram page loads successfully with breadcrumbs and headings-on
         ->assertSee('Organogram')
         ->assertSee('Home')
         ->assertSee('About Us')
+        ->assertSee('images/bredcrum.jpg', false)
         ->assertSeeInOrder([
             'Patrons',
             'Board of Directors',
@@ -269,4 +271,23 @@ test('organogram supports optional tier 4, tier 5, and tier 6 nodes in admin and
         ->assertDontSee('Academic Heads')
         ->assertDontSee('Inclusive Operations')
         ->assertDontSee('Regional Outreach Unit');
+});
+
+test('organogram breadcrumb image defaults to bredcrum.jpg and can be customized from backend', function () {
+    $this->get('/organogram')
+        ->assertOk()
+        ->assertSee('images/bredcrum.jpg', false);
+
+    SiteSetting::current()->update([
+        'organogram_hero_bg_image' => 'images/hero-community.jpg',
+    ]);
+
+    $this->get('/organogram')
+        ->assertOk()
+        ->assertSee('images/hero-community.jpg', false);
+
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListOrganogramNodes::class)
+        ->assertActionExists('breadcrumb_settings');
 });
