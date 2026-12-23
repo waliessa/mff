@@ -11,6 +11,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class AchievementAwardsTable
 {
@@ -45,8 +46,8 @@ class AchievementAwardsTable
 
                 TextColumn::make('description')
                     ->label('Description')
-                    ->limit(60)
-                    ->tooltip(fn ($record) => $record->description)
+                    ->formatStateUsing(fn (?string $state): string => Str::limit(trim(strip_tags((string) $state)), 60))
+                    ->tooltip(fn ($record): ?string => filled($record->description) ? trim(strip_tags((string) $record->description)) : null)
                     ->wrap(),
 
                 ToggleColumn::make('is_featured')

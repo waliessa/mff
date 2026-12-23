@@ -46,7 +46,7 @@ class AchievementAward extends Model
     public function getImageUrlAttribute(): string
     {
         if (blank($this->image)) {
-            return asset('images/about/about-intro-classroom.png');
+            return asset('images/default-image.jpg');
         }
 
         if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {

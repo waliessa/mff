@@ -27,7 +27,7 @@
     @include('partials.header')
 
     <!-- Main Content Area -->
-    <main class="flex-1" x-data="{ selectedCategory: 'all' }">
+    <main class="flex-1">
         <!-- ================= SECTION 1: HERO & BREADCRUMB BANNER ================= -->
         <section class="relative bg-slate-900 text-white overflow-hidden py-5 sm:py-6 lg:py-7 border-b border-slate-800">
             <!-- Background Image -->
@@ -90,39 +90,26 @@
                     <div class="pt-3 flex justify-center">
                         <div
                             class="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs"
-                            role="tablist"
                             aria-label="Filter team by category"
                         >
-                            <button
-                                type="button"
-                                @click="selectedCategory = 'all'"
-                                :class="selectedCategory === 'all'
-                                    ? 'bg-[#EF7F2E] text-white shadow-sm'
-                                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80'"
-                                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer"
+                            <a
+                                href="{{ route('team') }}"
+                                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#EF7F2E] text-white shadow-sm transition-all duration-200 !no-underline"
+                                aria-current="page"
                             >
                                 All Categories
-                            </button>
+                            </a>
 
                             @foreach ($teamCategories as $categoryFilter)
-                                <button
-                                    type="button"
-                                    @click="selectedCategory = '{{ $categoryFilter->slug }}'"
-                                    :class="selectedCategory === '{{ $categoryFilter->slug }}'
-                                        ? 'bg-[#EF7F2E] text-white shadow-sm'
-                                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80'"
-                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer"
+                                <a
+                                    href="{{ route('team.category', $categoryFilter->slug) }}"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80 transition-all duration-200 !no-underline"
                                 >
                                     <span>{{ $categoryFilter->name }}</span>
-                                    <span
-                                        :class="selectedCategory === '{{ $categoryFilter->slug }}'
-                                            ? 'bg-white/25 text-white'
-                                            : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'"
-                                        class="px-1.5 py-0.5 rounded-md text-[11px] font-bold leading-none"
-                                    >
+                                    <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold leading-none bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                                         {{ $categoryFilter->teamMembers->count() }}
                                     </span>
-                                </button>
+                                </a>
                             @endforeach
                         </div>
                     </div>
@@ -134,10 +121,6 @@
         @forelse ($teamCategories as $teamCategory)
             <section
                 id="{{ $teamCategory->slug }}"
-                x-show="selectedCategory === 'all' || selectedCategory === '{{ $teamCategory->slug }}'"
-                x-transition:enter="transition ease-out duration-250"
-                x-transition:enter-start="opacity-0 translate-y-2"
-                x-transition:enter-end="opacity-100 translate-y-0"
                 class="py-12 sm:py-16 lg:py-20 {{ $loop->even ? 'bg-white dark:bg-slate-950' : 'bg-[#F8F5F1] dark:bg-slate-900/40' }} border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
             >
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -162,6 +145,16 @@
                                 </p>
                             @endif
                         </div>
+
+                        <a
+                            href="{{ route('team.category', $teamCategory->slug) }}"
+                            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#EF7F2E] hover:text-[#d96b1d] transition-colors shrink-0 !no-underline"
+                        >
+                            <span>View {{ $teamCategory->name }}</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                            </svg>
+                        </a>
                     </div>
 
                     <!-- Modern 3-Column Card Grid -->

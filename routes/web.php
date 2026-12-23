@@ -160,6 +160,7 @@ Route::get('/about', function () {
 Route::redirect('/about-us', '/about');
 
 Route::get('/our-team', [TeamController::class, 'index'])->name('team');
+Route::get('/our-team/category/{teamCategory:slug}', [TeamController::class, 'category'])->name('team.category');
 Route::get('/our-team/{teamMember:slug}', [TeamController::class, 'show'])->name('team.show');
 Route::redirect('/team', '/our-team');
 Route::redirect('/about/team', '/our-team');

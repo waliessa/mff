@@ -81,9 +81,82 @@ test('public team page displays custom active team categories and hides inactive
         ->assertOk()
         ->assertSee('Advisory Council')
         ->assertSee('Strategic advisors supporting our mission.')
+        ->assertSee(route('team.category', $activeCategory->slug), false)
         ->assertSee('Dr. Farah Qureshi')
         ->assertDontSee('Archived Committee')
         ->assertDontSee('Mr. Hidden Committee Member');
+});
+
+test('public team category page displays only active members in that category', function () {
+    $patrons = TeamCategory::factory()->create([
+        'name' => 'Patrons',
+        'slug' => 'patrons',
+        'description' => 'Distinguished patrons guiding the foundation.',
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    $bods = TeamCategory::factory()->create([
+        'name' => 'Board of Directors',
+        'slug' => 'board-of-directors',
+        'sort_order' => 2,
+        'is_active' => true,
+    ]);
+
+    $management = TeamCategory::factory()->create([
+        'name' => 'Management Staff',
+        'slug' => 'management-staff',
+        'sort_order' => 3,
+        'is_active' => true,
+    ]);
+
+    $patronMember = TeamMember::factory()->inCategory($patrons)->create([
+        'name' => 'Dr. Patron Leader',
+        'designation' => 'Chief Patron',
+        'is_active' => true,
+    ]);
+
+    TeamMember::factory()->inCategory($patrons)->create([
+        'name' => 'Hidden Inactive Patron',
+        'designation' => 'Former Patron',
+        'is_active' => false,
+    ]);
+
+    TeamMember::factory()->inCategory($bods)->create([
+        'name' => 'Ms. Board Director',
+        'designation' => 'Director',
+        'is_active' => true,
+    ]);
+
+    $this->get('/our-team/category/patrons')
+        ->assertOk()
+        ->assertSee('Home')
+        ->assertSee('Our Team')
+        ->assertSee('Patrons')
+        ->assertSee('Distinguished patrons guiding the foundation.')
+        ->assertSee('Dr. Patron Leader')
+        ->assertSee('Chief Patron')
+        ->assertSee(route('team.show', $patronMember->slug), false)
+        ->assertSee(route('team.category', $bods->slug), false)
+        ->assertDontSee(route('team.category', $management->slug), false)
+        ->assertDontSee('Hidden Inactive Patron')
+        ->assertDontSee('Ms. Board Director');
+
+    $this->get('/our-team/category/management-staff')
+        ->assertOk()
+        ->assertSee('Management Staff')
+        ->assertSee('No Members Listed Yet')
+        ->assertSee('Team members under Management Staff will appear here once published.');
+});
+
+test('inactive team category page returns 404', function () {
+    $inactiveCategory = TeamCategory::factory()->inactive()->create([
+        'name' => 'Archived Staff',
+        'slug' => 'archived-staff',
+    ]);
+
+    $this->get(route('team.category', $inactiveCategory->slug))
+        ->assertNotFound();
 });
 
 test('/team redirects to /our-team', function () {
@@ -192,6 +265,10 @@ test('admin can manage team categories via filament', function () {
 
     expect($category->name)->toBe('Therapy Specialists')
         ->and($category->sort_order)->toBe(4);
+
+    Livewire::test(ListTeamCategories::class)
+        ->assertSuccessful()
+        ->assertSee('/our-team/category/therapy-specialists');
 
     Livewire::test(EditTeamCategory::class, ['record' => $category->getRouteKey()])
         ->fillForm([

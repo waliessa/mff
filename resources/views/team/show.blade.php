@@ -128,7 +128,7 @@
                                     <div class="flex flex-wrap gap-1.5">
                                         @foreach ($teamMember->teamCategories as $category)
                                             <a
-                                                href="{{ route('team') }}#{{ $category->slug }}"
+                                                href="{{ route('team.category', $category->slug) }}"
                                                 class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-orange-100 text-slate-700 hover:text-[#EF7F2E] dark:bg-slate-800 dark:hover:bg-orange-950/60 dark:text-slate-200 dark:hover:text-orange-300 transition-colors !no-underline"
                                             >
                                                 {{ $category->name }}

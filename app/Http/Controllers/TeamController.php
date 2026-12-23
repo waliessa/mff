@@ -54,6 +54,39 @@ class TeamController extends Controller
     }
 
     /**
+     * Display team members belonging to a specific team category.
+     */
+    public function category(TeamCategory $teamCategory): View
+    {
+        abort_unless($teamCategory->is_active, 404);
+
+        $siteSettings = rescue(fn () => SiteSetting::current(), null, false);
+
+        $members = $teamCategory->teamMembers()
+            ->active()
+            ->ordered()
+            ->with([
+                'teamCategories' => fn ($query) => $query->active()->ordered(),
+            ])
+            ->get();
+
+        $allCategories = TeamCategory::query()
+            ->active()
+            ->ordered()
+            ->withCount(['teamMembers' => fn ($query) => $query->active()])
+            ->get()
+            ->filter(fn (TeamCategory $category): bool => $category->team_members_count > 0 || $category->id === $teamCategory->id)
+            ->values();
+
+        return view('team.category', compact(
+            'teamCategory',
+            'members',
+            'allCategories',
+            'siteSettings'
+        ));
+    }
+
+    /**
      * Display an individual team member's profile page.
      */
     public function show(TeamMember $teamMember): View

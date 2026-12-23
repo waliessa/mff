@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\TeamCategories\Tables;
 
+use App\Models\TeamCategory;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
@@ -25,7 +28,10 @@ class TeamCategoriesTable
                     ->weight('bold'),
 
                 TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('Navigation URL')
+                    ->formatStateUsing(fn (string $state): string => '/our-team/category/'.$state)
+                    ->copyable()
+                    ->copyMessage('Category URL copied!')
                     ->badge()
                     ->color('gray'),
 
@@ -54,6 +60,11 @@ class TeamCategoriesTable
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('preview')
+                    ->label('View')
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->color('gray')
+                    ->url(fn (TeamCategory $record): string => route('team.category', $record->slug), shouldOpenInNewTab: true),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

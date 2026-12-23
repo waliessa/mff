@@ -128,6 +128,7 @@ test('achievement award image url and formatted date resolve gracefully', functi
     ]);
 
     expect($award->image_url)->toBeString()
+        ->and($award->image_url)->toEndWith('/images/default-image.jpg')
         ->and(filter_var($award->image_url, FILTER_VALIDATE_URL))->not->toBeFalse()
         ->and($award->formatted_date)->toBe('November 2025');
 
@@ -160,4 +161,16 @@ test('achievements gallery component renders items without throwing errors', fun
         ->assertSee('YES Exchange Student Program')
         ->assertSee('National Special Olympics Gold Medal')
         ->assertSee('August 2025');
+});
+
+test('achievement award create page exposes full rich editor toolbar tools', function () {
+    $response = $this->actingAs($this->admin)->get('/admin/achievement-awards/create');
+
+    $response->assertOk()
+        ->assertSee('Description')
+        ->assertSee('h1')
+        ->assertSee('h2')
+        ->assertSee('table')
+        ->assertSee('grid')
+        ->assertSee('details');
 });

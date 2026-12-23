@@ -31,9 +31,9 @@
                         >
 
                         <!-- Optional Gradient Overlay with Title & Description on Hover/Tap -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-5 flex flex-col justify-end text-white">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-5 flex flex-col justify-end text-white overflow-y-auto">
                             @if ($item->category)
-                                <span class="inline-block self-start text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-[#EF7F2E] text-white mb-1.5">
+                                <span class="inline-block self-start text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-[#EF7F2E] text-white mb-1.5 shrink-0">
                                     {{ $item->category }}
                                 </span>
                             @endif
@@ -43,9 +43,9 @@
                             </h4>
 
                             @if ($item->description)
-                                <p class="text-xs sm:text-sm text-slate-200 mt-1 line-clamp-3 leading-relaxed drop-shadow-2xs">
-                                    {{ $item->description }}
-                                </p>
+                                <div class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed drop-shadow-2xs [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_a]:text-[#FFB82E]">
+                                    {!! $item->description !!}
+                                </div>
                             @endif
 
                             @if ($item->date)

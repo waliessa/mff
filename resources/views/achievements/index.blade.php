@@ -288,9 +288,9 @@
 
                                     <!-- Description -->
                                     @if ($item->description)
-                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-4 leading-relaxed">
-                                            {{ $item->description }}
-                                        </p>
+                                        <div class="page-rich-content prose prose-sm dark:prose-invert max-w-none text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                            {!! $item->description !!}
+                                        </div>
                                     @endif
                                 </div>
                             </article>
