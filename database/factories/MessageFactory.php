@@ -25,6 +25,7 @@ class MessageFactory extends Factory
         return [
             'title' => $title,
             'slug' => Str::slug($title).'-'.fake()->unique()->randomNumber(4),
+            'head_name' => fake()->name(),
             'designation' => fake()->randomElement(['Patron', 'Chairperson', 'Principal', 'Executive Director']),
             'image' => null,
             'message' => '<p>'.fake()->paragraphs(3, true).'</p>',

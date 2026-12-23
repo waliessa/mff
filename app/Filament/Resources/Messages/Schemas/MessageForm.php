@@ -39,20 +39,26 @@ class MessageForm
 
                             Grid::make(2)
                                 ->schema([
+                                    TextInput::make('head_name')
+                                        ->label('Head Name')
+                                        ->placeholder('e.g. Dr. Zeba Asisali Rasmussen')
+                                        ->maxLength(255)
+                                        ->helperText('Displayed with the designation at the end of the message.'),
+
                                     TextInput::make('designation')
                                         ->label('Designation')
                                         ->placeholder('e.g. Patron & Chairperson, Principal, Executive Director')
                                         ->required()
                                         ->maxLength(255),
-
-                                    TextInput::make('slug')
-                                        ->label('URL Slug')
-                                        ->placeholder('e.g. message-from-the-patron')
-                                        ->required()
-                                        ->maxLength(255)
-                                        ->unique(ignoreRecord: true)
-                                        ->helperText('Used for section anchors and standalone message URLs.'),
                                 ]),
+
+                            TextInput::make('slug')
+                                ->label('URL Slug')
+                                ->placeholder('e.g. message-from-the-patron')
+                                ->required()
+                                ->maxLength(255)
+                                ->unique(ignoreRecord: true)
+                                ->helperText('Used for section anchors and standalone message URLs.'),
 
                             FileUpload::make('image')
                                 ->label('Image')

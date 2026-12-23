@@ -149,40 +149,25 @@
             >
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                        <!-- Portrait & Designation Column (Sticky on Desktop) -->
-                        <aside class="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+                        <!-- Portrait Column (Sticky on Desktop) -->
+                        <aside class="lg:col-span-4 lg:sticky lg:top-28">
                             <div class="relative group">
                                 <!-- Signature MFF Offset Gold Frame -->
                                 <div class="absolute inset-0 bg-[#FFB82E] rounded-3xl translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 transition-transform duration-300 group-hover:translate-x-4 group-hover:translate-y-4"></div>
                                 <div class="relative z-10 aspect-[4/5] rounded-3xl overflow-hidden shadow-xl border border-black/5 dark:border-white/10 bg-slate-100 dark:bg-slate-800">
                                     <img
                                         src="{{ $item->image_url }}"
-                                        alt="{{ $item->title }}"
+                                        alt="{{ $item->head_name ?: $item->title }}"
                                         class="w-full h-full object-cover object-top"
                                         loading="lazy"
                                     >
-                                </div>
-                            </div>
-
-                            <!-- Author / Title Plaque -->
-                            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-100/90 text-[#EF7F2E] dark:bg-orange-950/60 dark:text-orange-400">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
-                                    {{ $item->designation }}
-                                </span>
-
-                                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
-                                    {{ $item->title }}
-                                </h3>
-
-                                @if ($item->is_featured)
-                                    <div class="pt-1">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-[#187A3C] dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
+                                    @if ($item->is_featured)
+                                        <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/90 dark:bg-slate-950/85 text-[#187A3C] dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 backdrop-blur-xs shadow-xs">
                                             <span class="w-1.5 h-1.5 rounded-full bg-[#2AAC59]"></span>
-                                            Featured Message
+                                            Featured
                                         </span>
-                                    </div>
-                                @endif
+                                    @endif
+                                </div>
                             </div>
                         </aside>
 
@@ -198,7 +183,7 @@
                                         <div class="space-y-1.5">
                                             <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">
                                                 <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
-                                                <span>{{ $item->designation }}</span>
+                                                <span>Message</span>
                                             </div>
                                             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
                                                 {{ $item->title }}
@@ -217,15 +202,22 @@
                                         {!! $item->message !!}
                                     </div>
 
-                                    <!-- Card Footer -->
-                                    <div class="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-                                        <div class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
-                                            — <span class="text-slate-900 dark:text-white font-bold">{{ $item->title }}</span>, {{ $item->designation }}
+                                    <!-- Signature: Head Name & Designation at the End -->
+                                    <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                                        <div class="space-y-1 border-l-4 border-[#EF7F2E] pl-4">
+                                            @if (filled($item->head_name))
+                                                <p class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug !mb-0">
+                                                    {{ $item->head_name }}
+                                                </p>
+                                            @endif
+                                            <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#EF7F2E] dark:text-orange-400 !mb-0">
+                                                {{ $item->designation }}
+                                            </p>
                                         </div>
 
                                         <a
                                             href="{{ route('messages.show', $item->slug) }}"
-                                            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#EF7F2E] hover:text-[#d96b1d] transition-colors !no-underline"
+                                            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#EF7F2E] hover:text-[#d96b1d] transition-colors !no-underline shrink-0"
                                         >
                                             <span>Open Dedicated View</span>
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

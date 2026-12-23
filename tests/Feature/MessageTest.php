@@ -17,10 +17,11 @@ beforeEach(function () {
     $this->admin = User::where('email', 'admin@example.com')->first();
 });
 
-test('public messages page renders active messages with title, designation, image, and rich HTML content', function () {
+test('public messages page renders active messages with title, head name, designation at end, image, and rich HTML content', function () {
     $activeMessage = Message::factory()->featured()->create([
         'title' => 'Message from the Patron',
         'slug' => 'message-from-the-patron',
+        'head_name' => 'Dr. Zeba Asisali Rasmussen',
         'designation' => 'Patron & Chairperson',
         'image' => 'images/default-image.jpg',
         'message' => '<h2>Our Vision</h2><p>Empowering every child with <strong>inclusive learning</strong>.</p>',
@@ -38,8 +39,12 @@ test('public messages page renders active messages with title, designation, imag
         ->assertSee('Home')
         ->assertSee('Messages')
         ->assertSee('images/messages/message-breadcrumb.jpg', false)
-        ->assertSee($activeMessage->title)
-        ->assertSee('Patron &amp; Chairperson', false)
+        ->assertSeeInOrder([
+            $activeMessage->title,
+            'Empowering every child with',
+            'Dr. Zeba Asisali Rasmussen',
+            'Patron &amp; Chairperson',
+        ], false)
         ->assertSee('images/default-image.jpg', false)
         ->assertSee('<h2>Our Vision</h2><p>Empowering every child with <strong>inclusive learning</strong>.</p>', false)
         ->assertSee('page-rich-content')
@@ -56,6 +61,7 @@ test('public message show page displays standalone message and other messages', 
     $primary = Message::factory()->create([
         'title' => 'Principal Message',
         'slug' => 'principal-message',
+        'head_name' => 'Ms. Ayesha Khan',
         'designation' => 'School Principal',
         'message' => '<p>Welcome to a new academic year of <em>compassionate excellence</em>.</p>',
         'sort_order' => 1,
@@ -65,6 +71,7 @@ test('public message show page displays standalone message and other messages', 
     $other = Message::factory()->create([
         'title' => 'Executive Director Message',
         'slug' => 'executive-director-message',
+        'head_name' => 'Mr. Salman Karim',
         'designation' => 'Executive Director',
         'sort_order' => 2,
         'is_active' => true,
@@ -75,9 +82,12 @@ test('public message show page displays standalone message and other messages', 
         ->assertSee('Home')
         ->assertSee('Messages')
         ->assertSee('images/messages/message-breadcrumb.jpg', false)
-        ->assertSee('Principal Message')
-        ->assertSee('School Principal')
-        ->assertSee('compassionate excellence', false)
+        ->assertSeeInOrder([
+            'Principal Message',
+            'compassionate excellence',
+            'Ms. Ayesha Khan',
+            'School Principal',
+        ], false)
         ->assertSee('Back to All Messages')
         ->assertSee('Other Leadership Messages')
         ->assertSee($other->title);
@@ -107,6 +117,7 @@ test('admin can list, create, edit, and delete messages via filament', function 
         ->fillForm([
             'title' => 'Message from the Chairperson',
             'slug' => 'message-from-the-chairperson',
+            'head_name' => 'Dr. Zeba Asisali Rasmussen',
             'designation' => 'Chairperson, Board of Directors',
             'message' => '<h2>Building Inclusion</h2><p>Together we build <strong>barrier-free schools</strong>.</p>',
             'sort_order' => 1,
@@ -119,18 +130,21 @@ test('admin can list, create, edit, and delete messages via filament', function 
     $message = Message::where('slug', 'message-from-the-chairperson')->firstOrFail();
 
     expect($message->title)->toBe('Message from the Chairperson')
+        ->and($message->head_name)->toBe('Dr. Zeba Asisali Rasmussen')
         ->and($message->designation)->toBe('Chairperson, Board of Directors')
         ->and($message->is_featured)->toBeTrue();
 
     Livewire::test(EditMessage::class, ['record' => $message->getRouteKey()])
         ->fillForm([
             'title' => 'Updated Chairperson Message',
+            'head_name' => 'Dr. Zeba Rasmussen',
             'designation' => 'Founder & Chairperson',
         ])
         ->call('save')
         ->assertHasNoFormErrors();
 
     expect($message->refresh()->title)->toBe('Updated Chairperson Message')
+        ->and($message->head_name)->toBe('Dr. Zeba Rasmussen')
         ->and($message->designation)->toBe('Founder & Chairperson');
 
     Livewire::test(EditMessage::class, ['record' => $message->getRouteKey()])

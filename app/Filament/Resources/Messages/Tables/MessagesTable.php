@@ -36,6 +36,12 @@ class MessagesTable
                     ->sortable()
                     ->wrap(),
 
+                TextColumn::make('head_name')
+                    ->label('Head Name')
+                    ->searchable()
+                    ->sortable()
+                    ->placeholder('—'),
+
                 TextColumn::make('designation')
                     ->label('Designation')
                     ->badge()
