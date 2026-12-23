@@ -450,6 +450,7 @@ test('category programs page shows empty state when category has no active progr
     $category = ProgramCategory::factory()->create([
         'name' => 'Rehabilitation',
         'slug' => 'rehabilitation',
+        'banner_image' => null,
         'is_active' => true,
     ]);
 
@@ -457,6 +458,7 @@ test('category programs page shows empty state when category has no active progr
 
     $response->assertOk();
     $response->assertSee('Rehabilitation Programs');
+    $response->assertSee('images/bredcrum.jpg', false);
     $response->assertSee('Programs Under Development');
     $response->assertSee('Browse All Programs');
 });

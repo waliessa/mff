@@ -41,6 +41,14 @@ class MenuItemForm
                                         ->maxLength(255)
                                         ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">Supports anchors (#about), routes, or full URLs.</span>')),
                                 ]),
+                            Select::make('icon')
+                                ->label('Dropdown Item Icon (Optional)')
+                                ->placeholder('Default Small Icon')
+                                ->options(MenuItem::iconOptions())
+                                ->searchable()
+                                ->native(false)
+                                ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">A small icon is shown by default in dropdown menus. Pick a custom icon here if desired.</span>')),
+
                             Textarea::make('description')
                                 ->label('Dropdown Subtitle / Description')
                                 ->placeholder('e.g. History and foundational values')

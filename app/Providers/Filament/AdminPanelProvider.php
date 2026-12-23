@@ -30,6 +30,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -59,19 +60,19 @@ class AdminPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare),
             ])
             ->navigationGroups([
-                NavigationGroup::make('Careers Section')->icon(Heroicon::OutlinedBriefcase),
-                NavigationGroup::make('Academic Management')->icon(Heroicon::OutlinedCalendarDays),
-                NavigationGroup::make('Academic Programs')->icon(Heroicon::OutlinedAcademicCap),
-                NavigationGroup::make('Website Management')->icon(Heroicon::OutlinedGlobeAlt),
-                NavigationGroup::make('Donation Section')->icon(Heroicon::OutlinedHeart),
-                NavigationGroup::make('Volunteer Section')->icon(Heroicon::OutlinedUserGroup),
-                NavigationGroup::make('Posts')->icon(Heroicon::OutlinedDocumentText),
-                NavigationGroup::make('About Page')->icon(Heroicon::OutlinedInformationCircle),
-                NavigationGroup::make('Reports')->icon(Heroicon::OutlinedDocumentChartBar),
-                NavigationGroup::make('Pages')->icon(Heroicon::OutlinedDocumentDuplicate),
-                NavigationGroup::make('Navigation Menu')->icon(Heroicon::OutlinedBars3),
-                NavigationGroup::make('Access Control')->icon(Heroicon::OutlinedShieldCheck),
-                NavigationGroup::make('Settings')->icon(Heroicon::OutlinedCog6Tooth),
+                NavigationGroup::make('Careers Section')->icon(Heroicon::OutlinedBriefcase)->collapsed(),
+                NavigationGroup::make('Academic Management')->icon(Heroicon::OutlinedCalendarDays)->collapsed(),
+                NavigationGroup::make('Academic Programs')->icon(Heroicon::OutlinedAcademicCap)->collapsed(),
+                NavigationGroup::make('Website Management')->icon(Heroicon::OutlinedGlobeAlt)->collapsed(),
+                NavigationGroup::make('Donation Section')->icon(Heroicon::OutlinedHeart)->collapsed(),
+                NavigationGroup::make('Volunteer Section')->icon(Heroicon::OutlinedUserGroup)->collapsed(),
+                NavigationGroup::make('Posts')->icon(Heroicon::OutlinedDocumentText)->collapsed(),
+                NavigationGroup::make('About Page')->icon(Heroicon::OutlinedInformationCircle)->collapsed(),
+                NavigationGroup::make('Reports')->icon(Heroicon::OutlinedDocumentChartBar)->collapsed(),
+                NavigationGroup::make('Pages')->icon(Heroicon::OutlinedDocumentDuplicate)->collapsed(),
+                NavigationGroup::make('Navigation Menu')->icon(Heroicon::OutlinedBars3)->collapsed(),
+                NavigationGroup::make('Access Control')->icon(Heroicon::OutlinedShieldCheck)->collapsed(),
+                NavigationGroup::make('Settings')->icon(Heroicon::OutlinedCog6Tooth)->collapsed(),
             ])
             ->colors([
                 'primary' => Color::hex('#EF7F2E'),
@@ -685,6 +686,85 @@ class AdminPanelProvider extends PanelProvider
                         background: rgba(148, 163, 184, 0.6);
                     }
                 </style>'
+            )
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_END,
+                function (): string {
+                    $nonce = Vite::cspNonce();
+                    $nonceAttr = filled($nonce) ? ' nonce="'.e($nonce).'"' : '';
+
+                    return '<script'.$nonceAttr.'>
+                        (function () {
+                            const getCollapsibleGroups = () => Array.from(
+                                document.querySelectorAll(".fi-main-sidebar .fi-sidebar-group.fi-collapsible[data-group-label]")
+                            ).filter((group) => Boolean(group.dataset.groupLabel));
+
+                            const computeCollapsedGroups = () => {
+                                const groups = getCollapsibleGroups();
+                                const activeGroup = groups.find((group) => group.classList.contains("fi-active"));
+                                const activeLabel = activeGroup ? activeGroup.dataset.groupLabel : null;
+
+                                return groups
+                                    .map((group) => group.dataset.groupLabel)
+                                    .filter((label) => label !== activeLabel);
+                            };
+
+                            const applyDomState = (collapsed) => {
+                                getCollapsibleGroups().forEach((group) => {
+                                    const items = group.querySelector(".fi-sidebar-group-items");
+                                    const isCollapsed = collapsed.includes(group.dataset.groupLabel);
+
+                                    group.classList.toggle("fi-collapsed", isCollapsed);
+
+                                    if (items) {
+                                        items.style.display = isCollapsed ? "none" : "";
+                                    }
+                                });
+                            };
+
+                            const syncSidebarAccordion = () => {
+                                const collapsed = computeCollapsedGroups();
+
+                                try {
+                                    localStorage.setItem("collapsedGroups", JSON.stringify(collapsed));
+                                } catch (e) {}
+
+                                applyDomState(collapsed);
+
+                                if (window.Alpine && typeof window.Alpine.store === "function") {
+                                    const sidebar = window.Alpine.store("sidebar");
+
+                                    if (sidebar) {
+                                        sidebar.collapsedGroups = collapsed;
+
+                                        if (! sidebar.__mffAccordionBound) {
+                                            sidebar.__mffAccordionBound = true;
+                                            sidebar.toggleCollapsedGroup = function (group) {
+                                                const allLabels = getCollapsibleGroups().map((el) => el.dataset.groupLabel);
+                                                const current = Array.isArray(this.collapsedGroups) ? this.collapsedGroups : [];
+                                                const isCurrentlyCollapsed = current.includes(group);
+
+                                                if (isCurrentlyCollapsed) {
+                                                    this.collapsedGroups = allLabels.filter((label) => label !== group);
+                                                } else {
+                                                    this.collapsedGroups = Array.from(new Set([...current, group]));
+                                                }
+                                            };
+                                        }
+                                    }
+                                }
+                            };
+
+                            syncSidebarAccordion();
+
+                            if (! window.__mffSidebarAccordionListenersBound) {
+                                window.__mffSidebarAccordionListenersBound = true;
+                                document.addEventListener("alpine:initialized", syncSidebarAccordion);
+                                document.addEventListener("livewire:navigated", syncSidebarAccordion);
+                            }
+                        })();
+                    </script>';
+                }
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

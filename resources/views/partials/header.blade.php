@@ -458,24 +458,36 @@
                                         @php
                                             $childActive = $isUrlActive($child->formatted_url ?? ($child->url ?? ''), $child);
                                             $childHash = $getHash($child->formatted_url ?? ($child->url ?? ''));
+                                            $childIconPath = \App\Models\MenuItem::iconSvgPath($child->icon ?? null);
                                         @endphp
                                         <a
                                             href="{{ $formatNavUrl($child->formatted_url) }}"
                                             target="{{ $child->target ?? '_self' }}"
                                             @click="closeAll()"
-                                            class="group/sub block px-4 py-2.5 text-xs text-[#212529] dark:text-slate-100 hover:bg-orange-50/60 dark:hover:bg-slate-800/80 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:no-underline no-underline transition-colors rounded-lg mx-1.5 {{ $childActive ? 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold' : '' }}"
+                                            class="group/sub flex items-start gap-2.5 px-3 py-2.5 text-xs text-[#212529] dark:text-slate-100 hover:bg-orange-50/60 dark:hover:bg-slate-800/80 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:no-underline no-underline transition-colors rounded-lg mx-1.5 {{ $childActive ? 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold' : '' }}"
                                             :class="{ 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
                                             @if ($childActive) aria-current="page" @endif
                                         >
-                                            <div
-                                                class="child-title font-semibold text-[#212529] dark:text-white group-hover/sub:text-[#EF7F2E] transition-colors hover:no-underline no-underline {{ $childActive ? '!text-[#EF7F2E]' : '' }}"
-                                                :class="{ '!text-[#EF7F2E]': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
+                                            <span
+                                                class="nav-dropdown-icon mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-orange-50/90 text-[#EF7F2E] dark:bg-slate-800 dark:text-orange-400 group-hover/sub:bg-[#EF7F2E] group-hover/sub:text-white transition-colors {{ $childActive ? '!bg-[#EF7F2E] !text-white' : '' }}"
+                                                :class="{ '!bg-[#EF7F2E] !text-white': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
+                                                aria-hidden="true"
                                             >
-                                                {{ $child->title }}
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    {!! $childIconPath !!}
+                                                </svg>
+                                            </span>
+                                            <div class="min-w-0 flex-1">
+                                                <div
+                                                    class="child-title font-semibold text-[#212529] dark:text-white group-hover/sub:text-[#EF7F2E] transition-colors hover:no-underline no-underline {{ $childActive ? '!text-[#EF7F2E]' : '' }}"
+                                                    :class="{ '!text-[#EF7F2E]': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
+                                                >
+                                                    {{ $child->title }}
+                                                </div>
+                                                @if (!empty($child->description))
+                                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 hover:no-underline no-underline">{{ $child->description }}</div>
+                                                @endif
                                             </div>
-                                            @if (!empty($child->description))
-                                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 hover:no-underline no-underline">{{ $child->description }}</div>
-                                            @endif
                                         </a>
                                     @endforeach
                                 </div>
@@ -627,6 +639,7 @@
                                     @php
                                         $childActive = $isUrlActive($child->formatted_url ?? ($child->url ?? ''), $child);
                                         $childHash = $getHash($child->formatted_url ?? ($child->url ?? ''));
+                                        $childIconPath = \App\Models\MenuItem::iconSvgPath($child->icon ?? null);
                                     @endphp
                                     <a
                                         href="{{ $formatNavUrl($child->formatted_url) }}"
@@ -636,12 +649,15 @@
                                         :class="{ 'active !text-[#EF7F2E] font-bold bg-orange-50/70 dark:bg-slate-800': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
                                         @if ($childActive) aria-current="page" @endif
                                     >
-                                        <div class="relative flex size-6 shrink-0 items-center justify-center">
-                                            <div
-                                                class="relative h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-slate-500 group-hover:bg-[#EF7F2E] transition-colors {{ $childActive ? '!bg-[#EF7F2E]' : '' }}"
-                                                :class="{ '!bg-[#EF7F2E]': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
-                                            ></div>
-                                        </div>
+                                        <span
+                                            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-orange-50/90 text-[#EF7F2E] dark:bg-slate-800 dark:text-orange-400 group-hover:bg-[#EF7F2E] group-hover:text-white transition-colors {{ $childActive ? '!bg-[#EF7F2E] !text-white' : '' }}"
+                                            :class="{ '!bg-[#EF7F2E] !text-white': isNavActive('{{ $childHash }}', {{ $childActive ? 'true' : 'false' }}) }"
+                                            aria-hidden="true"
+                                        >
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                {!! $childIconPath !!}
+                                            </svg>
+                                        </span>
                                         <div class="flex flex-col min-w-0">
                                             <span
                                                 class="child-title truncate font-semibold text-[#212529] dark:text-white group-hover:text-[#EF7F2E] hover:no-underline no-underline {{ $childActive ? '!text-[#EF7F2E]' : '' }}"

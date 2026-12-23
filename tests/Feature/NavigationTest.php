@@ -53,6 +53,7 @@ test('homepage renders dynamic main navigation root items and dropdown sub-items
     $response->assertSee('Resources');
     $response->assertSee('Forms & Prospectus');
     $response->assertSee('Donate Now');
+    $response->assertSee('nav-dropdown-icon', false);
 });
 
 test('navigation header applies correct brand colors, hover states, no underline, and small logo subtitle', function () {
