@@ -114,3 +114,17 @@ test('success story card component renders layout accurately', function () {
         ->assertSee('passed SSC-II with an outstanding 94%')
         ->assertSee('#F59E0B');
 });
+
+test('success story card renders rich editor html formatting', function () {
+    $story = SuccessStory::factory()->create([
+        'name' => 'Shehzada shadab Ali',
+        'title' => 'Success Stories',
+        'description' => '<p><strong>Shehzada Shadab Ali</strong> achieved <em>94%</em> in SSC-II.</p><ul><li>Top Distinction</li></ul>',
+    ]);
+
+    $view = $this->blade('<x-success-story-card :story="$story" />', ['story' => $story]);
+
+    $view->assertSee('page-rich-content', false)
+        ->assertSee('<strong>Shehzada Shadab Ali</strong>', false)
+        ->assertSee('<li>Top Distinction</li>', false);
+});

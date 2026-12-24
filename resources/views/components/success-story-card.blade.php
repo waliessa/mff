@@ -42,8 +42,17 @@
         <h3 class="text-2xl sm:text-3xl lg:text-[34px] font-bold text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
             {{ $title }}
         </h3>
-        <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
-            {{ $description }}
-        </p>
+        @php
+            $hasRichHtml = $description !== strip_tags((string) $description);
+        @endphp
+        @if ($hasRichHtml)
+            <div class="page-rich-content text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                {!! $description !!}
+            </div>
+        @else
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-normal whitespace-pre-line mb-0">
+                {{ $description }}
+            </p>
+        @endif
     </div>
 </div>

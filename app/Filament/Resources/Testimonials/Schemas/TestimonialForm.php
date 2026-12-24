@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Testimonials\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -39,12 +39,28 @@ class TestimonialForm
                                         ->maxLength(150),
                                 ]),
 
-                            Textarea::make('content')
+                            RichEditor::make('content')
                                 ->label('Testimonial Quote')
                                 ->placeholder('e.g. Mehnaz Fatima School has transformed my child’s learning experience. The teachers truly understand each student’s strengths and challenges, and they go the extra mile to support them...')
-                                ->rows(6)
                                 ->required()
-                                ->helperText('Displayed on the testimonial card. Longer quotes automatically show a "Read full testimonial" dialog to keep cards balanced.'),
+                                ->toolbarButtons([
+                                    ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
+                                ])
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('testimonials/content')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
+                                ->columnSpanFull()
+                                ->helperText('Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, collapsible details, and media. Longer quotes automatically show a "Read full testimonial" dialog.'),
 
                             Select::make('rating')
                                 ->label('Star Rating')

@@ -11,7 +11,10 @@
         ? ($testimonial['avatar_url'] ?? 'https://ui-avatars.com/api/?name='.urlencode($name).'&background=EF7F2E&color=ffffff&bold=true')
         : ($testimonial->avatar_url ?? 'https://ui-avatars.com/api/?name='.urlencode($name).'&background=EF7F2E&color=ffffff&bold=true');
 
-    $isLongQuote = mb_strlen($content) > 260;
+    $plainText = trim(html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $hasRichHtml = $content !== strip_tags($content);
+    $hasComplexBlocks = $hasRichHtml && (bool) preg_match('/<(ul|ol|table|img|h[1-6]|blockquote|hr|details)\b/i', $content);
+    $isLongQuote = mb_strlen($plainText) > 260 || $hasComplexBlocks;
 @endphp
 
 <article
@@ -60,9 +63,15 @@
 
         <!-- Quote Narrative -->
         <blockquote class="flex-1 mb-0">
-            <p class="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-7 font-normal mb-0 {{ $isLongQuote ? 'line-clamp-6' : '' }}">
-                &ldquo;{{ $content }}&rdquo;
-            </p>
+            @if ($hasRichHtml)
+                <div class="page-rich-content !text-sm sm:!text-[15px] !leading-7 text-slate-700 dark:text-slate-200 font-normal [&>p]:mb-2 [&>p:last-child]:mb-0 {{ $isLongQuote ? 'line-clamp-6' : '' }}">
+                    {!! $content !!}
+                </div>
+            @else
+                <p class="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-7 font-normal mb-0 {{ $isLongQuote ? 'line-clamp-6' : '' }}">
+                    &ldquo;{{ $content }}&rdquo;
+                </p>
+            @endif
         </blockquote>
 
         @if ($isLongQuote)
@@ -170,9 +179,15 @@
 
                     <!-- Modal Quote Body -->
                     <div class="px-6 sm:px-8 py-6 overflow-y-auto">
-                        <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-8 font-normal whitespace-pre-line mb-0">
-                            &ldquo;{{ $content }}&rdquo;
-                        </p>
+                        @if ($hasRichHtml)
+                            <div class="page-rich-content text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-8 font-normal">
+                                {!! $content !!}
+                            </div>
+                        @else
+                            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-8 font-normal whitespace-pre-line mb-0">
+                                &ldquo;{{ $content }}&rdquo;
+                            </p>
+                        @endif
                     </div>
 
                     <!-- Modal Author Footer -->

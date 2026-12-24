@@ -139,3 +139,20 @@ test('testimonial card shows read full testimonial trigger for long quotes', fun
         ->assertSee('Rated 5 out of 5 stars')
         ->assertDontSee('Featured');
 });
+
+test('testimonial card renders rich editor html formatting cleanly', function () {
+    $testimonial = Testimonial::factory()->create([
+        'name' => 'Amjad',
+        'role' => 'Father of Azlan Amjad',
+        'content' => '<p>We are <strong>really happy</strong> with the teachers and activities.</p><ul><li>Inclusive classrooms</li></ul>',
+        'rating' => 5,
+        'is_featured' => false,
+    ]);
+
+    $view = $this->blade('<x-testimonial-card :testimonial="$testimonial" />', ['testimonial' => $testimonial]);
+
+    $view->assertSee('page-rich-content', false)
+        ->assertSee('<strong>really happy</strong>', false)
+        ->assertSee('<li>Inclusive classrooms</li>', false)
+        ->assertSee('Read full testimonial');
+});

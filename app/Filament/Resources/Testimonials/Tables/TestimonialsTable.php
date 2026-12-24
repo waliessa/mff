@@ -11,6 +11,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class TestimonialsTable
 {
@@ -38,8 +39,8 @@ class TestimonialsTable
 
                 TextColumn::make('content')
                     ->label('Quote Excerpt')
-                    ->limit(65)
-                    ->tooltip(fn ($record) => $record->content)
+                    ->formatStateUsing(fn (?string $state): string => Str::limit(trim(html_entity_decode(strip_tags((string) $state), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 65))
+                    ->tooltip(fn ($record): string => trim(html_entity_decode(strip_tags((string) $record->content), ENT_QUOTES | ENT_HTML5, 'UTF-8')))
                     ->wrap(),
 
                 TextColumn::make('rating')

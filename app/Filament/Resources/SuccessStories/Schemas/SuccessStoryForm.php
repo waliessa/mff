@@ -4,7 +4,7 @@ namespace App\Filament\Resources\SuccessStories\Schemas;
 
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -42,12 +42,28 @@ class SuccessStoryForm
                                         ->maxLength(200),
                                 ]),
 
-                            Textarea::make('description')
+                            RichEditor::make('description')
                                 ->label('Story Description')
                                 ->placeholder('e.g. Shehzada Shadab Ali, a beacon of academic excellence and leadership, passed SSC-II with an outstanding 94%, marking the beginning of a promising future filled with opportunities and achievements.')
-                                ->rows(5)
                                 ->required()
-                                ->helperText('The narrative text displayed beside the photo.'),
+                                ->toolbarButtons([
+                                    ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
+                                ])
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('success-stories/content')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
+                                ->columnSpanFull()
+                                ->helperText('Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, collapsible details, and media.'),
 
                             Grid::make(2)
                                 ->schema([
