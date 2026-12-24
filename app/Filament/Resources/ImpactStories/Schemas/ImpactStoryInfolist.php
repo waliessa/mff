@@ -29,7 +29,8 @@ class ImpactStoryInfolist
                                 ->label('Story Headline')
                                 ->weight(FontWeight::SemiBold),
                             TextEntry::make('quote')
-                                ->label('Quote Narrative'),
+                                ->label('Quote Narrative')
+                                ->html(),
                             Grid::make(3)
                                 ->schema([
                                     ImageEntry::make('author_avatar')

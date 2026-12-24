@@ -627,95 +627,146 @@
                 </div>
 
                 <!-- Story Cards Carousel -->
-                <div class="relative min-h-[380px] sm:min-h-[320px]">
+                <div class="relative">
                     @foreach ($displayStories as $index => $story)
                         @php
                             $storyQuote = trim((string) ($story->quote ?? ''));
-                            $isLongImpactStory = mb_strlen(strip_tags($storyQuote)) > 220;
+                            $storyPlainText = trim(html_entity_decode(strip_tags($storyQuote), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                            $storyHasRichHtml = $storyQuote !== strip_tags($storyQuote);
+                            $storyHasComplexBlocks = $storyHasRichHtml && (bool) preg_match('/<(ul|ol|table|img|h[1-6]|blockquote|hr|details)\b/i', $storyQuote);
+                            $isLongImpactStory = mb_strlen($storyPlainText) > 220 || $storyHasComplexBlocks;
                         @endphp
-                        <div
+                        <article
                             x-show="current === {{ $index }}"
                             @if ($index > 0) x-cloak @endif
                             x-transition:enter="transition ease-out duration-300 transform"
                             x-transition:enter-start="opacity-0 translate-y-2"
                             x-transition:enter-end="opacity-100 translate-y-0"
-                            class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border border-white/20 dark:border-slate-800"
+                            class="group bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-white/25 dark:border-slate-800 overflow-hidden flex flex-col"
                         >
-                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                                <!-- Left: Story Narrative & Author -->
-                                <div class="lg:col-span-7 space-y-4 sm:space-y-5">
-                                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight mb-0">
-                                        {{ $story->title }}
-                                    </h3>
-                                    <div class="space-y-2.5">
-                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 italic leading-relaxed mb-0 {{ $isLongImpactStory ? 'line-clamp-4' : '' }}">
-                                            &ldquo;{{ $storyQuote }}&rdquo;
-                                        </p>
-                                        @if ($isLongImpactStory)
-                                            <button
-                                                type="button"
-                                                @click="openModal({{ $index }})"
-                                                class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#EF7F2E] hover:text-[#D96B1D] transition-colors cursor-pointer focus:outline-hidden"
+                            <!-- Top Brand Accent Bar -->
+                            <div class="h-1.5 w-full bg-gradient-to-r from-[#FFB82E] via-[#EF7F2E] to-[#2AAC59]"></div>
+
+                            <!-- Card Main Body -->
+                            <div class="p-6 sm:p-8 lg:p-10">
+                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                                    <!-- Left: Testimonial-Style Quote Header & Narrative -->
+                                    <div class="lg:col-span-7 flex flex-col">
+                                        <!-- Quote Badge & Headline -->
+                                        <div class="flex items-start gap-3.5 mb-5">
+                                            <span
+                                                class="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/50 text-[#EF7F2E] inline-flex items-center justify-center shrink-0 ring-1 ring-[#EF7F2E]/15 mt-0.5"
+                                                aria-hidden="true"
                                             >
-                                                <span>Read full story</span>
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                                    <path d="M4.583 17.321C3.553 16.227 3 15 3 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 01-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179zm10 0C13.553 16.227 13 15 13 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 01-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179z" />
                                                 </svg>
-                                            </button>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
+                                                    <span>Community Voice</span>
+                                                </span>
+                                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug mt-0.5 mb-0">
+                                                    {{ $story->title }}
+                                                </h3>
+                                            </div>
+                                        </div>
+
+                                        <!-- Story Quote / Rich Content -->
+                                        <blockquote class="mb-0">
+                                            @if ($storyHasRichHtml)
+                                                <div class="page-rich-content !text-sm sm:!text-[15px] !leading-7 text-slate-700 dark:text-slate-200 font-normal [&>p]:mb-2 [&>p:last-child]:mb-0 {{ $isLongImpactStory ? 'line-clamp-4' : '' }}">
+                                                    {!! $storyQuote !!}
+                                                </div>
+                                            @else
+                                                <p class="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-7 font-normal mb-0 {{ $isLongImpactStory ? 'line-clamp-4' : '' }}">
+                                                    &ldquo;{{ $storyQuote }}&rdquo;
+                                                </p>
+                                            @endif
+                                        </blockquote>
+
+                                        @if ($isLongImpactStory)
+                                            <div class="mt-4 pt-1">
+                                                <button
+                                                    type="button"
+                                                    @click="openModal({{ $index }})"
+                                                    class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#EF7F2E] hover:text-[#D96B1D] transition-colors cursor-pointer focus:outline-hidden"
+                                                >
+                                                    <span>Read full story</span>
+                                                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                                    </svg>
+                                                </button>
+                                            </div>
                                         @endif
                                     </div>
-                                    <div class="flex items-center gap-3.5 pt-1">
-                                        <img
-                                            src="{{ $story->avatar_url }}"
-                                            alt="{{ $story->author_name }}"
-                                            class="w-12 h-12 rounded-full object-cover border-2 border-slate-100 dark:border-slate-800 shadow-xs shrink-0"
-                                            loading="lazy"
-                                        >
-                                        <div>
-                                            <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-tight mb-0">{{ $story->author_name }}</h4>
-                                            @if ($story->author_role)
-                                                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mb-0 mt-0.5">{{ $story->author_role }}</p>
-                                            @endif
-                                        </div>
+
+                                    <!-- Right: 2x2 Measurable Stat Cards -->
+                                    <div class="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
+                                        @foreach (($story->stats ?? []) as $stat)
+                                            @php
+                                                $color = $stat['color'] ?? 'green';
+                                                $colorClasses = match ($color) {
+                                                    'orange' => [
+                                                        'bg' => 'bg-orange-50/90 dark:bg-orange-950/40 border-orange-100/80 dark:border-orange-900/40',
+                                                        'val' => 'text-[#EF7F2E]',
+                                                    ],
+                                                    'teal' => [
+                                                        'bg' => 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-100/80 dark:border-teal-900/40',
+                                                        'val' => 'text-teal-600 dark:text-teal-400',
+                                                    ],
+                                                    'amber' => [
+                                                        'bg' => 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-100/80 dark:border-amber-900/40',
+                                                        'val' => 'text-amber-600 dark:text-amber-400',
+                                                    ],
+                                                    default => [
+                                                        'bg' => 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-100/80 dark:border-emerald-900/40',
+                                                        'val' => 'text-[#2AAC59]',
+                                                    ],
+                                                };
+                                            @endphp
+                                            <div class="{{ $colorClasses['bg'] }} rounded-2xl p-4 sm:p-5 border flex flex-col justify-center">
+                                                <span class="text-2xl sm:text-3xl font-extrabold {{ $colorClasses['val'] }} leading-none">
+                                                    {{ $stat['value'] ?? '' }}
+                                                </span>
+                                                <span class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-2 leading-snug">
+                                                    {{ $stat['label'] ?? '' }}
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Testimonial-Style Author Footer Strip -->
+                            <div class="mt-auto px-6 sm:px-8 lg:px-10 py-4 bg-[#FAF7F2]/85 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <img
+                                        src="{{ $story->avatar_url }}"
+                                        alt="{{ $story->author_name }}"
+                                        class="w-12 h-12 rounded-full object-cover object-top shrink-0 ring-2 ring-white dark:ring-slate-900 border border-[#EF7F2E]/25 bg-orange-50 dark:bg-slate-800 shadow-xs"
+                                        loading="lazy"
+                                    >
+                                    <div class="min-w-0">
+                                        <h4 class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug truncate mb-0">
+                                            {{ $story->author_name }}
+                                        </h4>
+                                        @if ($story->author_role)
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-snug mt-0.5 mb-0 truncate">
+                                                {{ $story->author_role }}
+                                            </p>
+                                        @endif
                                     </div>
                                 </div>
 
-                                <!-- Right: 2x2 Measurable Stat Cards -->
-                                <div class="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
-                                    @foreach (($story->stats ?? []) as $stat)
-                                        @php
-                                            $color = $stat['color'] ?? 'green';
-                                            $colorClasses = match ($color) {
-                                                'orange' => [
-                                                    'bg' => 'bg-orange-50 dark:bg-orange-950/40 border-orange-100/60 dark:border-orange-900/40',
-                                                    'val' => 'text-[#EF7F2E]',
-                                                ],
-                                                'teal' => [
-                                                    'bg' => 'bg-teal-50 dark:bg-teal-950/40 border-teal-100/60 dark:border-teal-900/40',
-                                                    'val' => 'text-teal-600 dark:text-teal-400',
-                                                ],
-                                                'amber' => [
-                                                    'bg' => 'bg-amber-50 dark:bg-amber-950/40 border-amber-100/60 dark:border-amber-900/40',
-                                                    'val' => 'text-amber-600 dark:text-amber-400',
-                                                ],
-                                                default => [
-                                                    'bg' => 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-100/60 dark:border-emerald-900/40',
-                                                    'val' => 'text-[#2AAC59]',
-                                                ],
-                                            };
-                                        @endphp
-                                        <div class="{{ $colorClasses['bg'] }} rounded-2xl p-4 sm:p-5 border flex flex-col justify-center">
-                                            <span class="text-2xl sm:text-3xl font-extrabold {{ $colorClasses['val'] }} leading-none">
-                                                {{ $stat['value'] ?? '' }}
-                                            </span>
-                                            <span class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-2">
-                                                {{ $stat['label'] ?? '' }}
-                                            </span>
-                                        </div>
-                                    @endforeach
-                                </div>
+                                @if ($displayStories->count() > 1)
+                                    <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-500 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 shrink-0">
+                                        {{ sprintf('%02d / %02d', $index + 1, $displayStories->count()) }}
+                                    </span>
+                                @endif
                             </div>
-                        </div>
+                        </article>
                     @endforeach
                 </div>
 
@@ -751,6 +802,7 @@
                             @foreach ($displayStories as $index => $story)
                                 @php
                                     $storyQuote = trim((string) ($story->quote ?? ''));
+                                    $storyHasRichHtml = $storyQuote !== strip_tags($storyQuote);
                                 @endphp
                                 <div x-show="modalIndex === {{ $index }}" class="flex flex-col min-h-0 flex-1">
                                     <!-- Modal Header -->
@@ -785,9 +837,15 @@
 
                                     <!-- Modal Scrollable Body -->
                                     <div class="px-6 sm:px-8 py-6 overflow-y-auto space-y-6">
-                                        <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-8 font-normal whitespace-pre-line mb-0">
-                                            &ldquo;{{ $storyQuote }}&rdquo;
-                                        </p>
+                                        @if ($storyHasRichHtml)
+                                            <div class="page-rich-content text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-8 font-normal">
+                                                {!! $storyQuote !!}
+                                            </div>
+                                        @else
+                                            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-8 font-normal whitespace-pre-line mb-0">
+                                                &ldquo;{{ $storyQuote }}&rdquo;
+                                            </p>
+                                        @endif
 
                                         @if (!empty($story->stats))
                                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">

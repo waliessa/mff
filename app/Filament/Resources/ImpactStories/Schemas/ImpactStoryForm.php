@@ -4,8 +4,8 @@ namespace App\Filament\Resources\ImpactStories\Schemas;
 
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -31,13 +31,28 @@ class ImpactStoryForm
                                 ->placeholder('e.g. Transforming Lives Through Education')
                                 ->required()
                                 ->maxLength(255),
-                            Textarea::make('quote')
-                                ->label('Quote / Testimonial Narrative')
+                            RichEditor::make('quote')
+                                ->label('Quote / Story Narrative')
                                 ->placeholder('e.g. Thanks to the Mehnaz Fatima Foundation, my daughter Ayesha, who has special needs, now reads, writes, and participates confidently in class activities...')
-                                ->rows(4)
                                 ->required()
-                                ->maxLength(1000)
-                                ->helperText('Displayed prominently as the story quote on the card.'),
+                                ->toolbarButtons([
+                                    ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
+                                ])
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('impact-stories/content')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
+                                ->columnSpanFull()
+                                ->helperText('Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, collapsible details, and media. Longer stories automatically open in a full-story modal.'),
                         ]),
 
                     Section::make('Author & Beneficiary')

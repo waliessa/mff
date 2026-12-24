@@ -83,6 +83,30 @@ test('homepage renders read full story modal trigger for long impact story quote
         ->assertSee($longQuote);
 });
 
+test('homepage renders rich editor html formatting in impact stories', function () {
+    ImpactStory::query()->delete();
+
+    ImpactStory::factory()->create([
+        'title' => 'What Our Parents Say',
+        'quote' => '<p><strong>Mehnaz Fatima School</strong> stands as a benchmark for quality education.</p><ul><li>Inclusive classrooms</li></ul>',
+        'author_name' => 'Amina Fatima',
+        'author_role' => 'Parent, Gilgit',
+        'stats' => [
+            ['value' => '85%', 'label' => 'Parent Satisfaction', 'color' => 'green'],
+        ],
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertSee('page-rich-content', false)
+        ->assertSee('<strong>Mehnaz Fatima School</strong>', false)
+        ->assertSee('<li>Inclusive classrooms</li>', false)
+        ->assertSee('Read full story');
+});
+
 test('admin can access filament impact stories list page', function () {
     $this->actingAs($this->admin);
 
