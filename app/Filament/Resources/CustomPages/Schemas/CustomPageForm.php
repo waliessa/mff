@@ -69,26 +69,30 @@ class CustomPageForm
                         ]),
 
                     Section::make('Main Content')
-                        ->description('Primary rich text narrative, headings, images, and lists.')
+                        ->description('Primary rich text narrative, headings, images, tables, and lists.')
                         ->icon(Heroicon::OutlinedPencilSquare)
                         ->schema([
                             RichEditor::make('content')
                                 ->label('Page Body')
                                 ->placeholder('Write your comprehensive page content here...')
                                 ->toolbarButtons([
-                                    'bold',
-                                    'italic',
-                                    'underline',
-                                    'strike',
-                                    'h2',
-                                    'h3',
-                                    'bulletList',
-                                    'orderedList',
-                                    'blockquote',
-                                    'link',
-                                    'undo',
-                                    'redo',
-                                ]),
+                                    ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
+                                ])
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('pages/content')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
+                                ->columnSpanFull()
+                                ->helperText('Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, collapsible details, and media.'),
                         ]),
 
                     Section::make('Sidebar Content & Configuration')
@@ -99,7 +103,24 @@ class CustomPageForm
                             RichEditor::make('sidebar_content')
                                 ->label('Custom Sidebar Content')
                                 ->placeholder('Add custom contact info, office hours, or highlighted notes...')
-                                ->toolbarButtons(['bold', 'italic', 'bulletList', 'link']),
+                                ->toolbarButtons([
+                                    ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
+                                ])
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('pages/sidebar')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
+                                ->columnSpanFull()
+                                ->helperText('Full rich editor enabled for sidebar notes, formatted lists, links, tables, and media.'),
 
                             Select::make('sidebar_widgets')
                                 ->label('Built-in Sidebar Widgets')

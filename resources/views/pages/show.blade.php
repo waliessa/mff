@@ -79,53 +79,151 @@
         </section>
 
         <!-- ================= SECTION 2: TEMPLATE-BASED PAGE BODY ================= -->
-        <section class="py-10 sm:py-14 lg:py-16 bg-white dark:bg-slate-950 transition-colors">
+        @php
+            $wordCount = str_word_count(strip_tags((string) $page->content));
+            $readMinutes = max(1, (int) ceil($wordCount / 200));
+        @endphp
+        <section class="py-10 sm:py-14 lg:py-16 {{ $template === 'full-page' ? 'bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/60 to-white dark:from-slate-900/60 dark:via-slate-950 dark:to-slate-950' : 'bg-white dark:bg-slate-950' }} transition-colors">
             @if ($template === 'full-page')
                 <!-- FULL PAGE / FULL WIDTH TEMPLATE -->
-                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <!-- Featured Image -->
-                    @if ($page->image_url)
-                        <div class="aspect-[16/9] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-md mb-8 sm:mb-10 border border-slate-200/80 dark:border-slate-800">
-                            <img src="{{ $page->image_url }}" alt="{{ $page->title }}" class="w-full h-full object-cover">
-                        </div>
-                    @endif
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <!-- Top Brand Gradient Accent Bar -->
+                        <div class="h-1.5 w-full bg-gradient-to-r from-[#EF7F2E] via-[#FFB82E] to-[#2AAC59]"></div>
 
-                    <!-- Rich Article Content -->
-                    <div class="custom-page-content patron-rich-content">
-                        {!! $page->content !!}
-                    </div>
-
-                    <!-- File Download Attachment Box (Full Page) - Shown Only When File is Attached -->
-                    @if ($page->has_file_attachment && $page->file_attachment_url)
-                        <div class="mt-10 p-6 rounded-2xl bg-orange-50/70 dark:bg-slate-900 border border-orange-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <div class="flex items-center gap-4">
-                                <div class="w-12 h-12 rounded-xl bg-[#EF7F2E] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug">
-                                        {{ $page->file_attachment_label ?: 'Official Document / Attachment' }}
-                                    </h3>
-                                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                                        Click below to download or view the official document attachment.
-                                    </p>
-                                </div>
+                        <!-- Optional Featured Cover Banner -->
+                        @if ($page->image_url)
+                            <div class="relative w-full max-h-[460px] overflow-hidden bg-slate-100 dark:bg-slate-800 border-b border-slate-200/70 dark:border-slate-800">
+                                <img
+                                    src="{{ $page->image_url }}"
+                                    alt="{{ $page->title }}"
+                                    class="w-full h-full max-h-[460px] object-cover object-center"
+                                >
                             </div>
-                            <a
-                                href="{{ $page->file_attachment_url }}"
-                                target="_blank"
-                                download
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EF7F2E] hover:bg-[#D96B1D] text-white text-xs font-bold transition shadow-xs shrink-0 !no-underline"
-                            >
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                </svg>
-                                <span>{{ $page->file_attachment_label ?: 'Download File' }}</span>
-                            </a>
+                        @endif
+
+                        <!-- Editorial Content Wrapper -->
+                        <div class="px-6 sm:px-10 lg:px-14 py-8 sm:py-10 lg:py-12">
+                            <!-- Document Header & Meta Strip -->
+                            <header class="pb-6 sm:pb-8 mb-7 sm:mb-9 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                                <div class="space-y-2 max-w-3xl">
+                                    <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">
+                                        <span class="w-5 h-0.5 rounded-full bg-[#EF7F2E]"></span>
+                                        <span>{{ $siteSettings?->school_name ?? 'Mehnaz Fatima Foundation' }}</span>
+                                    </div>
+                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug mb-0">
+                                        {{ $page->title }}
+                                    </h2>
+                                    @if ($page->subtitle)
+                                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-0">
+                                            {{ $page->subtitle }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                                    @if ($page->published_at)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FAF7F2] dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">
+                                            <svg class="w-3.5 h-3.5 text-[#EF7F2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                            <span>{{ $page->published_at->format('M d, Y') }}</span>
+                                        </span>
+                                    @endif
+                                    @if ($wordCount > 40)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FAF7F2] dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">
+                                            <svg class="w-3.5 h-3.5 text-[#2AAC59]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            <span>{{ $readMinutes }} min read</span>
+                                        </span>
+                                    @endif
+                                </div>
+                            </header>
+
+                            <!-- Rich Article Content -->
+                            <div class="custom-page-content page-rich-content max-w-none overflow-x-auto">
+                                {!! $page->content !!}
+                            </div>
+
+                            <!-- File Download Attachment Box (Full Page) - Shown Only When File is Attached -->
+                            @if ($page->has_file_attachment && $page->file_attachment_url)
+                                <div class="mt-10 p-5 sm:p-6 rounded-2xl bg-[#FAF7F2] dark:bg-slate-800/60 border border-[#EF7F2E]/25 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-xl bg-[#EF7F2E] text-white flex items-center justify-center shrink-0 shadow-xs">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug mb-0">
+                                                {{ $page->file_attachment_label ?: 'Official Document / Attachment' }}
+                                            </h3>
+                                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                                                Click below to download or view the official document attachment.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <a
+                                        href="{{ $page->file_attachment_url }}"
+                                        target="_blank"
+                                        download
+                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#EF7F2E] hover:bg-[#D96B1D] text-white text-xs sm:text-sm font-bold transition shadow-xs shrink-0 !no-underline"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                        </svg>
+                                        <span>{{ $page->file_attachment_label ?: 'Download File' }}</span>
+                                    </a>
+                                </div>
+                            @endif
                         </div>
-                    @endif
+
+                        <!-- Subtle Bottom Footer Strip -->
+                        <div
+                            x-data="{
+                                copied: false,
+                                copyUrl() {
+                                    if (navigator.clipboard && window.isSecureContext) {
+                                        navigator.clipboard.writeText(window.location.href).then(() => {
+                                            this.copied = true;
+                                            setTimeout(() => this.copied = false, 2000);
+                                        });
+                                    }
+                                }
+                            }"
+                            class="px-6 sm:px-10 lg:px-14 py-4 bg-[#FAF7F2]/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3"
+                        >
+                            <a
+                                href="{{ url('/') }}"
+                                class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-[#EF7F2E] transition-colors !no-underline"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                                </svg>
+                                <span>Back to Home</span>
+                            </a>
+
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    @click="copyUrl()"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-[#EF7F2E] hover:text-[#EF7F2E] transition-colors cursor-pointer"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                                    </svg>
+                                    <span x-text="copied ? 'Link Copied!' : 'Share Page'">Share Page</span>
+                                </button>
+                                <a
+                                    href="{{ route('contact') }}"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EF7F2E] hover:bg-[#D96B1D] text-white text-xs font-bold transition-colors !no-underline"
+                                >
+                                    <span>Contact Us</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
                 </div>
 
             @else
@@ -142,7 +240,7 @@
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="grid grid-cols-1 {{ $hasAnySidebar ? 'lg:grid-cols-12' : '' }} gap-8 lg:gap-12 items-start">
                         <!-- Main Content Column -->
-                        <div class="{{ $hasAnySidebar ? 'lg:col-span-8' : 'max-w-4xl mx-auto w-full' }} {{ $hasAnySidebar && $template === 'left-sidebar' ? 'order-1 lg:order-2' : 'order-1' }} space-y-6">
+                        <div class="{{ $hasAnySidebar ? 'lg:col-span-8' : 'w-full' }} {{ $hasAnySidebar && $template === 'left-sidebar' ? 'order-1 lg:order-2' : 'order-1' }} space-y-6">
                             <!-- Featured Image -->
                             @if ($page->image_url)
                                 <div class="aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-md border border-slate-200/80 dark:border-slate-800">
@@ -151,7 +249,7 @@
                             @endif
 
                             <!-- Rich Article Content -->
-                            <div class="custom-page-content patron-rich-content">
+                            <div class="custom-page-content page-rich-content overflow-x-auto">
                                 {!! $page->content !!}
                             </div>
                         </div>
@@ -194,7 +292,7 @@
                             <!-- Custom Sidebar Content (Shown Only If Actually Provided) -->
                             @if ($page->has_sidebar_content)
                                 <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-                                    <div class="custom-page-content patron-rich-content text-xs sm:text-sm">
+                                    <div class="custom-page-content page-rich-content !text-xs sm:!text-sm">
                                         {!! $page->sidebar_content !!}
                                     </div>
                                 </div>
