@@ -53,6 +53,34 @@ test('homepage renders active impact stories with white small paragraph', functi
 
     // Asserts white text on title and small paragraph
     $response->assertSee('text-white font-medium leading-relaxed', false);
+    $response->assertDontSee('Read full story');
+});
+
+test('homepage renders read full story modal trigger for long impact story quotes', function () {
+    ImpactStory::query()->delete();
+
+    $longQuote = 'Mehnaz Fatima School stands as a benchmark for quality education in Gilgit-Baltistan. Having pioneered Early Childhood Education in the region for twenty years, the institution now provides a cohesive, structured learning journey from the foundational ECD Section through Primary, Middle, and Secondary levels with inclusive excellence.';
+
+    ImpactStory::factory()->create([
+        'title' => 'What Our Parents Say',
+        'quote' => $longQuote,
+        'author_name' => 'Amina Fatima',
+        'author_role' => 'Parent, Gilgit',
+        'stats' => [
+            ['value' => '85%', 'label' => 'Parent Satisfaction', 'color' => 'green'],
+            ['value' => '90%', 'label' => 'Skill improvement', 'color' => 'orange'],
+        ],
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertSee('What Our Parents Say')
+        ->assertSee('Read full story')
+        ->assertSee('aria-label="Full Story of Impact"', false)
+        ->assertSee($longQuote);
 });
 
 test('admin can access filament impact stories list page', function () {
