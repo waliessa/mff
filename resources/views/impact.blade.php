@@ -81,36 +81,48 @@
                 'name' => 'Mrs. Sara Khan',
                 'role' => 'Parent of Grade 5 Student',
                 'content' => 'Mehnaz Fatima School has transformed my child’s learning experience. The teachers truly understand each student’s strengths and challenges, and they go the extra mile to support them. I’ve seen my daughter grow more confident, responsible, and motivated every day.',
+                'rating' => 5,
+                'is_featured' => true,
                 'avatar_url' => 'https://ui-avatars.com/api/?name=Sara+Khan&background=EF7F2E&color=ffffff&bold=true',
             ],
             (object) [
                 'name' => 'Mr. Ahmed Ali',
                 'role' => 'Parent of Grade 7 Student',
                 'content' => 'The inclusive environment at Mehnaz Fatima School has not only helped my son academically but has also made him feel valued and accepted. The extracurricular activities available have sparked his passion for learning outside of the classroom.',
+                'rating' => 5,
+                'is_featured' => false,
                 'avatar_url' => 'https://ui-avatars.com/api/?name=Ahmed+Ali&background=2AAC59&color=ffffff&bold=true',
             ],
             (object) [
                 'name' => 'Mrs. Aisha Rahman',
                 'role' => 'Parent of Grade 3 Student',
                 'content' => 'As a parent, I am impressed with the school’s dedication to fostering creativity and critical thinking. My child loves going to school and is thriving in such a nurturing atmosphere. I couldn’t ask for a better learning environment.',
+                'rating' => 5,
+                'is_featured' => false,
                 'avatar_url' => 'https://ui-avatars.com/api/?name=Aisha+Rahman&background=F59E0B&color=ffffff&bold=true',
             ],
             (object) [
                 'name' => 'Ali Raza',
                 'role' => 'Alumnus & Software Engineer',
                 'content' => 'The inclusive and compassionate foundation I received at Mehnaz Fatima gave me the confidence to pursue higher education and build a career in technology. I am forever grateful for the dedicated educators who believed in me.',
+                'rating' => 5,
+                'is_featured' => false,
                 'avatar_url' => 'https://ui-avatars.com/api/?name=Ali+Raza&background=3B82F6&color=ffffff&bold=true',
             ],
             (object) [
                 'name' => 'Dr. Farhana Begum',
                 'role' => 'Community Partner & Pediatric Specialist',
                 'content' => 'The therapy and rehabilitation facilities at MFF are regional benchmarks. The individualized attention given to children with neurodevelopmental needs creates measurable, life-changing progress.',
+                'rating' => 5,
+                'is_featured' => false,
                 'avatar_url' => 'https://ui-avatars.com/api/?name=Farhana+Begum&background=EC4899&color=ffffff&bold=true',
             ],
             (object) [
                 'name' => 'Mr. Tariq Mehmood',
                 'role' => 'Parent of Inclusive Learning Student',
                 'content' => 'Seeing my child flourish alongside peers of diverse abilities has been an extraordinary blessing. The empathy and professionalism of the MFF therapists and faculty are truly unmatched in Gilgit-Baltistan.',
+                'rating' => 5,
+                'is_featured' => false,
                 'avatar_url' => 'https://ui-avatars.com/api/?name=Tariq+Mehmood&background=10B981&color=ffffff&bold=true',
             ],
         ]);
@@ -376,22 +388,27 @@
                 $testimonialChunks = $testimonials->chunk(3);
             @endphp
             <section
-                class="py-12 sm:py-16 lg:py-20 bg-white dark:bg-slate-950 border-t border-slate-200/70 dark:border-slate-800"
+                class="relative py-14 sm:py-18 lg:py-22 bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/65 to-white dark:from-slate-900/60 dark:via-slate-950 dark:to-slate-950 border-t border-slate-200/70 dark:border-slate-800 overflow-hidden"
                 x-data="{
                     activeSlide: 0,
                     totalSlides: {{ $testimonialChunks->count() }},
                     autoplayTimer: null,
+                    modalActive: false,
                     init() {
                         this.startAutoplay();
                     },
                     startAutoplay() {
-                        if (this.totalSlides <= 1) return;
+                        if (this.totalSlides <= 1 || this.modalActive) return;
+                        this.stopAutoplay();
                         this.autoplayTimer = setInterval(() => {
                             this.next();
                         }, 6000);
                     },
                     stopAutoplay() {
-                        if (this.autoplayTimer) clearInterval(this.autoplayTimer);
+                        if (this.autoplayTimer) {
+                            clearInterval(this.autoplayTimer);
+                            this.autoplayTimer = null;
+                        }
                     },
                     next() {
                         this.activeSlide = (this.activeSlide + 1) % this.totalSlides;
@@ -405,48 +422,40 @@
                 }"
                 @mouseenter="stopAutoplay()"
                 @mouseleave="startAutoplay()"
+                @testimonial-modal-opened.window="modalActive = true; stopAutoplay()"
+                @testimonial-modal-closed.window="modalActive = false; startAutoplay()"
             >
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Subtle Ambient Background Accent -->
+                <div class="pointer-events-none absolute -top-24 right-1/4 w-72 h-72 rounded-full bg-[#EF7F2E]/8 blur-3xl dark:bg-[#EF7F2E]/10" aria-hidden="true"></div>
+                <div class="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-[#2AAC59]/8 blur-3xl dark:bg-[#2AAC59]/10" aria-hidden="true"></div>
+
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <!-- Section Header -->
-                    <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-950/50 border border-[#EF7F2E]/20 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E] mb-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
+                            <span>Voices From Our Community</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
                             Testimonials
                         </h2>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-0">
+                            Heartfelt reflections from parents, families, and partners experiencing our inclusive learning environment firsthand.
+                        </p>
                     </div>
 
                     <!-- Testimonial Slider Container -->
                     <div class="relative max-w-6xl mx-auto">
-                        <!-- Navigation Arrows (When multiple slides exist) -->
-                        @if ($testimonialChunks->count() > 1)
-                            <div class="hidden sm:flex items-center justify-between absolute -top-14 right-0 gap-2 z-10">
-                                <button
-                                    type="button"
-                                    @click="prev()"
-                                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-[#EF7F2E] hover:text-white text-slate-700 dark:text-slate-200 transition-all flex items-center justify-center cursor-pointer shadow-xs focus:outline-hidden"
-                                    aria-label="Previous Testimonials"
-                                >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="next()"
-                                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-[#EF7F2E] hover:text-white text-slate-700 dark:text-slate-200 transition-all flex items-center justify-center cursor-pointer shadow-xs focus:outline-hidden"
-                                    aria-label="Next Testimonials"
-                                >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                </button>
-                            </div>
-                        @endif
-
                         <!-- Slides -->
                         <div class="relative">
                             @foreach ($testimonialChunks as $chunkIndex => $chunk)
                                 <div
                                     x-show="activeSlide === {{ $chunkIndex }}"
+                                    @if ($chunkIndex > 0) x-cloak @endif
                                     x-transition:enter="transition ease-out duration-400"
                                     x-transition:enter-start="opacity-0 translate-y-3"
                                     x-transition:enter-end="opacity-100 translate-y-0"
-                                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch"
+                                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch"
                                 >
                                     @foreach ($chunk as $testimonial)
                                         <x-testimonial-card :testimonial="$testimonial" class="h-full" />
@@ -455,18 +464,38 @@
                             @endforeach
                         </div>
 
-                        <!-- Interactive Pagination Indicator Dots -->
+                        <!-- Unified Slider Controls (Arrows + Pagination Dots) -->
                         @if ($testimonialChunks->count() > 1)
-                            <div class="flex items-center justify-center gap-2 mt-8 sm:mt-10">
-                                @foreach ($testimonialChunks as $chunkIndex => $chunk)
-                                    <button
-                                        type="button"
-                                        @click="goTo({{ $chunkIndex }})"
-                                        :class="activeSlide === {{ $chunkIndex }} ? 'w-6 bg-[#EF7F2E]' : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'"
-                                        class="h-2 rounded-full transition-all duration-300 cursor-pointer focus:outline-hidden"
-                                        aria-label="Go to testimonials slide {{ $chunkIndex + 1 }}"
-                                    ></button>
-                                @endforeach
+                            <div class="flex items-center justify-center gap-4 mt-9 sm:mt-11">
+                                <button
+                                    type="button"
+                                    @click="prev()"
+                                    class="w-10 h-10 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-[#EF7F2E] hover:border-[#EF7F2E] hover:text-white text-slate-700 dark:text-slate-200 transition-all flex items-center justify-center cursor-pointer shadow-xs focus:outline-hidden"
+                                    aria-label="Previous Testimonials"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                                </button>
+
+                                <div class="flex items-center justify-center gap-2">
+                                    @foreach ($testimonialChunks as $chunkIndex => $chunk)
+                                        <button
+                                            type="button"
+                                            @click="goTo({{ $chunkIndex }})"
+                                            :class="activeSlide === {{ $chunkIndex }} ? 'w-7 bg-[#EF7F2E]' : 'w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'"
+                                            class="h-2.5 rounded-full transition-all duration-300 cursor-pointer focus:outline-hidden"
+                                            aria-label="Go to testimonials slide {{ $chunkIndex + 1 }}"
+                                        ></button>
+                                    @endforeach
+                                </div>
+
+                                <button
+                                    type="button"
+                                    @click="next()"
+                                    class="w-10 h-10 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-[#EF7F2E] hover:border-[#EF7F2E] hover:text-white text-slate-700 dark:text-slate-200 transition-all flex items-center justify-center cursor-pointer shadow-xs focus:outline-hidden"
+                                    aria-label="Next Testimonials"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
                             </div>
                         @endif
                     </div>

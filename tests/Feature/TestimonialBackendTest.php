@@ -107,11 +107,35 @@ test('testimonial card component renders accurately', function () {
         'name' => 'Mrs. Sara Khan',
         'role' => 'Parent of Grade 5 Student',
         'content' => 'Mehnaz Fatima School has transformed my child’s learning experience.',
+        'rating' => 4,
+        'is_featured' => true,
     ]);
 
     $view = $this->blade('<x-testimonial-card :testimonial="$testimonial" />', ['testimonial' => $testimonial]);
 
     $view->assertSee('Mrs. Sara Khan')
         ->assertSee('Parent of Grade 5 Student')
-        ->assertSee('Mehnaz Fatima School has transformed my child’s learning experience.');
+        ->assertSee('Mehnaz Fatima School has transformed my child’s learning experience.')
+        ->assertSee('Rated 4 out of 5 stars')
+        ->assertSee('Featured')
+        ->assertDontSee('Read full testimonial');
+});
+
+test('testimonial card shows read full testimonial trigger for long quotes', function () {
+    $longQuote = str_repeat('Mehnaz Fatima Foundation provides a deeply inclusive, supportive, and inspiring environment for every child. ', 4);
+
+    $testimonial = Testimonial::factory()->create([
+        'name' => 'Shahbaz',
+        'role' => 'Father of Three Students',
+        'content' => $longQuote,
+        'rating' => 5,
+        'is_featured' => false,
+    ]);
+
+    $view = $this->blade('<x-testimonial-card :testimonial="$testimonial" />', ['testimonial' => $testimonial]);
+
+    $view->assertSee('Shahbaz')
+        ->assertSee('Read full testimonial')
+        ->assertSee('Rated 5 out of 5 stars')
+        ->assertDontSee('Featured');
 });

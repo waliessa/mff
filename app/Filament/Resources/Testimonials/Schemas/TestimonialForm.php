@@ -42,9 +42,9 @@ class TestimonialForm
                             Textarea::make('content')
                                 ->label('Testimonial Quote')
                                 ->placeholder('e.g. Mehnaz Fatima School has transformed my child’s learning experience. The teachers truly understand each student’s strengths and challenges, and they go the extra mile to support them...')
-                                ->rows(5)
+                                ->rows(6)
                                 ->required()
-                                ->helperText('Displayed as the primary quotation text on the testimonial card.'),
+                                ->helperText('Displayed on the testimonial card. Longer quotes automatically show a "Read full testimonial" dialog to keep cards balanced.'),
 
                             Select::make('rating')
                                 ->label('Star Rating')
@@ -56,6 +56,7 @@ class TestimonialForm
                                     1 => '1 Star (★☆☆☆☆)',
                                 ])
                                 ->default(5)
+                                ->native(false)
                                 ->required(),
                         ]),
                 ])
@@ -75,8 +76,8 @@ class TestimonialForm
                                 ->disk('public')
                                 ->directory('testimonials')
                                 ->visibility('public')
-                                ->maxSize(2048)
-                                ->helperText('Square or circular portrait image (PNG, JPG, WebP up to 2MB).'),
+                                ->maxSize(5120)
+                                ->helperText('Square or circular portrait photo (PNG, JPG, WebP up to 5MB).'),
                         ]),
 
                     Section::make('Display & Ordering')
@@ -87,6 +88,7 @@ class TestimonialForm
                                 ->label('Sort Order')
                                 ->numeric()
                                 ->default(0)
+                                ->minValue(0)
                                 ->helperText('Lower numbers appear first.'),
 
                             Toggle::make('is_featured')
