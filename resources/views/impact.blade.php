@@ -355,27 +355,69 @@
         <!-- ================= SECTION 3: SUCCESS STORIES ================= -->
         @if ($successStories && $successStories->isNotEmpty())
             <section class="py-12 sm:py-16 lg:py-20 bg-[#FAF7F2] dark:bg-slate-900/60 border-t border-slate-200/70 dark:border-slate-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" x-data="{ activeIndex: 0, total: {{ $successStories->count() }} }">
+                <div
+                    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+                    x-data="{
+                        activeIndex: 0,
+                        total: {{ $successStories->count() }},
+                        goTo(index) {
+                            this.activeIndex = index;
+                            $dispatch('success-story-slide-changed');
+                        },
+                        next() {
+                            this.goTo((this.activeIndex + 1) % this.total);
+                        },
+                        prev() {
+                            this.goTo((this.activeIndex - 1 + this.total) % this.total);
+                        }
+                    }"
+                >
                     <div class="relative">
                         @foreach ($successStories as $index => $story)
-                            <div x-show="activeIndex === {{ $index }}" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                            <div
+                                x-show="activeIndex === {{ $index }}"
+                                @if ($index > 0) x-cloak @endif
+                                x-transition:enter="transition ease-out duration-300"
+                                x-transition:enter-start="opacity-0 translate-y-2"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                            >
                                 <x-success-story-card :story="$story" />
                             </div>
                         @endforeach
                     </div>
 
-                    <!-- Pagination Indicator Dots -->
+                    <!-- Unified Story Controls (Arrows + Indicator Dots) -->
                     @if ($successStories->count() > 1)
-                        <div class="flex items-center justify-center gap-2 mt-8">
-                            @foreach ($successStories as $index => $story)
-                                <button
-                                    type="button"
-                                    @click="activeIndex = {{ $index }}"
-                                    :class="activeIndex === {{ $index }} ? 'w-6 bg-[#EF7F2E]' : 'w-2 bg-slate-300 dark:bg-slate-700'"
-                                    class="h-2 rounded-full transition-all duration-300 cursor-pointer focus:outline-hidden"
-                                    aria-label="Go to story {{ $index + 1 }}"
-                                ></button>
-                            @endforeach
+                        <div class="flex items-center justify-center gap-4 mt-8 sm:mt-10">
+                            <button
+                                type="button"
+                                @click="prev()"
+                                class="w-10 h-10 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-[#EF7F2E] hover:border-[#EF7F2E] hover:text-white text-slate-700 dark:text-slate-200 transition-all flex items-center justify-center cursor-pointer shadow-xs focus:outline-hidden"
+                                aria-label="Previous Success Story"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+
+                            <div class="flex items-center justify-center gap-2">
+                                @foreach ($successStories as $index => $story)
+                                    <button
+                                        type="button"
+                                        @click="goTo({{ $index }})"
+                                        :class="activeIndex === {{ $index }} ? 'w-7 bg-[#EF7F2E]' : 'w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'"
+                                        class="h-2.5 rounded-full transition-all duration-300 cursor-pointer focus:outline-hidden"
+                                        aria-label="Go to story {{ $index + 1 }}"
+                                    ></button>
+                                @endforeach
+                            </div>
+
+                            <button
+                                type="button"
+                                @click="next()"
+                                class="w-10 h-10 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-[#EF7F2E] hover:border-[#EF7F2E] hover:text-white text-slate-700 dark:text-slate-200 transition-all flex items-center justify-center cursor-pointer shadow-xs focus:outline-hidden"
+                                aria-label="Next Success Story"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
                         </div>
                     @endif
                 </div>
