@@ -150,3 +150,29 @@ test('academic circulars with attachments are rendered on downloads page', funct
     $response->assertOk()
         ->assertSee('Spring 2027 Term Circular and Admission Guidelines');
 });
+
+test('google drive download redirects to direct download url and preview redirects to share url', function () {
+    $driveUrl = 'https://drive.google.com/file/d/1XyZ987654321AbCdEf/view?usp=sharing';
+
+    $download = Download::factory()->create([
+        'title' => 'Large Institutional Report 2026',
+        'slug' => 'large-institutional-report-2026',
+        'file_path' => null,
+        'external_url' => $driveUrl,
+        'download_count' => 0,
+        'is_active' => true,
+    ]);
+
+    $this->get('/downloads')
+        ->assertOk()
+        ->assertSee('Large Institutional Report 2026')
+        ->assertSee('GDRIVE');
+
+    $this->get(route('downloads.download', $download))
+        ->assertRedirect('https://drive.google.com/uc?export=download&id=1XyZ987654321AbCdEf');
+
+    expect($download->fresh()->download_count)->toBe(1);
+
+    $this->get(route('downloads.view', $download))
+        ->assertRedirect($driveUrl);
+});

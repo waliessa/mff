@@ -142,9 +142,10 @@ class DownloadController extends Controller
                 'download_count' => $item->download_count,
                 'download_url' => $item->download_url,
                 'view_url' => $item->view_url,
-                'has_file' => filled($item->file_path),
+                'has_file' => $item->has_file,
                 'is_featured' => $item->is_featured,
                 'is_pdf' => $item->is_pdf,
+                'is_external' => $item->isExternalLink(),
             ];
         });
 
@@ -210,9 +211,14 @@ class DownloadController extends Controller
             return Storage::disk('public')->download($record->file_path, $downloadName);
         }
 
-        // Direct external URL redirect if hosted externally
+        // Direct external / Google Drive URL redirect
+        if (filled($record->external_url)) {
+            return redirect()->away($record->resolved_external_download_url ?? $record->external_url);
+        }
+
+        // Legacy external URL stored directly in file_path
         if (filled($record->file_path) && (str_starts_with($record->file_path, 'http://') || str_starts_with($record->file_path, 'https://'))) {
-            return redirect()->away($record->file_path);
+            return redirect()->away($record->resolved_external_download_url ?? $record->file_path);
         }
 
         abort(404, 'Download file could not be located on the server.');
@@ -231,6 +237,10 @@ class DownloadController extends Controller
 
         if (filled($record->file_path) && Storage::disk('public')->exists($record->file_path)) {
             return response()->file(Storage::disk('public')->path($record->file_path));
+        }
+
+        if (filled($record->external_url)) {
+            return redirect()->away($record->external_url);
         }
 
         if (filled($record->file_path) && (str_starts_with($record->file_path, 'http://') || str_starts_with($record->file_path, 'https://'))) {

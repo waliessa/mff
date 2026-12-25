@@ -277,7 +277,7 @@
                                     </div>
 
                                     <div class="flex items-center gap-2">
-                                        @if ($featured->is_pdf)
+                                        @if ($featured->is_pdf || $featured->isExternalLink())
                                             <a
                                                 href="{{ $featured->view_url }}"
                                                 target="_blank"

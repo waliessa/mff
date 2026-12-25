@@ -29,7 +29,7 @@ class DownloadsTable
                     ->sortable()
                     ->wrap()
                     ->weight('medium')
-                    ->description(fn (Download $record) => $record->file_name ?: $record->slug),
+                    ->description(fn (Download $record) => $record->file_name ?: ($record->isGoogleDriveLink() ? 'Google Drive Link' : ($record->external_url ? parse_url($record->external_url, PHP_URL_HOST) : $record->slug))),
 
                 TextColumn::make('category')
                     ->label('Category')
@@ -95,7 +95,7 @@ class DownloadsTable
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->url(fn (Download $record) => $record->file_url)
                     ->openUrlInNewTab()
-                    ->visible(fn (Download $record) => filled($record->file_path)),
+                    ->visible(fn (Download $record) => $record->has_file),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

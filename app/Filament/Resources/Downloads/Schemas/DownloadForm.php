@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Downloads\Schemas;
 
 use App\Models\Download;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -11,6 +12,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -65,17 +68,44 @@ class DownloadForm
                                 ->helperText('Leave empty to auto-generate from the title.'),
                         ]),
 
-                    Section::make('Upload Document File (Required)')
-                        ->description('Upload the downloadable document or printable form file.')
+                    Section::make('Document File or Google Drive Link')
+                        ->description('Upload a file directly (up to 100 MB) or provide a Google Drive / external share link.')
                         ->icon(Heroicon::OutlinedArrowDownTray)
                         ->schema([
+                            Radio::make('source_type')
+                                ->label('Document Source')
+                                ->options([
+                                    'upload' => 'Upload File (up to 100 MB)',
+                                    'drive' => 'Google Drive / External Link',
+                                ])
+                                ->default('upload')
+                                ->inline()
+                                ->inlineLabel(false)
+                                ->live()
+                                ->dehydrated(false)
+                                ->afterStateHydrated(function (Radio $component, ?Download $record): void {
+                                    if ($record && filled($record->external_url) && blank($record->file_path)) {
+                                        $component->state('drive');
+                                    } else {
+                                        $component->state('upload');
+                                    }
+                                })
+                                ->afterStateUpdated(function (?string $state, Set $set): void {
+                                    if ($state === 'drive') {
+                                        $set('file_path', null);
+                                    } else {
+                                        $set('external_url', null);
+                                    }
+                                }),
+
                             FileUpload::make('file_path')
                                 ->label('Form / Document File')
                                 ->disk('public')
                                 ->directory('downloads')
                                 ->visibility('public')
-                                ->dehydrated(fn ($state): bool => filled($state))
-                                ->required(fn (string $operation): bool => $operation === 'create') // Required when creating
+                                ->visible(fn (Get $get): bool => ($get('source_type') ?? 'upload') === 'upload')
+                                ->dehydrated(fn ($state, Get $get): bool => ($get('source_type') ?? 'upload') === 'drive' ? true : filled($state))
+                                ->required(fn (string $operation, Get $get, ?Download $record): bool => ($get('source_type') ?? 'upload') === 'upload' && ($operation === 'create' || blank($record?->file_path)))
                                 ->acceptedFileTypes([
                                     'application/pdf',
                                     'application/msword',
@@ -86,10 +116,19 @@ class DownloadForm
                                     'image/png',
                                     'application/zip',
                                 ])
-                                ->maxSize(30720)
+                                ->maxSize(102400)
                                 ->downloadable()
                                 ->openable()
-                                ->helperText('Supported formats: PDF, Word (DOC, DOCX), Excel (XLS, XLSX), ZIP, PNG/JPG (up to 30 MB).'),
+                                ->helperText('Supported formats: PDF, Word (DOC, DOCX), Excel (XLS, XLSX), ZIP, PNG/JPG (up to 100 MB).'),
+
+                            TextInput::make('external_url')
+                                ->label('Google Drive / External Link')
+                                ->placeholder('https://drive.google.com/file/d/.../view?usp=sharing')
+                                ->url()
+                                ->maxLength(1000)
+                                ->visible(fn (Get $get): bool => $get('source_type') === 'drive')
+                                ->required(fn (Get $get): bool => $get('source_type') === 'drive')
+                                ->helperText('Paste a public Google Drive share link ("Anyone with the link can view") or direct document URL. Standard Google Drive file links automatically support both preview and direct download.'),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),

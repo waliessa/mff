@@ -72,6 +72,10 @@ class Download extends Model
                         // Ignore file size check errors on remote/unreachable disks
                     }
                 }
+            } elseif (filled($download->external_url)) {
+                $download->file_extension = $download->isGoogleDriveLink() ? 'gdrive' : 'link';
+                $download->file_size = null;
+                $download->file_name = null;
             }
         });
     }
@@ -110,17 +114,73 @@ class Download extends Model
         return $query->where('category', $category);
     }
 
-    public function getFileUrlAttribute(): ?string
+    public function isExternalLink(): bool
     {
-        if (blank($this->file_path)) {
+        if (filled($this->external_url)) {
+            return true;
+        }
+
+        return filled($this->file_path)
+            && (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://'));
+    }
+
+    public function isGoogleDriveLink(): bool
+    {
+        $url = $this->external_url ?: (string) $this->file_path;
+
+        if (blank($url)) {
+            return false;
+        }
+
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return in_array($host, ['drive.google.com', 'docs.google.com'], true);
+    }
+
+    public function getHasFileAttribute(): bool
+    {
+        return filled($this->file_path) || filled($this->external_url);
+    }
+
+    public function getResolvedExternalDownloadUrlAttribute(): ?string
+    {
+        $url = $this->external_url ?: (
+            filled($this->file_path) && (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://'))
+                ? $this->file_path
+                : null
+        );
+
+        if (blank($url)) {
             return null;
         }
 
-        if (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://')) {
-            return $this->file_path;
+        // Convert standard Google Drive file share URLs into direct download links
+        if (preg_match('#drive\.google\.com/file/d/([a-zA-Z0-9_-]+)#', $url, $matches)) {
+            return 'https://drive.google.com/uc?export=download&id='.$matches[1];
         }
 
-        return Storage::disk('public')->url($this->file_path);
+        if (preg_match('#drive\.google\.com/open\?id=([a-zA-Z0-9_-]+)#', $url, $matches)) {
+            return 'https://drive.google.com/uc?export=download&id='.$matches[1];
+        }
+
+        return $url;
+    }
+
+    public function getFileUrlAttribute(): ?string
+    {
+        if (filled($this->file_path)) {
+            if (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://')) {
+                return $this->file_path;
+            }
+
+            return Storage::disk('public')->url($this->file_path);
+        }
+
+        if (filled($this->external_url)) {
+            return $this->external_url;
+        }
+
+        return null;
     }
 
     public function getViewUrlAttribute(): string
@@ -162,6 +222,10 @@ class Download extends Model
 
     public function getFileTypeBadgeAttribute(): string
     {
+        if (blank($this->file_path) && filled($this->external_url)) {
+            return $this->isGoogleDriveLink() ? 'GDRIVE' : 'LINK';
+        }
+
         $ext = $this->file_extension ?: pathinfo($this->file_path ?? '', PATHINFO_EXTENSION);
 
         return strtoupper($ext ?: 'FILE');

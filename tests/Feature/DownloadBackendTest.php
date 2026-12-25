@@ -101,3 +101,50 @@ test('admin can edit an existing download in filament', function () {
     expect($download->fresh()->title)->toBe('Updated Speech & Language Pathologist Job Application Form')
         ->and($download->fresh()->version)->toBe('v2.0');
 });
+
+test('admin can create and edit a download using a google drive link in filament', function () {
+    $this->actingAs($this->admin);
+
+    $driveUrl = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing';
+
+    Livewire::test(CreateDownload::class)
+        ->set('data.source_type', 'drive')
+        ->fillForm([
+            'title' => 'Annual School Prospectus 2026–2027 (Drive)',
+            'category' => Download::CATEGORY_ACADEMIC,
+            'version' => '2026–2027',
+            'external_url' => $driveUrl,
+            'is_active' => true,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $download = Download::where('title', 'Annual School Prospectus 2026–2027 (Drive)')->firstOrFail();
+
+    expect($download->file_path)->toBeNull()
+        ->and($download->external_url)->toBe($driveUrl)
+        ->and($download->isGoogleDriveLink())->toBeTrue()
+        ->and($download->file_type_badge)->toBe('GDRIVE')
+        ->and($download->resolved_external_download_url)->toBe('https://drive.google.com/uc?export=download&id=1AbCdEfGhIjKlMnOpQrStUvWxYz');
+
+    Livewire::test(EditDownload::class, ['record' => $download->getRouteKey()])
+        ->assertSuccessful()
+        ->assertFormSet([
+            'source_type' => 'drive',
+            'external_url' => $driveUrl,
+        ]);
+});
+
+test('google drive url is required and validated when drive source is selected', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreateDownload::class)
+        ->set('data.source_type', 'drive')
+        ->fillForm([
+            'title' => 'Missing Drive Link Document',
+            'category' => Download::CATEGORY_GENERAL,
+            'external_url' => null,
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['external_url' => 'required']);
+});
