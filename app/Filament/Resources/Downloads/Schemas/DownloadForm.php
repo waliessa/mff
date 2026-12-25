@@ -5,11 +5,9 @@ namespace App\Filament\Resources\Downloads\Schemas;
 use App\Models\Download;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -25,58 +23,36 @@ class DownloadForm
             ->columns(['default' => 1, 'lg' => 3])
             ->components([
                 Group::make([
-                    Section::make('Document / Form Information')
-                        ->description('Specify the form title, category (admission, job, academic, etc.), and instructions.')
+                    Section::make('Download Details')
+                        ->description('Enter the document title and optional note, then upload a file or add a Google Drive link.')
                         ->icon(Heroicon::OutlinedDocumentText)
                         ->schema([
                             TextInput::make('title')
-                                ->label('Title / Form Name')
-                                ->placeholder('e.g. Student Admission Application Form 2026–2027')
+                                ->label('Document Title')
+                                ->placeholder('e.g. Student Admission Form 2026–2027')
                                 ->required()
-                                ->maxLength(255)
-                                ->helperText('Name of the form as shown to website visitors.'),
+                                ->maxLength(255),
 
-                            Grid::make(2)
-                                ->schema([
-                                    Select::make('category')
-                                        ->label('Category / Department')
-                                        ->options(Download::categoryOptions())
-                                        ->default(Download::CATEGORY_ADMISSION)
-                                        ->required()
-                                        ->searchable()
-                                        ->createOptionUsing(fn (string $value) => $value)
-                                        ->helperText('Select or type a category (e.g. Admission Form, Job Application Form).'),
-
-                                    TextInput::make('version')
-                                        ->label('Version / Academic Year')
-                                        ->placeholder('e.g. 2026–2027, v2.1')
-                                        ->maxLength(50)
-                                        ->helperText('Academic session or version tag.'),
-                                ]),
+                            TextInput::make('version')
+                                ->label('Year / Version (Optional)')
+                                ->placeholder('e.g. 2026–2027')
+                                ->maxLength(50),
 
                             Textarea::make('description')
-                                ->label('Instructions / Description')
-                                ->placeholder('Add notes regarding eligibility, required attachments, submission deadlines, or contact email...')
-                                ->rows(3)
-                                ->helperText('Optional brief guidance displayed under the form title.'),
-
-                            TextInput::make('slug')
-                                ->label('URL Slug')
-                                ->placeholder('auto-generated-if-empty')
-                                ->unique(Download::class, 'slug', ignoreRecord: true)
-                                ->maxLength(255)
-                                ->helperText('Leave empty to auto-generate from the title.'),
+                                ->label('Short Note (Optional)')
+                                ->placeholder('Brief note or instruction shown below the title...')
+                                ->rows(2),
                         ]),
 
-                    Section::make('Document File or Google Drive Link')
-                        ->description('Upload a file directly (up to 100 MB) or provide a Google Drive / external share link.')
+                    Section::make('File Upload or Google Drive Link')
+                        ->description('Choose either direct file upload (up to 100 MB) or a Google Drive link.')
                         ->icon(Heroicon::OutlinedArrowDownTray)
                         ->schema([
                             Radio::make('source_type')
-                                ->label('Document Source')
+                                ->label('Download Option')
                                 ->options([
-                                    'upload' => 'Upload File (up to 100 MB)',
-                                    'drive' => 'Google Drive / External Link',
+                                    'upload' => 'File Upload (up to 100 MB)',
+                                    'drive' => 'Google Drive Link',
                                 ])
                                 ->default('upload')
                                 ->inline()
@@ -99,7 +75,7 @@ class DownloadForm
                                 }),
 
                             FileUpload::make('file_path')
-                                ->label('Form / Document File')
+                                ->label('Upload File')
                                 ->disk('public')
                                 ->directory('downloads')
                                 ->visibility('public')
@@ -119,49 +95,52 @@ class DownloadForm
                                 ->maxSize(102400)
                                 ->downloadable()
                                 ->openable()
-                                ->helperText('Supported formats: PDF, Word (DOC, DOCX), Excel (XLS, XLSX), ZIP, PNG/JPG (up to 100 MB).'),
+                                ->helperText('PDF, Word, Excel, ZIP, PNG/JPG (up to 100 MB).'),
 
                             TextInput::make('external_url')
-                                ->label('Google Drive / External Link')
+                                ->label('Google Drive Link')
                                 ->placeholder('https://drive.google.com/file/d/.../view?usp=sharing')
                                 ->url()
                                 ->maxLength(1000)
                                 ->visible(fn (Get $get): bool => $get('source_type') === 'drive')
                                 ->required(fn (Get $get): bool => $get('source_type') === 'drive')
-                                ->helperText('Paste a public Google Drive share link ("Anyone with the link can view") or direct document URL. Standard Google Drive file links automatically support both preview and direct download.'),
+                                ->helperText('Paste a public Google Drive share link ("Anyone with the link can view").'),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),
 
                 Group::make([
-                    Section::make('Publishing & Visibility')
-                        ->description('Configure visibility and priority.')
+                    Section::make('Settings')
                         ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                         ->schema([
-                            Toggle::make('is_featured')
-                                ->label('Spotlight / Featured')
-                                ->helperText('Highlight this form in the top spotlight section on the downloads page.')
-                                ->default(false),
-
                             Toggle::make('is_active')
-                                ->label('Active on Website')
-                                ->helperText('Enable or disable public visibility.')
+                                ->label('Published & Visible')
                                 ->default(true),
 
+                            Toggle::make('is_featured')
+                                ->label('Pin / Highlight')
+                                ->default(false),
+
                             TextInput::make('sort_order')
-                                ->label('Sort Order')
+                                ->label('Display Order')
                                 ->numeric()
                                 ->default(0)
-                                ->helperText('Lower numbers appear higher in lists.'),
+                                ->minValue(0)
+                                ->helperText('Lower numbers appear first.'),
+
+                            TextInput::make('slug')
+                                ->label('URL Slug (Auto)')
+                                ->placeholder('auto-generated-from-title')
+                                ->unique(Download::class, 'slug', ignoreRecord: true)
+                                ->maxLength(255),
 
                             TextInput::make('download_count')
-                                ->label('Downloads Count')
+                                ->label('Total Downloads')
                                 ->numeric()
                                 ->default(0)
                                 ->disabled()
                                 ->dehydrated(false)
-                                ->visibleOn('edit')
-                                ->helperText('Automatically increments when visitors download this file.'),
+                                ->visibleOn('edit'),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 1]),

@@ -39,9 +39,6 @@ class Download extends Model
         return [
             self::CATEGORY_ADMISSION => 'Admission Form',
             self::CATEGORY_JOB => 'Job Application Form',
-            self::CATEGORY_ACADEMIC => 'Academic & Student Form',
-            self::CATEGORY_PROCUREMENT => 'Tender & Procurement',
-            self::CATEGORY_CIRCULAR => 'Policy & Circular',
             self::CATEGORY_GENERAL => 'General Document',
         ];
     }
@@ -49,6 +46,10 @@ class Download extends Model
     protected static function booted(): void
     {
         static::saving(function (Download $download) {
+            if (blank($download->category)) {
+                $download->category = self::CATEGORY_GENERAL;
+            }
+
             if (blank($download->slug)) {
                 $baseSlug = Str::slug($download->title);
                 $download->slug = $baseSlug ?: Str::random(8);

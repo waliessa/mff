@@ -28,15 +28,13 @@ test('download resource is configured under Website Management navigation group'
 test('admin can access downloads list in filament', function () {
     $this->actingAs($this->admin);
 
-    $download = Download::factory()->create([
+    Download::factory()->create([
         'title' => 'Early Intervention Admission Application Form',
-        'category' => Download::CATEGORY_ADMISSION,
     ]);
 
     Livewire::test(ListDownloads::class)
         ->assertSuccessful()
-        ->assertSee('Early Intervention Admission Application Form')
-        ->assertSee(Download::CATEGORY_ADMISSION);
+        ->assertSee('Early Intervention Admission Application Form');
 });
 
 test('file upload is required when creating a download in filament', function () {
@@ -45,7 +43,6 @@ test('file upload is required when creating a download in filament', function ()
     Livewire::test(CreateDownload::class)
         ->fillForm([
             'title' => 'Student Admission Form Without Attachment',
-            'category' => Download::CATEGORY_ADMISSION,
             'file_path' => null,
         ])
         ->call('create')
@@ -61,7 +58,6 @@ test('admin can create a download with uploaded file in filament', function () {
     Livewire::test(CreateDownload::class)
         ->fillForm([
             'title' => 'Student Admission Application Form 2026–2027',
-            'category' => Download::CATEGORY_ADMISSION,
             'version' => '2026–2027',
             'description' => 'Official admission registration document.',
             'file_path' => $file,
@@ -74,7 +70,6 @@ test('admin can create a download with uploaded file in filament', function () {
 
     $this->assertDatabaseHas('downloads', [
         'title' => 'Student Admission Application Form 2026–2027',
-        'category' => Download::CATEGORY_ADMISSION,
         'version' => '2026–2027',
         'is_featured' => true,
         'is_active' => true,
@@ -86,7 +81,6 @@ test('admin can edit an existing download in filament', function () {
 
     $download = Download::factory()->create([
         'title' => 'Draft Speech Therapist Job Form',
-        'category' => Download::CATEGORY_JOB,
     ]);
 
     Livewire::test(EditDownload::class, ['record' => $download->getRouteKey()])
@@ -111,7 +105,6 @@ test('admin can create and edit a download using a google drive link in filament
         ->set('data.source_type', 'drive')
         ->fillForm([
             'title' => 'Annual School Prospectus 2026–2027 (Drive)',
-            'category' => Download::CATEGORY_ACADEMIC,
             'version' => '2026–2027',
             'external_url' => $driveUrl,
             'is_active' => true,
@@ -142,7 +135,6 @@ test('google drive url is required and validated when drive source is selected',
         ->set('data.source_type', 'drive')
         ->fillForm([
             'title' => 'Missing Drive Link Document',
-            'category' => Download::CATEGORY_GENERAL,
             'external_url' => null,
         ])
         ->call('create')

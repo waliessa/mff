@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicEvent;
-use App\Models\AnnualReport;
-use App\Models\CustomPage;
 use App\Models\Download;
 use App\Models\SiteSetting;
 use Illuminate\Contracts\View\View;
@@ -28,19 +26,13 @@ class DownloadController extends Controller
         $selectedCategory = $request->query('category');
         $searchQuery = trim((string) $request->query('search', ''));
 
-        // All active downloadable forms & documents ordered by priority
+        // All active downloads ordered by priority
         $allDownloads = Download::query()
             ->active()
             ->ordered()
             ->get();
 
-        // Also retrieve active annual reports & governance audits
-        $allReports = AnnualReport::query()
-            ->active()
-            ->ordered()
-            ->get();
-
-        // Retrieve academic events with downloadable attachments/circulars
+        // Academic events with downloadable attachments/circulars (shown only if present)
         $academicCirculars = rescue(
             fn () => AcademicEvent::query()
                 ->active()
@@ -51,40 +43,16 @@ class DownloadController extends Controller
             false
         );
 
-        // Retrieve custom pages that have downloadable files attached
-        $customPageDownloads = rescue(
-            fn () => CustomPage::query()
-                ->active()
-                ->where('has_download', true)
-                ->whereNotNull('file_path')
-                ->ordered()
-                ->get(),
-            collect(),
-            false
-        );
-
-        // Dynamically compute category filters
-        $defaultCategories = [
-            'All',
-            Download::CATEGORY_ADMISSION,
-            Download::CATEGORY_JOB,
-            Download::CATEGORY_ACADEMIC,
-            Download::CATEGORY_CIRCULAR,
-            Download::CATEGORY_PROCUREMENT,
-            'Institutional Reports',
-        ];
-
+        // Only show categories that actually have downloads (keeps the page clean & uncluttered)
         $dbCategories = $allDownloads->pluck('category')->filter()->unique()->values()->all();
-        $categories = array_values(array_unique(array_merge($defaultCategories, $dbCategories)));
+        $categories = count($dbCategories) > 1
+            ? array_values(array_merge(['All'], $dbCategories))
+            : ['All'];
 
         $isFiltered = ($selectedCategory && $selectedCategory !== 'All') || $searchQuery !== '';
 
         // Filter downloads collection
         $downloads = $allDownloads->when($selectedCategory && $selectedCategory !== 'All', function ($collection) use ($selectedCategory) {
-            if ($selectedCategory === 'Institutional Reports') {
-                return collect();
-            }
-
             return $collection->filter(function (Download $download) use ($selectedCategory) {
                 return strcasecmp($download->category, $selectedCategory) === 0;
             });
@@ -99,36 +67,7 @@ class DownloadController extends Controller
             });
         })->values();
 
-        // Filter annual reports collection
-        $reports = $allReports->when($selectedCategory && $selectedCategory !== 'All', function ($collection) use ($selectedCategory) {
-            if ($selectedCategory === 'Institutional Reports') {
-                return $collection;
-            }
-
-            return $collection->filter(function (AnnualReport $report) use ($selectedCategory) {
-                return strcasecmp($report->category, $selectedCategory) === 0;
-            });
-        })->when($searchQuery !== '', function ($collection) use ($searchQuery) {
-            $term = mb_strtolower($searchQuery);
-
-            return $collection->filter(function (AnnualReport $report) use ($term) {
-                return str_contains(mb_strtolower($report->title), $term)
-                    || str_contains(mb_strtolower($report->description ?? ''), $term)
-                    || str_contains(mb_strtolower($report->year), $term)
-                    || str_contains(mb_strtolower($report->category), $term);
-            });
-        })->values();
-
-        // Spotlight featured items: priority to featured downloads (Admission Form, Job Form, etc.)
-        $featuredDownloads = $isFiltered
-            ? collect()
-            : $allDownloads->where('is_featured', true)->take(3)->values();
-
-        if (! $isFiltered && $featuredDownloads->isEmpty()) {
-            $featuredDownloads = $allDownloads->take(3);
-        }
-
-        // Prepare unified client payload for instant Alpine.js search and category switching
+        // Prepare clean client payload for instant search and category filtering
         $downloadsForPayload = $isFiltered ? $downloads : $allDownloads;
         $downloadsPayload = $downloadsForPayload->map(function (Download $item) {
             return [
@@ -147,45 +86,19 @@ class DownloadController extends Controller
                 'is_pdf' => $item->is_pdf,
                 'is_external' => $item->isExternalLink(),
             ];
-        });
+        })->values();
 
-        // Also merge reports into payload if user searches across reports
-        $reportsForPayload = $isFiltered ? $reports : $allReports;
-        $reportsPayload = $reportsForPayload->map(function (AnnualReport $report) {
-            return [
-                'id' => 'rep-'.$report->id,
-                'title' => $report->title,
-                'category' => 'Institutional Reports',
-                'description' => $report->description,
-                'version' => $report->year,
-                'file_format' => $report->file ? strtoupper(pathinfo($report->file, PATHINFO_EXTENSION) ?: 'PDF') : 'PDF',
-                'file_size' => '',
-                'download_count' => 0,
-                'download_url' => $report->download_url,
-                'view_url' => $report->view_url,
-                'has_file' => $report->has_file,
-                'is_featured' => false,
-                'is_pdf' => true,
-            ];
-        });
-
-        $combinedPayload = $downloadsPayload->concat($reportsPayload)->values();
-
-        return view('downloads.index', compact(
-            'siteSettings',
-            'downloads',
-            'allDownloads',
-            'featuredDownloads',
-            'reports',
-            'allReports',
-            'categories',
-            'selectedCategory',
-            'searchQuery',
-            'isFiltered',
-            'academicCirculars',
-            'customPageDownloads',
-            'combinedPayload'
-        ));
+        return view('downloads.index', [
+            'siteSettings' => $siteSettings,
+            'downloads' => $downloads,
+            'allDownloads' => $allDownloads,
+            'categories' => $categories,
+            'selectedCategory' => $selectedCategory,
+            'searchQuery' => $searchQuery,
+            'isFiltered' => $isFiltered,
+            'academicCirculars' => $academicCirculars,
+            'combinedPayload' => $downloadsPayload,
+        ]);
     }
 
     /**
