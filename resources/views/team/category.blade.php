@@ -77,7 +77,7 @@
         <!-- ================= SECTION 2: CATEGORY SWITCHER BAR ================= -->
         @if ($allCategories->count() > 1)
             <div class="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-center">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-center">
                     <div
                         class="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 shadow-xs"
                         aria-label="Team categories"
@@ -111,9 +111,9 @@
 
         <!-- ================= SECTION 3: CATEGORY MEMBERS GRID ================= -->
         <section class="py-12 sm:py-16 lg:py-20 bg-[#F8F5F1] dark:bg-slate-900/40 transition-colors">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <!-- Category Editorial Header -->
-                <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 sm:mb-12">
+                <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 sm:mb-10">
                     <div class="space-y-2.5 max-w-2xl">
                         <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">
                             <span class="w-6 h-0.5 rounded-full bg-[#EF7F2E]"></span>
@@ -146,7 +146,7 @@
                 </div>
 
                 @if ($members->isNotEmpty())
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
                         @foreach ($members as $member)
                             @include('team.partials.member-card', ['member' => $member])
                         @endforeach

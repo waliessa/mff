@@ -12,6 +12,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
@@ -98,7 +99,7 @@ class CustomPageForm
                     Section::make('Sidebar Content & Configuration')
                         ->description('Custom widgets and notes for left or right sidebar templates.')
                         ->icon(Heroicon::OutlinedBars3BottomLeft)
-                        ->visible(fn ($get) => in_array($get('template'), ['left-sidebar', 'right-sidebar']))
+                        ->visible(fn (Get $get): bool => in_array($get('template'), ['left-sidebar', 'right-sidebar'], true))
                         ->schema([
                             RichEditor::make('sidebar_content')
                                 ->label('Custom Sidebar Content')

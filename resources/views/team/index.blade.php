@@ -123,9 +123,9 @@
                 id="{{ $teamCategory->slug }}"
                 class="py-12 sm:py-16 lg:py-20 {{ $loop->even ? 'bg-white dark:bg-slate-950' : 'bg-[#F8F5F1] dark:bg-slate-900/40' }} border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
             >
-                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <!-- Editorial Section Header -->
-                    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 sm:mb-12">
+                    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 sm:mb-10">
                         <div class="space-y-2.5 max-w-2xl">
                             <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">
                                 <span class="w-6 h-0.5 rounded-full bg-[#EF7F2E]"></span>
@@ -157,8 +157,8 @@
                         </a>
                     </div>
 
-                    <!-- Modern 3-Column Card Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    <!-- Balanced 4-Column Card Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
                         @foreach ($teamCategory->teamMembers as $member)
                             @include('team.partials.member-card', ['member' => $member])
                         @endforeach

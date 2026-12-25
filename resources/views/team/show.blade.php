@@ -328,7 +328,7 @@
         <!-- ================= SECTION 3: RELATED TEAM MEMBERS ================= -->
         @if ($relatedMembers->isNotEmpty())
             <section class="py-12 sm:py-16 bg-white dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 transition-colors">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex flex-wrap items-end justify-between gap-4 mb-8 sm:mb-10">
                         <div class="space-y-1.5">
                             <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#EF7F2E]">
@@ -351,9 +351,9 @@
                         </a>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
                         @foreach ($relatedMembers as $relatedMember)
-                            @include('team.partials.member-card', ['member' => $relatedMember])
+                            @include('team.partials.member-card', ['member' => $relatedMember, 'showCategoryBadge' => true])
                         @endforeach
                     </div>
                 </div>

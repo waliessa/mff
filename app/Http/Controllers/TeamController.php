@@ -115,10 +115,10 @@ class TeamController extends Controller
                 'teamCategories' => fn ($query) => $query->active()->ordered(),
             ])
             ->ordered()
-            ->take(3)
+            ->take(4)
             ->get();
 
-        if ($relatedMembers->count() < 3) {
+        if ($relatedMembers->count() < 4) {
             $excludedIds = array_merge([$teamMember->id], $relatedMembers->pluck('id')->all());
 
             $additionalMembers = TeamMember::query()
@@ -128,7 +128,7 @@ class TeamController extends Controller
                     'teamCategories' => fn ($query) => $query->active()->ordered(),
                 ])
                 ->ordered()
-                ->take(3 - $relatedMembers->count())
+                ->take(4 - $relatedMembers->count())
                 ->get();
 
             $relatedMembers = $relatedMembers->concat($additionalMembers)->values();

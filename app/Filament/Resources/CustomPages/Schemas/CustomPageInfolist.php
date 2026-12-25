@@ -51,6 +51,15 @@ class CustomPageInfolist
                             ->columnSpanFull(),
                     ]),
 
+                Section::make('Custom Sidebar Content')
+                    ->visible(fn ($record): bool => (bool) $record?->has_sidebar_content)
+                    ->schema([
+                        TextEntry::make('sidebar_content')
+                            ->label('Sidebar Content')
+                            ->html()
+                            ->columnSpanFull(),
+                    ]),
+
                 Section::make('Appended Components')
                     ->schema([
                         TextEntry::make('appended_components')

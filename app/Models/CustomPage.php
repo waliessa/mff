@@ -44,16 +44,29 @@ class CustomPage extends Model
                 $model->published_at = now();
             }
 
-            // Strip empty tags so "<p></p>" or whitespace is saved as null
-            if (blank(trim(strip_tags($model->sidebar_content ?? '')))) {
+            // Strip empty tags so "<p></p>" or whitespace is saved as null (while keeping media/table blocks)
+            if (! self::hasMeaningfulHtml($model->sidebar_content)) {
                 $model->sidebar_content = null;
             }
         });
     }
 
+    public static function hasMeaningfulHtml(?string $html): bool
+    {
+        if (blank($html)) {
+            return false;
+        }
+
+        if (filled(trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')))) {
+            return true;
+        }
+
+        return (bool) preg_match('/<(img|iframe|video|audio|hr|table)\b/i', $html);
+    }
+
     public function getHasSidebarContentAttribute(): bool
     {
-        return filled(trim(strip_tags($this->sidebar_content ?? '')));
+        return self::hasMeaningfulHtml($this->sidebar_content);
     }
 
     public function scopePublished(Builder $query): Builder

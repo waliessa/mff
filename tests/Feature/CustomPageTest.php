@@ -373,3 +373,55 @@ test('unselected sidebar widgets are not rendered on frontend', function () {
         ->assertDontSee('Contact &amp; Inquiries', false)
         ->assertDontSee('Hidden Download Form');
 });
+
+test('admin can open create and edit custom page routes and dynamically switch to sidebar template with rich sidebar content', function () {
+    $this->actingAs($this->admin);
+
+    $this->get('/admin/custom-pages/create')
+        ->assertOk();
+
+    Livewire::test(CreateCustomPage::class)
+        ->assertFormFieldIsHidden('sidebar_content')
+        ->set('data.template', 'right-sidebar')
+        ->assertFormFieldIsVisible('sidebar_content')
+        ->fillForm([
+            'title' => 'Rich Sidebar Dynamic Page',
+            'slug' => 'rich-sidebar-dynamic-page',
+            'template' => 'right-sidebar',
+            'content' => '<h2>Main Section</h2><p>Rich main content body.</p>',
+            'sidebar_content' => '<h3>Office Hours</h3><ul><li>Mon–Fri: 8am–2pm</li></ul>',
+            'is_published' => true,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $page = CustomPage::where('slug', 'rich-sidebar-dynamic-page')->firstOrFail();
+
+    $this->get("/admin/custom-pages/{$page->getRouteKey()}/edit")
+        ->assertOk();
+
+    $this->get('/pages/rich-sidebar-dynamic-page')
+        ->assertOk()
+        ->assertSee('<h3>Office Hours</h3>', false)
+        ->assertSee('<ul', false)
+        ->assertSee('Mon–Fri: 8am–2pm');
+});
+
+test('image-only custom sidebar content is preserved and rendered', function () {
+    $page = CustomPage::factory()->create([
+        'title' => 'Image Sidebar Page',
+        'slug' => 'image-sidebar-page',
+        'template' => 'left-sidebar',
+        'content' => '<p>Main body content.</p>',
+        'sidebar_content' => '<p><img src="https://example.com/sidebar-banner.jpg" alt="Sidebar Banner"></p>',
+        'sidebar_widgets' => [],
+        'is_published' => true,
+    ]);
+
+    expect($page->sidebar_content)->not->toBeNull()
+        ->and($page->has_sidebar_content)->toBeTrue();
+
+    $this->get('/pages/image-sidebar-page')
+        ->assertOk()
+        ->assertSee('https://example.com/sidebar-banner.jpg');
+});
