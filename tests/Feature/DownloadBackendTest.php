@@ -140,3 +140,10 @@ test('google drive url is required and validated when drive source is selected',
         ->call('create')
         ->assertHasFormErrors(['external_url' => 'required']);
 });
+
+test('admin has breadcrumb image action on downloads list page', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListDownloads::class)
+        ->assertActionExists('breadcrumb_settings');
+});

@@ -405,4 +405,25 @@ class SiteSetting extends Model
 
         return asset('images/bredcrum.jpg');
     }
+
+    public function getDownloadsHeroBgImageUrlAttribute(): string
+    {
+        if (filled($this->downloads_hero_bg_image)) {
+            if (str_starts_with($this->downloads_hero_bg_image, 'http://') || str_starts_with($this->downloads_hero_bg_image, 'https://')) {
+                return $this->downloads_hero_bg_image;
+            }
+
+            if (Storage::disk('public')->exists($this->downloads_hero_bg_image)) {
+                return Storage::disk('public')->url($this->downloads_hero_bg_image);
+            }
+
+            if (file_exists(public_path($this->downloads_hero_bg_image))) {
+                return asset($this->downloads_hero_bg_image);
+            }
+
+            return Storage::disk('public')->url($this->downloads_hero_bg_image);
+        }
+
+        return asset('images/bredcrum.jpg');
+    }
 }

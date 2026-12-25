@@ -1,6 +1,6 @@
 @php
     $siteSettings = $siteSettings ?? rescue(fn () => \App\Models\SiteSetting::current(), null, false);
-    $heroBgImage = $siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+    $heroBgImage = $siteSettings?->downloads_hero_bg_image_url ?? asset('images/bredcrum.jpg');
     $schoolName = $siteSettings?->school_name ?? 'Mehnaz Fatima Foundation';
 @endphp
 <!DOCTYPE html>

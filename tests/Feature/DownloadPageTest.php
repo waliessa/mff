@@ -2,6 +2,7 @@
 
 use App\Models\AcademicEvent;
 use App\Models\Download;
+use App\Models\SiteSetting;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -175,4 +176,17 @@ test('google drive download redirects to direct download url and preview redirec
 
     $this->get(route('downloads.view', $download))
         ->assertRedirect($driveUrl);
+});
+
+test('downloads page renders custom breadcrumb background image from site settings', function () {
+    $setting = SiteSetting::current();
+    $setting->update([
+        'downloads_hero_bg_image' => 'https://example.com/custom-downloads-breadcrumb.jpg',
+    ]);
+
+    expect($setting->downloads_hero_bg_image_url)->toBe('https://example.com/custom-downloads-breadcrumb.jpg');
+
+    $this->get('/downloads')
+        ->assertOk()
+        ->assertSee('https://example.com/custom-downloads-breadcrumb.jpg');
 });
