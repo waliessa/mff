@@ -185,3 +185,10 @@ test('admin can promote an approved registration to an alumni story', function (
         'is_active' => true,
     ]);
 });
+
+test('admin has breadcrumb image action on alumni registrations list page', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(ListAlumniRegistrations::class)
+        ->assertActionExists('breadcrumb_settings');
+});

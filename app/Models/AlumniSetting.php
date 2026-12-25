@@ -47,6 +47,7 @@ class AlumniSetting extends Model
             'hero_subtitle' => 'Celebrating the inspiring journeys, professional milestones, and community impact of Mehnaz Fatima Foundation graduates.',
             'hero_breadcrumb_label' => 'Alumni',
             'breadcrumb_image' => null,
+            'registration_breadcrumb_image' => null,
             'hero_bg_image' => null,
             'registration_title' => 'Are You an MFF Alumnus?',
             'registration_description' => 'Stay connected with your alma mater, share your success story, mentor younger students, or collaborate with our regional initiatives.',
@@ -95,6 +96,34 @@ class AlumniSetting extends Model
     public function heroBgImageUrl(): Attribute
     {
         return $this->breadcrumbImageUrl();
+    }
+
+    /**
+     * Public URL for the Alumni Registration page breadcrumb/hero background photo.
+     */
+    public function registrationBreadcrumbImageUrl(): Attribute
+    {
+        return Attribute::get(function (): string {
+            $image = $this->registration_breadcrumb_image ?: $this->breadcrumb_image ?: $this->hero_bg_image;
+
+            if (filled($image)) {
+                if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
+                    return $image;
+                }
+
+                if (Storage::disk('public')->exists($image)) {
+                    return Storage::disk('public')->url($image);
+                }
+
+                if (file_exists(public_path($image))) {
+                    return asset($image);
+                }
+
+                return Storage::disk('public')->url($image);
+            }
+
+            return asset('images/bredcrum.jpg');
+        });
     }
 
     /**

@@ -58,6 +58,7 @@ class ListAlumnis extends ListRecords
 
                     return [
                         'breadcrumb_image' => $setting->breadcrumb_image,
+                        'registration_breadcrumb_image' => $setting->registration_breadcrumb_image,
                         'hero_title' => $setting->hero_title,
                         'hero_subtitle' => $setting->hero_subtitle,
                         'hero_breadcrumb_label' => $setting->hero_breadcrumb_label ?: 'Alumni',
@@ -115,6 +116,22 @@ class ListAlumnis extends ListRecords
                             Tab::make('Registration Page')
                                 ->icon(Heroicon::OutlinedIdentification)
                                 ->schema([
+                                    FileUpload::make('registration_breadcrumb_image')
+                                        ->label('Registration Page Breadcrumb Image (Optional)')
+                                        ->image()
+                                        ->imageEditor()
+                                        ->imageEditorAspectRatios([
+                                            '21:9',
+                                            '16:9',
+                                            null,
+                                        ])
+                                        ->disk('public')
+                                        ->directory('settings')
+                                        ->visibility('public')
+                                        ->maxSize(20480)
+                                        ->helperText('Optional custom banner specifically for /alumni/register. Leave blank to reuse the main Alumni breadcrumb image.')
+                                        ->columnSpanFull(),
+
                                     TextInput::make('registration_page_title')
                                         ->label('Registration Page Heading')
                                         ->required()
@@ -179,9 +196,9 @@ class ListAlumnis extends ListRecords
                 ->action(function (array $data): void {
                     $setting = AlumniSetting::current();
 
-                    if (array_key_exists('breadcrumb_image', $data)) {
-                        if (is_array($data['breadcrumb_image'])) {
-                            $data['breadcrumb_image'] = array_values($data['breadcrumb_image'])[0] ?? null;
+                    foreach (['breadcrumb_image', 'registration_breadcrumb_image'] as $imageField) {
+                        if (array_key_exists($imageField, $data) && is_array($data[$imageField])) {
+                            $data[$imageField] = array_values($data[$imageField])[0] ?? null;
                         }
                     }
 

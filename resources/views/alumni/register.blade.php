@@ -5,7 +5,7 @@
     $pageTitle = ($alumniSetting?->registration_page_title ?: 'Alumni Registration') . ' — ' . $schoolName;
     $heroTitle = $alumniSetting?->registration_page_title ?: 'Alumni Registration';
     $heroSubtitle = $alumniSetting?->registration_page_subtitle ?: 'Join the Mehnaz Fatima Foundation Alumni Network. Reconnect with fellow graduates, mentor current students, and share your inspiring journey with our community.';
-    $heroBgImage = $alumniSetting?->breadcrumb_image_url ?? ($siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png'));
+    $heroBgImage = $alumniSetting?->registration_breadcrumb_image_url ?? asset('images/bredcrum.jpg');
     $breadcrumbLabel = $alumniSetting?->hero_breadcrumb_label ?: 'Alumni';
 
     $isTurnstileActive = (bool) ($isTurnstileEnabled && filled($turnstileSiteKey));

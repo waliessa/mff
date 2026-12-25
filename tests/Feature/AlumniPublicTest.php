@@ -223,3 +223,21 @@ test('registration aliases redirect to /alumni/register', function () {
     $this->get('/alumni-registration')->assertRedirect('/alumni/register');
     $this->get('/alumni-reg')->assertRedirect('/alumni/register');
 });
+
+test('alumni registration page renders custom registration breadcrumb image with fallback to default', function () {
+    $settings = AlumniSetting::current();
+
+    $this->get(route('alumni.register'))
+        ->assertSuccessful()
+        ->assertSee('images/bredcrum.jpg', false);
+
+    $settings->update([
+        'registration_breadcrumb_image' => 'https://example.com/custom-alumni-reg-banner.jpg',
+    ]);
+
+    expect($settings->fresh()->registration_breadcrumb_image_url)->toBe('https://example.com/custom-alumni-reg-banner.jpg');
+
+    $this->get(route('alumni.register'))
+        ->assertSuccessful()
+        ->assertSee('https://example.com/custom-alumni-reg-banner.jpg');
+});
