@@ -81,9 +81,6 @@
                         <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
                             Academic Calendar &amp; Important Dates
                         </h1>
-                        <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal drop-shadow-xs max-w-xl">
-                            Key term schedules, assessment windows, school holidays, sports events, and parent-teacher consultations across Gilgit-Baltistan.
-                        </p>
                     </div>
 
                     <!-- Quick Action Buttons -->

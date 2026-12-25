@@ -147,37 +147,10 @@
                         </span>
                     </div>
 
-                    <!-- Page Headline & Subtitle -->
+                    <!-- Page Headline -->
                     <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
                         {{ $heroTitle }}
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal drop-shadow-xs max-w-xl">
-                        {{ $heroSubtitle }}
-                    </p>
-
-                    <!-- Quick Navigation Anchors -->
-                    <div class="pt-1 flex flex-wrap items-center gap-2">
-                        <a
-                            href="#vacancies-list"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2AAC59] hover:bg-[#23924a] text-white shadow-xs transition-all transform hover:-translate-y-0.5 !no-underline"
-                        >
-                            <span>Explore Current Vacancies</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/20">{{ $openJobs->count() }}</span>
-                        </a>
-
-                        @if ($careerSetting?->show_archived_jobs && $archivedJobs->isNotEmpty())
-                            <button
-                                type="button"
-                                @click="currentTab = 'archived'; document.getElementById('vacancies-list').scrollIntoView({ behavior: 'smooth' })"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-xs transition-all cursor-pointer"
-                            >
-                                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
-                                </svg>
-                                <span>Past Vacancies Archive ({{ $archivedJobs->count() }})</span>
-                            </button>
-                        @endif
-                    </div>
                 </div>
             </div>
         </section>
