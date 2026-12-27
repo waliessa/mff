@@ -297,7 +297,7 @@ class ManageVolunteerPage extends Page
 
                                         Placeholder::make('roles_management_link')
                                             ->label('Manage Role Cards')
-                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3.5 rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-800 dark:text-orange-300 text-xs sm:text-sm"><span>Create, edit, reorder, and customize individual roles (Classroom support, Rehabilitation Assistance, etc.):</span><a href="/admin/volunteer-roles" class="inline-flex items-center px-3.5 py-1.5 rounded-lg font-bold text-white bg-[#EF7F2E] hover:bg-[#d96b1d] transition">Manage Volunteer Roles &rarr;</a></div>'))
+                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3.5 rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-800 dark:text-orange-300 text-xs sm:text-sm"><span>Create, edit, reorder, and customize individual roles (Classroom support, Rehabilitation Assistance, etc.):</span><a href="/cms_admin_access/volunteer-roles" class="inline-flex items-center px-3.5 py-1.5 rounded-lg font-bold text-white bg-[#EF7F2E] hover:bg-[#d96b1d] transition">Manage Volunteer Roles &rarr;</a></div>'))
                                             ->columnSpanFull(),
 
                                         Toggle::make('roles_is_active')

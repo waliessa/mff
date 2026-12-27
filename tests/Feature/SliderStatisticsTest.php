@@ -90,7 +90,7 @@ test('statistics section can be disabled via theme option toggle', function () {
 test('admin can access theme options page in filament admin', function () {
     $this->actingAs($this->admin);
 
-    $response = $this->get('/admin/theme-options');
+    $response = $this->get('/cms_admin_access/theme-options');
 
     $response->assertOk()
         ->assertSee('Theme Options')
@@ -103,7 +103,7 @@ test('admin can access theme options page in filament admin', function () {
 test('admin can access theme options tab on website settings page', function () {
     $this->actingAs($this->admin);
 
-    $response = $this->get('/admin/settings');
+    $response = $this->get('/cms_admin_access/settings');
 
     $response->assertOk()
         ->assertSee('Theme Options')

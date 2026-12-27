@@ -16,13 +16,13 @@ beforeEach(function () {
 });
 
 test('unauthenticated guests are redirected to admin login', function () {
-    $response = $this->get('/admin');
+    $response = $this->get('/cms_admin_access');
 
-    $response->assertRedirect('/admin/login');
+    $response->assertRedirect('/cms_admin_access/login');
 });
 
 test('admin login page responds with 200 and renders split layout', function () {
-    $response = $this->get('/admin/login');
+    $response = $this->get('/cms_admin_access/login');
 
     $response->assertOk()
         ->assertSee('Fatima Foundation')
@@ -46,7 +46,7 @@ test('users can authenticate via login page', function () {
         ])
         ->call('authenticate')
         ->assertHasNoFormErrors()
-        ->assertRedirect('/admin');
+        ->assertRedirect('/cms_admin_access');
 
     $this->assertAuthenticatedAs($user);
 });
@@ -76,7 +76,7 @@ test('super admin can access the admin dashboard', function () {
     ]);
     $user->assignRole('Super Admin');
 
-    $response = $this->actingAs($user)->get('/admin');
+    $response = $this->actingAs($user)->get('/cms_admin_access');
 
     $response->assertOk();
 });
@@ -87,7 +87,7 @@ test('manager with access_admin_panel permission can access admin dashboard', fu
     ]);
     $user->assignRole('Manager');
 
-    $response = $this->actingAs($user)->get('/admin');
+    $response = $this->actingAs($user)->get('/cms_admin_access');
 
     $response->assertOk();
 });
@@ -98,7 +98,7 @@ test('regular user without panel permission is denied access', function () {
     ]);
     $user->assignRole('User');
 
-    $response = $this->actingAs($user)->get('/admin');
+    $response = $this->actingAs($user)->get('/cms_admin_access');
 
     $response->assertForbidden();
 });
@@ -109,7 +109,7 @@ test('deactivated user cannot access admin panel even with super admin role', fu
     ]);
     $user->assignRole('Super Admin');
 
-    $response = $this->actingAs($user)->get('/admin');
+    $response = $this->actingAs($user)->get('/cms_admin_access');
 
     $response->assertForbidden();
 });
@@ -122,16 +122,16 @@ test('user with only User role cannot access users or roles resources', function
     $user->givePermissionTo('access_admin_panel');
 
     // Can access dashboard
-    $this->actingAs($user)->get('/admin')->assertOk();
+    $this->actingAs($user)->get('/cms_admin_access')->assertOk();
 
     // Cannot access User management
-    $this->actingAs($user)->get('/admin/users')->assertForbidden();
+    $this->actingAs($user)->get('/cms_admin_access/users')->assertForbidden();
 
     // Cannot access Role management
-    $this->actingAs($user)->get('/admin/roles')->assertForbidden();
+    $this->actingAs($user)->get('/cms_admin_access/roles')->assertForbidden();
 
     // Cannot access Permission management
-    $this->actingAs($user)->get('/admin/permissions')->assertForbidden();
+    $this->actingAs($user)->get('/cms_admin_access/permissions')->assertForbidden();
 });
 
 test('admin login renders and enforces turnstile from website settings on live domain', function () {
@@ -150,7 +150,7 @@ test('admin login renders and enforces turnstile from website settings on live d
     $user->assignRole('Super Admin');
 
     // Renders Turnstile script & widget when enabled
-    $this->get('https://mff.org.pk/admin/login')
+    $this->get('https://mff.org.pk/cms_admin_access/login')
         ->assertOk()
         ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', false)
         ->assertSee('0x4AAAAAA_ADMIN_SITE_KEY', false);
@@ -195,7 +195,7 @@ test('admin login renders and enforces turnstile from website settings on live d
         ->set('turnstileToken', 'valid-human-token')
         ->call('authenticate')
         ->assertHasNoErrors()
-        ->assertRedirect('/admin');
+        ->assertRedirect('/cms_admin_access');
 
     $this->assertAuthenticatedAs($user);
 });
@@ -212,7 +212,7 @@ test('admin login skips turnstile on local environment even when enabled in webs
 
     app()->detectEnvironment(fn () => 'local');
 
-    $this->get('/admin/login')
+    $this->get('/cms_admin_access/login')
         ->assertOk()
         ->assertDontSee('https://challenges.cloudflare.com/turnstile/v0/api.js', false)
         ->assertDontSee('0x4AAAAAA_ADMIN_SITE_KEY', false);
@@ -231,7 +231,7 @@ test('admin login skips turnstile on local environment even when enabled in webs
         ->set('data.password', 'secret123')
         ->call('authenticate')
         ->assertHasNoErrors()
-        ->assertRedirect('/admin');
+        ->assertRedirect('/cms_admin_access');
 
     Http::assertNothingSent();
     $this->assertAuthenticatedAs($user);

@@ -277,7 +277,7 @@ class ManageAboutPage extends Page
                                             ->default(true),
                                         Placeholder::make('history_milestones_link')
                                             ->label('Manage Milestones')
-                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3 rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-800 dark:text-orange-300 text-xs sm:text-sm"><span>Create, edit, and reorder milestone cards for the interactive timeline:</span><a href="/admin/history-milestones" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-white bg-[#EF7F2E] hover:bg-[#d96b1d] transition">Manage Milestones &rarr;</a></div>'))
+                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3 rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-800 dark:text-orange-300 text-xs sm:text-sm"><span>Create, edit, and reorder milestone cards for the interactive timeline:</span><a href="/cms_admin_access/history-milestones" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-white bg-[#EF7F2E] hover:bg-[#d96b1d] transition">Manage Milestones &rarr;</a></div>'))
                                             ->columnSpanFull(),
                                     ])
                                     ->columns(2),
@@ -302,7 +302,7 @@ class ManageAboutPage extends Page
                                             ->default(true),
                                         Placeholder::make('about_pillars_link')
                                             ->label('Manage Pillars')
-                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm"><span>Create, edit, and reorder Vision, Mission, and Core Values cards:</span><a href="/admin/about-pillars" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-white bg-[#2AAC59] hover:bg-[#23924b] transition">Manage Pillars &rarr;</a></div>'))
+                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm"><span>Create, edit, and reorder Vision, Mission, and Core Values cards:</span><a href="/cms_admin_access/about-pillars" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-white bg-[#2AAC59] hover:bg-[#23924b] transition">Manage Pillars &rarr;</a></div>'))
                                             ->columnSpanFull(),
                                     ])
                                     ->columns(2),
@@ -327,7 +327,7 @@ class ManageAboutPage extends Page
                                             ->default(true),
                                         Placeholder::make('accreditations_link')
                                             ->label('Manage Accreditations')
-                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3 rounded-xl border border-slate-500/20 bg-slate-500/10 text-slate-800 dark:text-slate-300 text-xs sm:text-sm"><span>Create, edit, and reorder official accreditations (SECP, PCP, EAD, PMA, etc.):</span><a href="/admin/accreditations" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-white bg-slate-800 hover:bg-slate-700 transition">Manage Accreditations &rarr;</a></div>'))
+                                            ->content(new HtmlString('<div class="flex items-center justify-between p-3 rounded-xl border border-slate-500/20 bg-slate-500/10 text-slate-800 dark:text-slate-300 text-xs sm:text-sm"><span>Create, edit, and reorder official accreditations (SECP, PCP, EAD, PMA, etc.):</span><a href="/cms_admin_access/accreditations" class="inline-flex items-center px-3 py-1.5 rounded-lg font-bold text-white bg-slate-800 hover:bg-slate-700 transition">Manage Accreditations &rarr;</a></div>'))
                                             ->columnSpanFull(),
                                     ])
                                     ->columns(2),

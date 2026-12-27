@@ -61,7 +61,7 @@ test('authenticated user can view profile page with avatar edit component', func
     ]);
     $user->assignRole('Super Admin');
 
-    $response = $this->actingAs($user)->get('/admin/profile');
+    $response = $this->actingAs($user)->get('/cms_admin_access/profile');
 
     $response->assertOk();
 });
@@ -75,7 +75,7 @@ test('authenticated super admin can view users list page with avatar column', fu
         'picture' => 'users/avatars/user-pic.jpg',
     ]);
 
-    $response = $this->actingAs($admin)->get('/admin/users');
+    $response = $this->actingAs($admin)->get('/cms_admin_access/users');
 
     $response->assertOk()
         ->assertSee('Avatar Test User');
@@ -85,7 +85,7 @@ test('authenticated super admin can access user create page with picture field',
     $admin = User::factory()->create(['is_active' => true]);
     $admin->assignRole('Super Admin');
 
-    $response = $this->actingAs($admin)->get('/admin/users/create');
+    $response = $this->actingAs($admin)->get('/cms_admin_access/users/create');
 
     $response->assertOk();
 });
@@ -100,13 +100,13 @@ test('authenticated super admin can access user edit and view pages with smart l
         'picture' => 'users/avatars/smart-user.jpg',
     ]);
 
-    $editResponse = $this->actingAs($admin)->get("/admin/users/{$user->id}/edit");
+    $editResponse = $this->actingAs($admin)->get("/cms_admin_access/users/{$user->id}/edit");
     $editResponse->assertOk()
         ->assertSee('User Details')
         ->assertSee('Profile Picture')
         ->assertSee('Account Status');
 
-    $viewResponse = $this->actingAs($admin)->get("/admin/users/{$user->id}");
+    $viewResponse = $this->actingAs($admin)->get("/cms_admin_access/users/{$user->id}");
     $viewResponse->assertOk()
         ->assertSee('User Details')
         ->assertSee('Profile Picture')

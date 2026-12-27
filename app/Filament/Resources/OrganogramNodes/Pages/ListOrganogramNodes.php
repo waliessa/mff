@@ -65,7 +65,7 @@ class ListOrganogramNodes extends ListRecords
                 ->label('Team Page Settings (Show/Hide Organogram)')
                 ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                 ->color('gray')
-                ->url(url('/admin/team-page')),
+                ->url(url('/cms_admin_access/team-page')),
 
             CreateAction::make(),
         ];

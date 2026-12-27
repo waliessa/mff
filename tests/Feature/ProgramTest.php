@@ -143,25 +143,25 @@ test('program model relationships function correctly', function () {
 });
 
 test('authorized admin can access program categories management in filament', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/program-categories');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/program-categories');
 
     $response->assertOk();
 });
 
 test('authorized admin can access programs management in filament', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/programs');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/programs');
 
     $response->assertOk();
 });
 
 test('authorized admin can access program details management in filament', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/program-details');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/program-details');
 
     $response->assertOk();
 });
 
 test('authorized admin can access program details create page with program dropdown and rich editor', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/program-details/create');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/program-details/create');
 
     $response->assertOk();
     $response->assertSee('Select Program');
@@ -171,7 +171,7 @@ test('authorized admin can access program details create page with program dropd
 });
 
 test('program details form rich editor exposes all features and tools', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/program-details/create');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/program-details/create');
 
     $response->assertOk();
     $response->assertSee('Detailed Content');
@@ -196,7 +196,7 @@ test('program edit page does not include program modules and details relation ma
 });
 
 test('program detail form and frontend support left multi image grid layout', function () {
-    $createResponse = $this->actingAs($this->admin)->get('/admin/program-details/create');
+    $createResponse = $this->actingAs($this->admin)->get('/cms_admin_access/program-details/create');
 
     $createResponse->assertOk();
     $createResponse->assertSee('2x2 Multi-Image Grid Left');
@@ -342,7 +342,7 @@ test('program page renders breadcrumb banner when enabled and minimal bar when d
 });
 
 test('authorized admin can access programs create page with breadcrumb banner configuration', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/programs/create');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/programs/create');
 
     $response->assertOk();
     $response->assertSee('Breadcrumb Banner');
@@ -514,7 +514,7 @@ test('program details page breadcrumb links back to category page', function () 
 });
 
 test('program detail create page and relation manager include collapsible description tabs repeater', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/program-details/create');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/program-details/create');
 
     $response->assertOk();
     $response->assertSee('Collapsible Description Tabs');

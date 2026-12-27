@@ -164,7 +164,7 @@ test('achievements gallery component renders items without throwing errors', fun
 });
 
 test('achievement award create page exposes full rich editor toolbar tools', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/achievement-awards/create');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/achievement-awards/create');
 
     $response->assertOk()
         ->assertSee('Description')

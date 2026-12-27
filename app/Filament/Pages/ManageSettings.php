@@ -355,7 +355,7 @@ class ManageSettings extends Page
                             ->icon(Heroicon::OutlinedPuzzlePiece)
                             ->schema([
                                 Section::make('Cloudflare Turnstile')
-                                    ->description('Bot prevention and verification for Admin Login (/admin/login) and all public forms (Contact, Newsletter, Volunteer, Alumni Registration, Careers & Custom Pages). Automatically skipped on local development.')
+                                    ->description('Bot prevention and verification for Admin Login (/cms_admin_access/login) and all public forms (Contact, Newsletter, Volunteer, Alumni Registration, Careers & Custom Pages). Automatically skipped on local development.')
                                     ->icon(Heroicon::OutlinedShieldCheck)
                                     ->schema([
                                         Toggle::make('turnstile_enabled')

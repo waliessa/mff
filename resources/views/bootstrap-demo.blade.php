@@ -31,12 +31,12 @@
                 </ul>
                 <div class="d-flex align-items-center gap-2">
                     @auth
-                        <a href="{{ url('/admin/profile') }}" class="d-flex align-items-center gap-2 text-decoration-none text-white me-2">
+                        <a href="{{ url('/cms_admin_access/profile') }}" class="d-flex align-items-center gap-2 text-decoration-none text-white me-2">
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
                             <span class="small">{{ auth()->user()->name }}</span>
                         </a>
                     @endauth
-                    <a href="{{ url('/admin') }}" class="btn btn-warning fw-semibold">
+                    <a href="{{ url('/cms_admin_access') }}" class="btn btn-warning fw-semibold">
                         Filament Admin &rarr;
                     </a>
                 </div>
@@ -69,7 +69,7 @@
                         </button>
                         <ul class="dropdown-menu">
                             <li><h6 class="dropdown-header">Access Links</h6></li>
-                            <li><a class="dropdown-item" href="{{ url('/admin') }}">Filament Admin Panel</a></li>
+                            <li><a class="dropdown-item" href="{{ url('/cms_admin_access') }}">Filament Admin Panel</a></li>
                             <li><a class="dropdown-item" href="{{ url('/') }}">Tailwind CSS Home</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><span class="dropdown-item-text text-muted small">Status: Fully Operational</span></li>
@@ -199,7 +199,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <a href="{{ url('/admin') }}" class="btn btn-primary">Go to Filament Admin</a>
+                    <a href="{{ url('/cms_admin_access') }}" class="btn btn-primary">Go to Filament Admin</a>
                 </div>
             </div>
         </div>

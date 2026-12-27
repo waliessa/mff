@@ -64,11 +64,31 @@ class AcademicEventsChart extends ChartWidget
                     'label' => 'Events',
                     'data' => $data,
                     'backgroundColor' => $bgColors,
-                    'borderWidth' => 2,
+                    'borderWidth' => 3,
                     'borderColor' => '#ffffff',
+                    'hoverOffset' => 6,
                 ],
             ],
             'labels' => $labels,
+        ];
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'cutout' => '68%',
+            'plugins' => [
+                'legend' => [
+                    'position' => 'bottom',
+                    'labels' => [
+                        'usePointStyle' => true,
+                        'pointStyle' => 'circle',
+                        'padding' => 14,
+                        'boxWidth' => 8,
+                        'boxHeight' => 8,
+                    ],
+                ],
+            ],
         ];
     }
 

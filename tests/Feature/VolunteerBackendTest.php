@@ -182,12 +182,12 @@ test('admin can configure cloudflare turnstile in volunteer page settings', func
 });
 
 test('unauthenticated user cannot access volunteer backend pages', function () {
-    $this->get('/admin/volunteer-page-settings')
-        ->assertRedirect('/admin/login');
+    $this->get('/cms_admin_access/volunteer-page-settings')
+        ->assertRedirect('/cms_admin_access/login');
 
-    $this->get('/admin/volunteer-roles')
-        ->assertRedirect('/admin/login');
+    $this->get('/cms_admin_access/volunteer-roles')
+        ->assertRedirect('/cms_admin_access/login');
 
-    $this->get('/admin/volunteer-applications')
-        ->assertRedirect('/admin/login');
+    $this->get('/cms_admin_access/volunteer-applications')
+        ->assertRedirect('/cms_admin_access/login');
 });

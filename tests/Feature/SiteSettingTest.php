@@ -35,7 +35,7 @@ test('site settings singleton provides default values', function () {
 test('admin can access website settings page and see setting tabs', function () {
     $this->actingAs($this->admin);
 
-    $response = $this->get('/admin/settings');
+    $response = $this->get('/cms_admin_access/settings');
 
     $response->assertOk()
         ->assertSee('Manage Settings')

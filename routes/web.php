@@ -287,7 +287,7 @@ Route::get('/reports/{annualReport}/download', [AnnualReportController::class, '
 Route::get('/reports/{annualReport}/view', [AnnualReportController::class, 'view'])->name('reports.view');
 
 // Admin Database Backup Secure Download
-Route::middleware(['auth'])->get('/admin/database-backups/{filename}/download', function (string $filename, DatabaseBackupService $service) {
+Route::middleware(['auth'])->get('/cms_admin_access/database-backups/{filename}/download', function (string $filename, DatabaseBackupService $service) {
     if (! ManageDatabaseBackups::canAccess()) {
         abort(403, 'Unauthorized access to database backups.');
     }

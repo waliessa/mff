@@ -136,15 +136,15 @@ test('artisan db:backup command creates database snapshot via console', function
 });
 
 test('guests are redirected when attempting to access database backups page', function () {
-    $response = $this->get('/admin/database-backups');
+    $response = $this->get('/cms_admin_access/database-backups');
 
-    $response->assertRedirect('/admin/login');
+    $response->assertRedirect('/cms_admin_access/login');
 });
 
 test('non-admin authenticated users cannot access database backups page', function () {
     $this->actingAs($this->regularUser);
 
-    $response = $this->get('/admin/database-backups');
+    $response = $this->get('/cms_admin_access/database-backups');
 
     $response->assertForbidden();
 });
@@ -152,7 +152,7 @@ test('non-admin authenticated users cannot access database backups page', functi
 test('super admin can access database backups page', function () {
     $this->actingAs($this->admin);
 
-    $response = $this->get('/admin/database-backups');
+    $response = $this->get('/cms_admin_access/database-backups');
 
     $response->assertOk()
         ->assertSee('Database Backups')
@@ -175,7 +175,7 @@ test('unauthenticated guest cannot download backup via secure route', function (
 
     $response = $this->get(route('admin.database-backups.download', ['filename' => $backup['filename']]));
 
-    $response->assertRedirect('/admin/login');
+    $response->assertRedirect('/cms_admin_access/login');
 });
 
 test('regular user is forbidden from downloading backup via secure route', function () {

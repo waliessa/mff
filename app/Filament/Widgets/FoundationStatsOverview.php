@@ -36,6 +36,7 @@ class FoundationStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedAcademicCap)
                 ->color('primary')
                 ->chart([1, 2, 2, 3, 3, 3, max($activePrograms, 1)])
+                ->extraAttributes(['class' => 'mff-stat-orange'])
                 ->url(route('filament.admin.resources.programs.index')),
 
             Stat::make('Academic Events', $activeEvents)
@@ -43,6 +44,7 @@ class FoundationStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedCalendarDays)
                 ->color('info')
                 ->chart([8, 12, 16, 20, 22, 24, max($activeEvents, 1)])
+                ->extraAttributes(['class' => 'mff-stat-blue'])
                 ->url(route('filament.admin.resources.academic-events.index')),
 
             Stat::make('Pending Inquiries', $unreadMessages)
@@ -50,6 +52,7 @@ class FoundationStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedEnvelope)
                 ->color($unreadMessages > 0 ? 'warning' : 'success')
                 ->chart([1, 2, 3, 2, 4, 3, $unreadMessages])
+                ->extraAttributes(['class' => 'mff-stat-green'])
                 ->url(route('filament.admin.resources.contact-messages.index')),
 
             Stat::make('Volunteer Signups', $pendingVolunteers)
@@ -57,6 +60,7 @@ class FoundationStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedUserGroup)
                 ->color($pendingVolunteers > 0 ? 'primary' : 'gray')
                 ->chart([0, 1, 1, 2, 2, 1, $pendingVolunteers])
+                ->extraAttributes(['class' => 'mff-stat-purple'])
                 ->url(route('filament.admin.resources.volunteer-applications.index')),
         ];
     }

@@ -377,7 +377,7 @@ test('unselected sidebar widgets are not rendered on frontend', function () {
 test('admin can open create and edit custom page routes and dynamically switch to sidebar template with rich sidebar content', function () {
     $this->actingAs($this->admin);
 
-    $this->get('/admin/custom-pages/create')
+    $this->get('/cms_admin_access/custom-pages/create')
         ->assertOk();
 
     Livewire::test(CreateCustomPage::class)
@@ -397,7 +397,7 @@ test('admin can open create and edit custom page routes and dynamically switch t
 
     $page = CustomPage::where('slug', 'rich-sidebar-dynamic-page')->firstOrFail();
 
-    $this->get("/admin/custom-pages/{$page->getRouteKey()}/edit")
+    $this->get("/cms_admin_access/custom-pages/{$page->getRouteKey()}/edit")
         ->assertOk();
 
     $this->get('/pages/rich-sidebar-dynamic-page')

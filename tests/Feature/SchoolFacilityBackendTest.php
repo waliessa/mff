@@ -83,7 +83,7 @@ test('admin can delete a school facility', function () {
 });
 
 test('school facility create page exposes full rich editor toolbar tools', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/school-facilities/create');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/school-facilities/create');
 
     $response->assertOk()
         ->assertSee('Facility Description &amp; Features', false)

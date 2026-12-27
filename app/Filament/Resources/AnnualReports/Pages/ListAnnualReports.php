@@ -19,7 +19,7 @@ class ListAnnualReports extends ListRecords
                 ->label('Team Page Settings (Show/Hide Reports)')
                 ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                 ->color('warning')
-                ->url(url('/admin/team-page')),
+                ->url(url('/cms_admin_access/team-page')),
             CreateAction::make(),
         ];
     }

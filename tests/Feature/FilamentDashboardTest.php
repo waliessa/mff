@@ -29,7 +29,7 @@ test('super admin can access admin dashboard with professional navigation groups
     ]);
     $user->assignRole('Super Admin');
 
-    $response = $this->actingAs($user)->get('/admin');
+    $response = $this->actingAs($user)->get('/cms_admin_access');
 
     $response->assertOk()
         ->assertSee('Mehnaz Fatima Foundation')

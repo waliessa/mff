@@ -27,7 +27,7 @@ test('all admin panel navigation groups are collapsed by default', function () {
 
 test('admin dashboard renders collapsed sidebar groups and accordion toggle script', function () {
     $this->actingAs($this->admin)
-        ->get('/admin')
+        ->get('/cms_admin_access')
         ->assertOk()
         ->assertSee('__mffAccordionBound', false)
         ->assertSee('toggleCollapsedGroup', false)

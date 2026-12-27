@@ -154,7 +154,7 @@ test('admin can list, create, edit, and delete messages via filament', function 
 });
 
 test('message create page exposes full rich editor toolbar tools and breadcrumb image upload', function () {
-    $response = $this->actingAs($this->admin)->get('/admin/messages/create');
+    $response = $this->actingAs($this->admin)->get('/cms_admin_access/messages/create');
 
     $response->assertOk()
         ->assertSee('Full Message Section')

@@ -19,7 +19,7 @@ class ListTeamMembers extends ListRecords
                 ->label('Page Settings (Organogram & Reports)')
                 ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                 ->color('warning')
-                ->url(url('/admin/team-page')),
+                ->url(url('/cms_admin_access/team-page')),
             Action::make('view_page')
                 ->label('View Public Team Page')
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
