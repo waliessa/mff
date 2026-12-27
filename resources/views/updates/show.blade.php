@@ -98,7 +98,7 @@
                         @endif
 
                         <!-- Full Rich Text Article Body -->
-                        <div class="patron-rich-content text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base max-w-none pt-2">
+                        <div class="page-rich-content patron-rich-content text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base max-w-none overflow-x-auto pt-2">
                             {!! $update->content ?: ('<p>'.nl2br(e($update->excerpt)).'</p>') !!}
                         </div>
 
@@ -183,7 +183,7 @@
                                 Join hands with Mehnaz Fatima Foundation to empower students with and without special needs across Gilgit-Baltistan.
                             </p>
                             <a
-                                href="{{ url('/#involved') }}"
+                                href="{{ route('donate') }}"
                                 class="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-[#EF7F2E] hover:bg-[#d96b1d] shadow-sm transition !no-underline hover:!no-underline"
                             >
                                 <span>Support Our Cause &rarr;</span>

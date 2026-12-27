@@ -133,18 +133,26 @@ class LatestUpdateForm
                                 ->helperText('Displayed on the card beneath the headline on the homepage.'),
 
                             RichEditor::make('content')
-                                ->label('Full Story (Modal Content)')
-                                ->helperText('Full rich text story displayed when visitors click "Read more".')
+                                ->label('Full Story (Article Content)')
+                                ->placeholder('Write the full story, headings, formatted lists, tables, quotes, and embedded media...')
                                 ->toolbarButtons([
-                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
-                                    ['h1', 'h2', 'h3', 'paragraph'],
-                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
-                                    ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
-                                    ['table', 'attachFiles', 'horizontalRule', 'highlight', 'small', 'lead', 'clearFormatting'],
                                     ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
                                 ])
                                 ->fileAttachmentsDisk('public')
-                                ->fileAttachmentsDirectory('updates/attachments'),
+                                ->fileAttachmentsDirectory('updates/attachments')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
+                                ->columnSpanFull()
+                                ->helperText('Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, grids, collapsible details, and resizable media.'),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),

@@ -6,6 +6,7 @@ use App\Filament\Resources\LatestUpdates\Pages\ListLatestUpdates;
 use App\Filament\Resources\LatestUpdates\Pages\ViewLatestUpdate;
 use App\Models\LatestUpdate;
 use App\Models\User;
+use Filament\Forms\Components\RichEditor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
@@ -82,6 +83,8 @@ test('active update detail page can be viewed by slug', function () {
     $response->assertSee('Detailed long story about the remarkable achievements of our students.', false);
     $response->assertSee('Related Community Gathering');
     $response->assertSee(route('updates.show', $other->slug));
+    $response->assertSee('Support Our Cause');
+    $response->assertSee('href="'.route('donate').'"', false);
 });
 
 test('inactive update returns 404 on detail page', function () {
@@ -372,4 +375,25 @@ test('detail page breadcrumb links back to news-and-events index', function () {
     $response->assertOk()
         ->assertSee(route('updates.index'))
         ->assertSee('Back to All News &amp; Events', false);
+});
+
+test('latest update create form configures full rich editor for content', function () {
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreateLatestUpdate::class)
+        ->assertSuccessful()
+        ->assertFormFieldExists('content', function (RichEditor $field): bool {
+            $buttons = collect($field->getToolbarButtons())->flatten()->all();
+
+            return in_array('h1', $buttons, true)
+                && in_array('h6', $buttons, true)
+                && in_array('textColor', $buttons, true)
+                && in_array('details', $buttons, true)
+                && in_array('grid', $buttons, true)
+                && in_array('table', $buttons, true)
+                && in_array('attachFiles', $buttons, true)
+                && $field->hasCustomTextColors()
+                && $field->hasResizableImages()
+                && $field->hasStickyToolbar();
+        });
 });
