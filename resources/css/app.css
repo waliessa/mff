@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @source '../../resources/views/**/*.blade.php';
@@ -219,6 +219,15 @@ header nav button.active,
 .dark .topbar-social-link:hover,
 .dark .mobile-drawer-social-link:hover {
     color: #2AAC59 !important;
+}
+
+.mff-breadcrumb-hero h1 {
+    font-family: "Outfit", var(--font-sans);
+    letter-spacing: -0.025em;
+}
+
+.mff-breadcrumb-hero img {
+    image-rendering: auto;
 }
 
 .no-scrollbar::-webkit-scrollbar {

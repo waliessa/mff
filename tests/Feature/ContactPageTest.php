@@ -35,7 +35,8 @@ test('contact page displays default breadcrumb banner and heading without remove
     $response->assertSee('Home');
     $response->assertSee('Contact Us');
     $response->assertSee('images/default-breadcrum.jpg');
-    $response->assertDontSee('<p class="text-xs sm:text-sm text-slate-200/90', false);
+    $response->assertSee('min-h-[140px]', false);
+    $response->assertDontSee('<p class="text-xs sm:text-[13px] text-white/95', false);
 });
 
 test('contact page renders all contact form inputs and subject options', function () {
