@@ -30,6 +30,14 @@
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Message *</label>
                 <textarea name="message" rows="4" required class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden focus:border-[#EF7F2E]"></textarea>
             </div>
+            @if ($siteSettings?->shouldRenderTurnstileWidget())
+                <div class="pt-1">
+                    <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="auto"></div>
+                    @error('cf-turnstile-response')
+                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
             <div class="text-right pt-2">
                 <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#EF7F2E] hover:bg-[#D96B1D] text-white font-bold text-xs sm:text-sm transition shadow-xs cursor-pointer">
                     Send Message

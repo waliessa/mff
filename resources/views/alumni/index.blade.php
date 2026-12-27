@@ -46,6 +46,11 @@
     <!-- Vite Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <!-- Cloudflare Turnstile (automatically skipped on local) -->
+    @if ($siteSettings?->shouldRenderTurnstileWidget())
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
+
     <style>
         [x-cloak] { display: none !important; }
     </style>
@@ -642,6 +647,15 @@
                         class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#EF7F2E]"
                     ></textarea>
                 </div>
+
+                @if ($siteSettings?->shouldRenderTurnstileWidget())
+                    <div class="pt-1">
+                        <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="auto"></div>
+                        @error('cf-turnstile-response')
+                            <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
 
                 <div class="pt-2 flex items-center justify-end gap-3">
                     <button

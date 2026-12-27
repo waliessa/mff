@@ -6,13 +6,15 @@ use App\Models\CareerSetting;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\SiteSetting;
+use App\Services\TurnstileService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 
 class CareerController extends Controller
 {
+    public function __construct(public TurnstileService $turnstile) {}
+
     /**
      * Display the public careers and vacancies directory.
      */
@@ -73,7 +75,11 @@ class CareerController extends Controller
             ->take(3)
             ->get();
 
-        $isTurnstileActive = (bool) ($careerSetting->is_turnstile_active);
+        $isTurnstileActive = $this->turnstile->shouldRenderWidget(
+            customEnabled: (bool) $careerSetting->turnstile_enabled,
+            customSiteKey: $careerSetting->turnstile_site_key,
+            siteSettings: $siteSettings,
+        );
         $turnstileSiteKey = $careerSetting->effective_turnstile_site_key;
 
         return view('careers.show', compact(
@@ -99,30 +105,21 @@ class CareerController extends Controller
 
         $careerSetting = CareerSetting::current();
 
-        // Cloudflare Turnstile Verification if active
-        if ($careerSetting->is_turnstile_active) {
-            $turnstileResponse = $request->input('cf-turnstile-response');
+        // Cloudflare Turnstile verification (automatically skipped on local)
+        if ($this->turnstile->shouldVerify(
+            customEnabled: (bool) $careerSetting->turnstile_enabled,
+            customSecretKey: $careerSetting->turnstile_secret_key,
+        )) {
+            $result = $this->turnstile->verify(
+                token: $request->input('cf-turnstile-response'),
+                ip: $request->ip(),
+                secretKey: $careerSetting->effective_turnstile_secret_key,
+            );
 
-            if (blank($turnstileResponse)) {
+            if (! $result['success']) {
                 return back()
                     ->withInput()
-                    ->withErrors(['turnstile' => 'Please complete the Cloudflare security verification.']);
-            }
-
-            try {
-                $verification = Http::asForm()->timeout(5)->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                    'secret' => $careerSetting->effective_turnstile_secret_key,
-                    'response' => $turnstileResponse,
-                    'remoteip' => $request->ip(),
-                ]);
-
-                if (! $verification->json('success')) {
-                    return back()
-                        ->withInput()
-                        ->withErrors(['turnstile' => 'Security verification failed. Please try again.']);
-                }
-            } catch (\Throwable) {
-                // If API call fails unexpectedly, proceed or log
+                    ->withErrors(['turnstile' => $result['message']]);
             }
         }
 

@@ -6,13 +6,15 @@ use App\Models\Alumni;
 use App\Models\AlumniRegistration;
 use App\Models\AlumniSetting;
 use App\Models\SiteSetting;
+use App\Services\TurnstileService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 
 class AlumniController extends Controller
 {
+    public function __construct(public TurnstileService $turnstile) {}
+
     /**
      * Display the public Alumni stories & directory page.
      */
@@ -48,7 +50,11 @@ class AlumniController extends Controller
         $siteSettings = rescue(fn () => SiteSetting::current(), null, false);
         $alumniSetting = AlumniSetting::current();
 
-        $isTurnstileEnabled = (bool) $alumniSetting->turnstile_enabled;
+        $isTurnstileEnabled = $this->turnstile->shouldRenderWidget(
+            customEnabled: (bool) $alumniSetting->turnstile_enabled,
+            customSiteKey: $alumniSetting->turnstile_site_key,
+            siteSettings: $siteSettings,
+        );
         $turnstileSiteKey = $alumniSetting->effective_turnstile_site_key;
 
         return view('alumni.register', compact(
@@ -65,33 +71,22 @@ class AlumniController extends Controller
     public function storeRegistration(Request $request): RedirectResponse
     {
         $alumniSetting = AlumniSetting::current();
-        $isTurnstileEnabled = (bool) $alumniSetting->turnstile_enabled;
-        $turnstileSecret = $alumniSetting->effective_turnstile_secret_key;
 
-        // Cloudflare Turnstile Verification if enabled
-        if ($isTurnstileEnabled && filled($turnstileSecret)) {
-            $turnstileResponse = $request->input('cf-turnstile-response');
+        // Cloudflare Turnstile verification (automatically skipped on local)
+        if ($this->turnstile->shouldVerify(
+            customEnabled: (bool) $alumniSetting->turnstile_enabled,
+            customSecretKey: $alumniSetting->turnstile_secret_key,
+        )) {
+            $result = $this->turnstile->verify(
+                token: $request->input('cf-turnstile-response'),
+                ip: $request->ip(),
+                secretKey: $alumniSetting->effective_turnstile_secret_key,
+            );
 
-            if (blank($turnstileResponse)) {
+            if (! $result['success']) {
                 return back()
                     ->withInput()
-                    ->withErrors(['turnstile' => 'Please complete the Cloudflare security verification.']);
-            }
-
-            try {
-                $verification = Http::asForm()->timeout(5)->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                    'secret' => $turnstileSecret,
-                    'response' => $turnstileResponse,
-                    'remoteip' => $request->ip(),
-                ]);
-
-                if (! $verification->json('success')) {
-                    return back()
-                        ->withInput()
-                        ->withErrors(['turnstile' => 'Security verification failed. Please try again.']);
-                }
-            } catch (\Throwable) {
-                // If API call fails unexpectedly, log or continue
+                    ->withErrors(['turnstile' => $result['message']]);
             }
         }
 

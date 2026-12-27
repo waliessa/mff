@@ -23,6 +23,10 @@
 
     <!-- Vite Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @if ($siteSettings?->shouldRenderTurnstileWidget() && ! empty(array_intersect(['contact_form', 'newsletter'], $page->appended_components ?? [])))
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
 </head>
 <body class="min-h-full flex flex-col font-sans bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-[#EF7F2E] selection:text-white">
     <!-- Header -->

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TurnstileService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -148,29 +149,21 @@ class VolunteerSetting extends Model
 
     public function getEffectiveTurnstileSiteKeyAttribute(): ?string
     {
-        if (filled($this->turnstile_site_key)) {
-            return $this->turnstile_site_key;
-        }
-
-        return rescue(fn () => SiteSetting::current()->turnstile_site_key, null, false);
+        return app(TurnstileService::class)->resolveSiteKey($this->turnstile_site_key);
     }
 
     public function getEffectiveTurnstileSecretKeyAttribute(): ?string
     {
-        if (filled($this->turnstile_secret_key)) {
-            return $this->turnstile_secret_key;
-        }
-
-        return rescue(fn () => SiteSetting::current()->turnstile_secret_key, null, false);
+        return app(TurnstileService::class)->resolveSecretKey($this->turnstile_secret_key);
     }
 
     public function isTurnstileActive(): bool
     {
-        if (! $this->turnstile_enabled) {
-            return false;
-        }
-
-        return filled($this->effective_turnstile_site_key) && filled($this->effective_turnstile_secret_key);
+        return app(TurnstileService::class)->isActive(
+            customEnabled: (bool) $this->turnstile_enabled,
+            customSiteKey: $this->turnstile_site_key,
+            customSecretKey: $this->turnstile_secret_key,
+        );
     }
 
     public function getHeroBgImageUrlAttribute(): string

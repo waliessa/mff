@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TurnstileService;
 use Database\Factories\CareerSettingFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -94,35 +95,19 @@ class CareerSetting extends Model
     }
 
     /**
-     * Resolves the effective Turnstile Site Key (custom or site-wide).
+     * Resolves the effective Turnstile Site Key (custom, site-wide, or config).
      */
     public function effectiveTurnstileSiteKey(): Attribute
     {
-        return Attribute::get(function (): ?string {
-            if (filled($this->turnstile_site_key)) {
-                return $this->turnstile_site_key;
-            }
-
-            $site = rescue(fn () => SiteSetting::current(), null, false);
-
-            return $site?->turnstile_site_key;
-        });
+        return Attribute::get(fn (): ?string => app(TurnstileService::class)->resolveSiteKey($this->turnstile_site_key));
     }
 
     /**
-     * Resolves the effective Turnstile Secret Key (custom or site-wide).
+     * Resolves the effective Turnstile Secret Key (custom, site-wide, or config).
      */
     public function effectiveTurnstileSecretKey(): Attribute
     {
-        return Attribute::get(function (): ?string {
-            if (filled($this->turnstile_secret_key)) {
-                return $this->turnstile_secret_key;
-            }
-
-            $site = rescue(fn () => SiteSetting::current(), null, false);
-
-            return $site?->turnstile_secret_key;
-        });
+        return Attribute::get(fn (): ?string => app(TurnstileService::class)->resolveSecretKey($this->turnstile_secret_key));
     }
 
     /**
@@ -130,10 +115,10 @@ class CareerSetting extends Model
      */
     public function isTurnstileActive(): Attribute
     {
-        return Attribute::get(function (): bool {
-            return (bool) $this->turnstile_enabled
-                && filled($this->effective_turnstile_site_key)
-                && filled($this->effective_turnstile_secret_key);
-        });
+        return Attribute::get(fn (): bool => app(TurnstileService::class)->isActive(
+            customEnabled: (bool) $this->turnstile_enabled,
+            customSiteKey: $this->turnstile_site_key,
+            customSecretKey: $this->turnstile_secret_key,
+        ));
     }
 }

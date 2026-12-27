@@ -46,8 +46,8 @@
     <!-- Vite Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Cloudflare Turnstile if configured -->
-    @if (($siteSettings?->turnstile_enabled ?? false) && filled($siteSettings?->turnstile_site_key))
+    <!-- Cloudflare Turnstile (automatically skipped on local) -->
+    @if ($siteSettings?->shouldRenderTurnstileWidget())
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
 </head>
@@ -248,10 +248,10 @@
                                 @enderror
                             </div>
 
-                            <!-- Cloudflare Turnstile if configured -->
-                            @if (($siteSettings?->turnstile_enabled ?? false) && filled($siteSettings?->turnstile_site_key))
+                            <!-- Cloudflare Turnstile (automatically skipped on local) -->
+                            @if ($siteSettings?->shouldRenderTurnstileWidget())
                                 <div class="pt-1">
-                                    <div class="cf-turnstile" data-sitekey="{{ $siteSettings->turnstile_site_key }}" data-theme="auto"></div>
+                                    <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="auto"></div>
                                     @error('cf-turnstile-response')
                                         <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
                                     @enderror

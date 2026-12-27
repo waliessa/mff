@@ -13,7 +13,7 @@
     <link rel="shortcut icon" href="{{ $siteSettings?->favicon_url ?? asset('images/logo.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @if ($siteSettings?->turnstile_enabled && filled($siteSettings?->turnstile_site_key))
+    @if ($siteSettings?->shouldRenderTurnstileWidget())
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
 </head>
@@ -1806,10 +1806,10 @@
                         <p class="text-xs text-rose-500 font-medium text-left sm:text-center">{{ $message }}</p>
                     @enderror
 
-                    <!-- Cloudflare Turnstile Integration (if enabled) -->
-                    @if ($siteSettings?->turnstile_enabled && filled($siteSettings?->turnstile_site_key))
+                    <!-- Cloudflare Turnstile Integration (automatically skipped on local) -->
+                    @if ($siteSettings?->shouldRenderTurnstileWidget())
                         <div class="pt-2 flex flex-col items-center justify-center">
-                            <div class="cf-turnstile" data-sitekey="{{ $siteSettings->turnstile_site_key }}" data-theme="auto"></div>
+                            <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="auto"></div>
                             @error('cf-turnstile-response')
                                 <p class="text-xs text-rose-500 font-medium mt-1">{{ $message }}</p>
                             @enderror

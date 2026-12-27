@@ -18,13 +18,18 @@
     <!-- Vite Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Cloudflare Turnstile if configured -->
+    <!-- Cloudflare Turnstile (automatically skipped on local) -->
     @php
-        $isTurnstileEnabled = (bool) ($settings?->turnstile_enabled ?? $siteSettings?->turnstile_enabled ?? false);
-        $turnstileSiteKey = $settings?->effective_turnstile_site_key ?: ($siteSettings?->turnstile_site_key ?: null);
+        $turnstileService = app(\App\Services\TurnstileService::class);
+        $isTurnstileActive = $isTurnstileActive ?? $turnstileService->shouldRenderWidget(
+            customEnabled: $settings?->turnstile_enabled ?? $siteSettings?->turnstile_enabled,
+            customSiteKey: $settings?->turnstile_site_key,
+            siteSettings: $siteSettings,
+        );
+        $turnstileSiteKey = $turnstileSiteKey ?? $turnstileService->resolveSiteKey($settings?->turnstile_site_key, $siteSettings);
     @endphp
 
-    @if ($isTurnstileEnabled && filled($turnstileSiteKey))
+    @if ($isTurnstileActive && filled($turnstileSiteKey))
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
 </head>
@@ -791,15 +796,13 @@
                             >{{ old('motivation') }}</textarea>
                         </div>
 
-                        <!-- Cloudflare Turnstile if configured -->
-                        @php
-                            $isTurnstileEnabled = (bool) ($settings?->turnstile_enabled ?? $siteSettings?->turnstile_enabled ?? false);
-                            $turnstileSiteKey = $settings?->effective_turnstile_site_key ?: ($siteSettings?->turnstile_site_key ?: null);
-                        @endphp
-
-                        @if ($isTurnstileEnabled && filled($turnstileSiteKey))
+                        <!-- Cloudflare Turnstile (automatically skipped on local) -->
+                        @if ($isTurnstileActive && filled($turnstileSiteKey))
                             <div class="pt-1">
                                 <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="auto"></div>
+                                @error('turnstile')
+                                    <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                                @enderror
                             </div>
                         @endif
 

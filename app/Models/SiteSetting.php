@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TurnstileService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -425,5 +426,34 @@ class SiteSetting extends Model
         }
 
         return asset('images/bredcrum.jpg');
+    }
+
+    public function getEffectiveTurnstileSiteKeyAttribute(): ?string
+    {
+        return app(TurnstileService::class)->resolveSiteKey(null, $this);
+    }
+
+    public function getEffectiveTurnstileSecretKeyAttribute(): ?string
+    {
+        return app(TurnstileService::class)->resolveSecretKey(null, $this);
+    }
+
+    public function shouldRenderTurnstileWidget(): bool
+    {
+        return app(TurnstileService::class)->shouldRenderWidget(
+            customEnabled: null,
+            customSiteKey: null,
+            siteSettings: $this,
+        );
+    }
+
+    public function isTurnstileActive(): bool
+    {
+        return app(TurnstileService::class)->isActive(
+            customEnabled: null,
+            customSiteKey: null,
+            customSecretKey: null,
+            siteSettings: $this,
+        );
     }
 }

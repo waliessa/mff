@@ -4,24 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\NewsletterSubscriber;
 use App\Models\SiteSetting;
+use App\Services\TurnstileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 
 class NewsletterController extends Controller
 {
+    public function __construct(public TurnstileService $turnstile) {}
+
     /**
      * Handle incoming newsletter subscription request.
      */
     public function subscribe(Request $request): RedirectResponse
     {
         $settings = SiteSetting::current();
+        $shouldVerifyTurnstile = $this->turnstile->shouldVerify(siteSettings: $settings);
 
         $rules = [
             'email' => ['required', 'string', 'email:filter', 'max:255'],
         ];
 
-        if ($settings->turnstile_enabled && filled($settings->turnstile_secret_key)) {
+        if ($shouldVerifyTurnstile) {
             $rules['cf-turnstile-response'] = ['required', 'string'];
         }
 
@@ -31,28 +34,17 @@ class NewsletterController extends Controller
             'cf-turnstile-response.required' => 'Please complete the Turnstile verification check.',
         ]);
 
-        if ($settings->turnstile_enabled && filled($settings->turnstile_secret_key)) {
-            $token = $request->input('cf-turnstile-response');
+        if ($shouldVerifyTurnstile) {
+            $result = $this->turnstile->verify(
+                token: $request->input('cf-turnstile-response'),
+                ip: $request->ip(),
+                secretKey: $settings->effective_turnstile_secret_key,
+            );
 
-            // Allow mock tokens or local testing when applicable
-            if (! (app()->environment('testing') && $token === 'test-bypass-token')) {
-                try {
-                    $verification = Http::asForm()->timeout(5)->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                        'secret' => $settings->turnstile_secret_key,
-                        'response' => $token,
-                        'remoteip' => $request->ip(),
-                    ]);
-
-                    if (! $verification->json('success')) {
-                        return back()
-                            ->withInput()
-                            ->withErrors(['cf-turnstile-response' => 'Cloudflare Turnstile verification failed. Please try again.']);
-                    }
-                } catch (\Throwable) {
-                    return back()
-                        ->withInput()
-                        ->withErrors(['cf-turnstile-response' => 'Could not verify Turnstile token. Please try again.']);
-                }
+            if (! $result['success']) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['cf-turnstile-response' => $result['message']]);
             }
         }
 

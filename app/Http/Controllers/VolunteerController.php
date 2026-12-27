@@ -6,13 +6,15 @@ use App\Models\SiteSetting;
 use App\Models\VolunteerApplication;
 use App\Models\VolunteerRole;
 use App\Models\VolunteerSetting;
+use App\Services\TurnstileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 class VolunteerController extends Controller
 {
+    public function __construct(public TurnstileService $turnstile) {}
+
     public function index(): View
     {
         $settings = rescue(
@@ -33,7 +35,14 @@ class VolunteerController extends Controller
             false
         );
 
-        return view('volunteer', compact('settings', 'roles', 'siteSettings'));
+        $isTurnstileActive = $this->turnstile->shouldRenderWidget(
+            customEnabled: $settings?->turnstile_enabled ?? $siteSettings?->turnstile_enabled,
+            customSiteKey: $settings?->turnstile_site_key,
+            siteSettings: $siteSettings,
+        );
+        $turnstileSiteKey = $this->turnstile->resolveSiteKey($settings?->turnstile_site_key, $siteSettings);
+
+        return view('volunteer', compact('settings', 'roles', 'siteSettings', 'isTurnstileActive', 'turnstileSiteKey'));
     }
 
     public function apply(Request $request): RedirectResponse
@@ -61,33 +70,24 @@ class VolunteerController extends Controller
             'motivation' => ['nullable', 'string', 'max:2000'],
         ];
 
-        // Cloudflare Turnstile verification if active
-        $isTurnstileEnabled = (bool) ($volunteerSettings?->turnstile_enabled ?? $siteSettings?->turnstile_enabled ?? false);
-        $turnstileSecret = $volunteerSettings?->effective_turnstile_secret_key ?: ($siteSettings?->turnstile_secret_key ?: null);
+        // Cloudflare Turnstile verification (automatically skipped on local)
+        $shouldVerifyTurnstile = $this->turnstile->shouldVerify(
+            customEnabled: $volunteerSettings?->turnstile_enabled ?? $siteSettings?->turnstile_enabled,
+            customSecretKey: $volunteerSettings?->turnstile_secret_key,
+            siteSettings: $siteSettings,
+        );
 
-        if ($isTurnstileEnabled && filled($turnstileSecret)) {
-            $turnstileResponse = $request->input('cf-turnstile-response');
+        if ($shouldVerifyTurnstile) {
+            $result = $this->turnstile->verify(
+                token: $request->input('cf-turnstile-response'),
+                ip: $request->ip(),
+                secretKey: $this->turnstile->resolveSecretKey($volunteerSettings?->turnstile_secret_key, $siteSettings),
+            );
 
-            if (blank($turnstileResponse)) {
+            if (! $result['success']) {
                 return back()
                     ->withInput()
-                    ->withErrors(['turnstile' => 'Please complete the Cloudflare security verification.']);
-            }
-
-            try {
-                $verification = Http::asForm()->timeout(5)->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                    'secret' => $turnstileSecret,
-                    'response' => $turnstileResponse,
-                    'remoteip' => $request->ip(),
-                ]);
-
-                if (! $verification->json('success')) {
-                    return back()
-                        ->withInput()
-                        ->withErrors(['turnstile' => 'Security verification failed. Please try again.']);
-                }
-            } catch (\Throwable) {
-                // Fail open or closed based on requirement; log error
+                    ->withErrors(['turnstile' => $result['message']]);
             }
         }
 
