@@ -28,13 +28,14 @@ test('legacy contact-us url redirects to contact', function () {
     $response->assertRedirect('/contact');
 });
 
-test('contact page displays hero banner, breadcrumbs, and subtitle', function () {
+test('contact page displays default breadcrumb banner and heading without removed subtitle', function () {
     $response = $this->get('/contact');
 
     $response->assertOk();
     $response->assertSee('Home');
-    $response->assertSee('Contact us');
-    $response->assertSee('Get in touch with Mehnaz Fatima Foundation to learn more about our programs');
+    $response->assertSee('Contact Us');
+    $response->assertSee('images/default-breadcrum.jpg');
+    $response->assertDontSee('<p class="text-xs sm:text-sm text-slate-200/90', false);
 });
 
 test('contact page renders all contact form inputs and subject options', function () {

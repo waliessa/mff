@@ -90,7 +90,7 @@
         <section class="relative bg-slate-900 text-white overflow-hidden py-5 sm:py-6 lg:py-7 border-b border-slate-800">
             <!-- Background Image -->
             <img
-                src="{{ $siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png') }}"
+                src="{{ asset('images/default-breadcrum.jpg') }}"
                 alt="{{ $siteSettings?->school_name ?? 'Contact Mehnaz Fatima Foundation' }}"
                 class="absolute inset-0 w-full h-full object-cover object-center"
             >
@@ -117,13 +117,10 @@
                         </nav>
                     </div>
 
-                    <!-- Page Headline & Subtitle -->
+                    <!-- Page Headline -->
                     <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm">
                         Contact Us
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal drop-shadow-xs max-w-xl">
-                        Get in touch with Mehnaz Fatima Foundation to learn more about our programs, partnerships, or ways you can support our mission. We'd love to hear from you.
-                    </p>
                 </div>
             </div>
         </section>
