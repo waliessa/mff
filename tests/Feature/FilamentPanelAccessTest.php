@@ -1,9 +1,12 @@
 <?php
 
 use App\Filament\Pages\Auth\Login;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -129,4 +132,107 @@ test('user with only User role cannot access users or roles resources', function
 
     // Cannot access Permission management
     $this->actingAs($user)->get('/admin/permissions')->assertForbidden();
+});
+
+test('admin login renders and enforces turnstile from website settings on live domain', function () {
+    SiteSetting::current()->update([
+        'turnstile_enabled' => true,
+        'turnstile_site_key' => '0x4AAAAAA_ADMIN_SITE_KEY',
+        'turnstile_secret_key' => '0x4AAAAAA_ADMIN_SECRET_KEY',
+    ]);
+    cache()->forget('site_settings');
+
+    $user = User::factory()->create([
+        'email' => 'turnstileadmin@example.com',
+        'password' => bcrypt('secret123'),
+        'is_active' => true,
+    ]);
+    $user->assignRole('Super Admin');
+
+    // Renders Turnstile script & widget when enabled
+    $this->get('https://mff.org.pk/admin/login')
+        ->assertOk()
+        ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', false)
+        ->assertSee('0x4AAAAAA_ADMIN_SITE_KEY', false);
+
+    // Blocks login without token and dispatches widget reset
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'turnstileadmin@example.com',
+            'password' => 'secret123',
+        ])
+        ->call('authenticate')
+        ->assertHasErrors(['turnstileToken'])
+        ->assertDispatched('reset-turnstile');
+
+    $this->assertGuest();
+
+    // First call rejects invalid token, second call accepts valid token
+    Http::fake([
+        'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::sequence()
+            ->push(['success' => false], 200)
+            ->push(['success' => true], 200),
+    ]);
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'turnstileadmin@example.com',
+            'password' => 'secret123',
+        ])
+        ->set('turnstileToken', 'invalid-bot-token')
+        ->call('authenticate')
+        ->assertHasErrors(['turnstileToken'])
+        ->assertDispatched('reset-turnstile');
+
+    $this->assertGuest();
+
+    // Allows login when Cloudflare verifies token
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'turnstileadmin@example.com',
+            'password' => 'secret123',
+        ])
+        ->set('turnstileToken', 'valid-human-token')
+        ->call('authenticate')
+        ->assertHasNoErrors()
+        ->assertRedirect('/admin');
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('admin login skips turnstile on local environment even when enabled in website settings', function () {
+    $this->withoutMiddleware(PreventRequestForgery::class);
+
+    SiteSetting::current()->update([
+        'turnstile_enabled' => true,
+        'turnstile_site_key' => '0x4AAAAAA_ADMIN_SITE_KEY',
+        'turnstile_secret_key' => '0x4AAAAAA_ADMIN_SECRET_KEY',
+    ]);
+    cache()->forget('site_settings');
+
+    app()->detectEnvironment(fn () => 'local');
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertDontSee('https://challenges.cloudflare.com/turnstile/v0/api.js', false)
+        ->assertDontSee('0x4AAAAAA_ADMIN_SITE_KEY', false);
+
+    $user = User::factory()->create([
+        'email' => 'localadmin@example.com',
+        'password' => bcrypt('secret123'),
+        'is_active' => true,
+    ]);
+    $user->assignRole('Super Admin');
+
+    Http::fake();
+
+    Livewire::test(Login::class)
+        ->set('data.email', 'localadmin@example.com')
+        ->set('data.password', 'secret123')
+        ->call('authenticate')
+        ->assertHasNoErrors()
+        ->assertRedirect('/admin');
+
+    Http::assertNothingSent();
+    $this->assertAuthenticatedAs($user);
 });
