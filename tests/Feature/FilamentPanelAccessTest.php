@@ -27,7 +27,7 @@ test('admin login page responds with 200 and renders split layout', function () 
     $response->assertOk()
         ->assertSee('Fatima Foundation')
         ->assertSee('Sign in to your account')
-        ->assertSee('images/auth-bg.jpg')
+        ->assertSee('images/default-image.jpg')
         ->assertSee('Back to website');
 });
 
