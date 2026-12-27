@@ -355,18 +355,18 @@ class ManageSettings extends Page
                             ->icon(Heroicon::OutlinedPuzzlePiece)
                             ->schema([
                                 Section::make('Cloudflare Turnstile')
-                                    ->description('Bot prevention and captcha verification for public forms.')
+                                    ->description('Bot prevention and verification for all public forms (Contact, Newsletter, Volunteer, Alumni Registration, Careers & Custom Pages). Automatically skipped on local development.')
                                     ->icon(Heroicon::OutlinedShieldCheck)
                                     ->schema([
                                         Toggle::make('turnstile_enabled')
-                                            ->label('Enable Cloudflare Turnstile')
-                                            ->helperText('Activate Turnstile verification on public forms.'),
+                                            ->label('Enable Cloudflare Turnstile (Live Site)')
+                                            ->helperText('Applies globally to all public forms on your live domain. Automatically skipped on local (APP_ENV=local, localhost, *.test).'),
                                         Grid::make(2)
                                             ->schema([
                                                 TextInput::make('turnstile_site_key')
                                                     ->label('Turnstile Site Key')
                                                     ->placeholder('0x4AAAAAA...')
-                                                    ->helperText('Public site key from Cloudflare Turnstile dashboard.'),
+                                                    ->helperText('Public site key from Cloudflare Turnstile dashboard (make sure your live domain is added in Cloudflare Hostname Management).'),
                                                 TextInput::make('turnstile_secret_key')
                                                     ->label('Turnstile Secret Key')
                                                     ->password()

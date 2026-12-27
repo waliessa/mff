@@ -148,34 +148,43 @@ test('production environment enables turnstile across all forms using env config
         'appended_components' => ['contact_form', 'newsletter'],
     ]);
 
-    // All 7 routes covering all 8 forms render Turnstile widget & script in production
+    // All 7 routes covering all 8 forms render Turnstile widget & script in production on a live domain
     foreach (['/', '/contact', '/volunteer', '/alumni', '/alumni/register', route('careers.show', $job->slug), '/pages/turnstile-live-page'] as $uri) {
-        $this->get($uri)
+        $liveUrl = str_starts_with($uri, 'http')
+            ? preg_replace('#^https?://[^/]+#', 'https://mff.org.pk', $uri)
+            : 'https://mff.org.pk'.$uri;
+
+        $this->get($liveUrl)
             ->assertOk()
             ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js', false)
             ->assertSee('class="cf-turnstile"', false)
             ->assertSee('0x4AAAAAA_LIVE_SITE_KEY', false);
     }
 
-    // Missing token is blocked on all 5 form POST endpoints in production
-    $this->post(route('contact.submit'), [
+    // Missing token is blocked on all 5 form POST endpoints in production on a live domain
+    $livePost = fn (string $routeUrl, array $data) => $this->post(
+        preg_replace('#^https?://[^/]+#', 'https://mff.org.pk', $routeUrl),
+        $data
+    );
+
+    $livePost(route('contact.submit'), [
         'name' => 'Live User',
         'email' => 'live@example.com',
         'subject' => 'Live Subject',
         'message' => 'Missing Turnstile token.',
     ])->assertSessionHasErrors(['cf-turnstile-response']);
 
-    $this->post(route('newsletter.subscribe'), [
+    $livePost(route('newsletter.subscribe'), [
         'email' => 'live-sub@example.com',
     ])->assertSessionHasErrors(['cf-turnstile-response']);
 
-    $this->post(route('volunteer.apply'), [
+    $livePost(route('volunteer.apply'), [
         'full_name' => 'Live Volunteer',
         'email' => 'live-vol@example.com',
         'phone' => '+92 300 0000000',
     ])->assertSessionHasErrors(['turnstile']);
 
-    $this->post(route('alumni.register.submit'), [
+    $livePost(route('alumni.register.submit'), [
         'name' => 'Live Alumni',
         'age' => '25',
         'gender' => 'Male',
@@ -190,7 +199,7 @@ test('production environment enables turnstile across all forms using env config
         'publish_story_consent' => 'No',
     ])->assertSessionHasErrors(['turnstile']);
 
-    $this->post(route('careers.apply', $job->slug), [
+    $livePost(route('careers.apply', $job->slug), [
         'applicant_name' => 'Live Candidate',
         'email' => 'live-cand@example.com',
         'phone' => '+92 300 0000000',
@@ -202,11 +211,55 @@ test('production environment enables turnstile across all forms using env config
         'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response(['success' => true], 200),
     ]);
 
-    $this->post(route('contact.submit'), [
+    $livePost(route('contact.submit'), [
         'name' => 'Verified User',
         'email' => 'verified@example.com',
         'subject' => 'Verified Inquiry',
         'message' => 'Verified via Cloudflare Turnstile.',
         'cf-turnstile-response' => 'valid-live-token',
     ])->assertSessionHasNoErrors()->assertSessionHas('contact_success');
+});
+
+test('enabling turnstile in website settings cascades to all forms on live domain and skips on local dot-test domain', function () {
+    $this->withoutMiddleware(PreventRequestForgery::class);
+    Storage::fake('public');
+
+    // Configure ONLY in Website Settings (SiteSetting) — no env config, no per-module toggles
+    config([
+        'services.turnstile.enabled' => false,
+        'services.turnstile.site_key' => null,
+        'services.turnstile.secret_key' => null,
+        'services.turnstile.skip_local' => true,
+    ]);
+
+    SiteSetting::current()->update([
+        'turnstile_enabled' => true,
+        'turnstile_site_key' => ' 0x4AAAAAA_WEBSITE_SETTINGS_KEY ',
+        'turnstile_secret_key' => ' 0x4AAAAAA_WEBSITE_SETTINGS_SECRET ',
+    ]);
+    cache()->forget('site_settings');
+
+    $job = JobListing::factory()->create([
+        'status' => 'open',
+        'closing_date' => now()->addDays(15),
+    ]);
+
+    app()->detectEnvironment(fn () => 'production');
+
+    // Even if APP_ENV were production locally on mff.test, local .test host skips Turnstile
+    $this->get('http://mff.test/')
+        ->assertOk()
+        ->assertDontSee('class="cf-turnstile"', false);
+
+    // On real live domain, Website Settings alone activates Turnstile across all forms with trimmed key
+    foreach (['/', '/contact', '/volunteer', '/alumni', '/alumni/register', route('careers.show', $job->slug)] as $uri) {
+        $liveUrl = str_starts_with($uri, 'http')
+            ? preg_replace('#^https?://[^/]+#', 'https://mff.org.pk', $uri)
+            : 'https://mff.org.pk'.$uri;
+
+        $this->get($liveUrl)
+            ->assertOk()
+            ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js', false)
+            ->assertSee('data-sitekey="0x4AAAAAA_WEBSITE_SETTINGS_KEY"', false);
+    }
 });

@@ -11,55 +11,71 @@ class TurnstileService
     public const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
     /**
-     * Determine whether Turnstile should be skipped (e.g. local development).
+     * Determine whether Turnstile should be skipped (local development environment or local domain).
      */
     public function shouldSkip(): bool
     {
-        return app()->isLocal() && (bool) config('services.turnstile.skip_local', true);
+        if (! (bool) config('services.turnstile.skip_local', true)) {
+            return false;
+        }
+
+        if (app()->environment('testing')) {
+            return false;
+        }
+
+        if (app()->isLocal()) {
+            return true;
+        }
+
+        $host = strtolower((string) request()?->getHost());
+
+        return in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+            || str_ends_with($host, '.test')
+            || str_ends_with($host, '.local');
     }
 
     /**
-     * Resolve the effective Turnstile site key using custom -> SiteSetting -> config fallback.
+     * Resolve the effective Turnstile site key using custom -> Website Settings -> config fallback.
      */
     public function resolveSiteKey(?string $customSiteKey = null, ?SiteSetting $siteSettings = null): ?string
     {
         if (filled($customSiteKey)) {
-            return $customSiteKey;
+            return trim($customSiteKey);
         }
 
         $site = $siteSettings ?? rescue(fn () => SiteSetting::current(), null, false);
 
         if (filled($site?->turnstile_site_key)) {
-            return $site->turnstile_site_key;
+            return trim((string) $site->turnstile_site_key);
         }
 
         $configured = config('services.turnstile.site_key');
 
-        return filled($configured) ? (string) $configured : null;
+        return filled($configured) ? trim((string) $configured) : null;
     }
 
     /**
-     * Resolve the effective Turnstile secret key using custom -> SiteSetting -> config fallback.
+     * Resolve the effective Turnstile secret key using custom -> Website Settings -> config fallback.
      */
     public function resolveSecretKey(?string $customSecretKey = null, ?SiteSetting $siteSettings = null): ?string
     {
         if (filled($customSecretKey)) {
-            return $customSecretKey;
+            return trim($customSecretKey);
         }
 
         $site = $siteSettings ?? rescue(fn () => SiteSetting::current(), null, false);
 
         if (filled($site?->turnstile_secret_key)) {
-            return $site->turnstile_secret_key;
+            return trim((string) $site->turnstile_secret_key);
         }
 
         $configured = config('services.turnstile.secret_key');
 
-        return filled($configured) ? (string) $configured : null;
+        return filled($configured) ? trim((string) $configured) : null;
     }
 
     /**
-     * Determine whether Turnstile is enabled via config or settings.
+     * Determine whether Turnstile is enabled via Website Settings, per-module setting, or config.
      */
     public function isEnabled(?bool $customEnabled = null, ?SiteSetting $siteSettings = null): bool
     {
@@ -67,8 +83,8 @@ class TurnstileService
             return true;
         }
 
-        if ($customEnabled !== null) {
-            return $customEnabled;
+        if ($customEnabled === true) {
+            return true;
         }
 
         $site = $siteSettings ?? rescue(fn () => SiteSetting::current(), null, false);
