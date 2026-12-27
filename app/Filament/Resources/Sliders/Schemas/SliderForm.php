@@ -109,14 +109,17 @@ class SliderForm
                             FileUpload::make('image')
                                 ->label('Background Image')
                                 ->image()
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                ->automaticallyUpscaleImagesWhenResizing(false)
                                 ->imageEditor()
-                                ->imageEditorAspectRatios([
+                                ->imageEditorAspectRatioOptions([
+                                    '12:5',
                                     '16:9',
                                     '21:9',
-                                    '4:3',
-                                    '1:1',
                                     null,
                                 ])
+                                ->imageEditorViewportWidth('1920')
+                                ->imageEditorViewportHeight('800')
                                 ->imageEditorMode(2)
                                 ->imagePreviewHeight('220')
                                 ->openable()
@@ -125,7 +128,11 @@ class SliderForm
                                 ->directory('sliders')
                                 ->visibility('public')
                                 ->maxSize(30720)
-                                ->helperText(new HtmlString('<span class="text-[11px] text-gray-400 dark:text-gray-500 font-normal">16:9 recommended. Crop, rotate, flip & resize enabled.</span>')),
+                                ->rules(['dimensions:min_width=1200,min_height=450'])
+                                ->validationMessages([
+                                    'dimensions' => 'Slider image resolution is too low and will appear blurry. Please upload an image at least 1200×450 px (recommended: 1920×800 px).',
+                                ])
+                                ->helperText(new HtmlString('<span class="text-[11px] text-gray-500 dark:text-gray-400 font-normal"><strong>Recommended:</strong> 1920 × 800 px (12:5 widescreen) or 2400 × 1000 px for Retina screens. <strong>Minimum:</strong> 1200 × 450 px. JPG/WebP (85–90% quality) uploaded at original sharpness.</span>')),
                             Select::make('overlay_style')
                                 ->label('Image Overlay & Readability')
                                 ->options([

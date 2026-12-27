@@ -77,9 +77,17 @@
                     this.startAutoplay();
                 }
             }"
-            class="relative w-full overflow-hidden bg-slate-950 min-h-[520px] sm:min-h-[580px] lg:min-h-[620px] xl:min-h-[660px] flex items-end"
+            class="relative w-full overflow-hidden bg-slate-950 min-h-[380px] aspect-[16/10] sm:min-h-[440px] sm:aspect-[16/9] md:min-h-[480px] lg:aspect-[12/5] lg:min-h-[500px] xl:min-h-[560px] max-h-[680px] flex items-end"
         >
             @foreach ($slides as $index => $slide)
+                @php
+                    $overlayClass = match ($slide->overlay_style ?? 'medium') {
+                        'none' => '',
+                        'subtle' => 'bg-gradient-to-t from-slate-950/45 via-transparent to-transparent',
+                        'dark' => 'bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/15',
+                        default => 'bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent',
+                    };
+                @endphp
                 <div
                     x-show="activeSlide === {{ $index }}"
                     x-cloak
@@ -91,15 +99,19 @@
                     x-transition:leave-end="opacity-0"
                     class="absolute inset-0 flex items-end"
                 >
-                    <!-- Background Image (Raw & Natural, No Color Overlay) -->
+                    <!-- Crisp Full-Resolution Background Image (Native Browser Resampling, Zero Blur) -->
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->title }}"
                         class="absolute inset-0 w-full h-full object-cover object-center select-none"
-                        style="image-rendering: -webkit-optimize-contrast;"
                         loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                        decoding="{{ $loop->first ? 'sync' : 'async' }}"
                         fetchpriority="{{ $loop->first ? 'high' : 'auto' }}"
                     >
+
+                    @if ($overlayClass !== '')
+                        <div class="pointer-events-none absolute inset-0 {{ $overlayClass }}"></div>
+                    @endif
 
                     <!-- Caption with Subtle Gradient Background at Lower Third -->
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 pb-8 sm:pb-12 lg:pb-14">

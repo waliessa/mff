@@ -230,31 +230,46 @@ header nav button.active,
     scrollbar-width: none;
 }
 
+footer ul,
+footer ol {
+    padding-left: 0;
+    margin-bottom: 0;
+    list-style: none;
+}
+
+footer li {
+    margin-bottom: 0;
+}
+
+footer p {
+    margin-bottom: 0;
+}
+
 footer a.active {
-    color: #f5f5f5 !important;
-    font-weight: 700 !important;
+    color: #EF7F2E !important;
+    font-weight: 600 !important;
 }
 
 .dark footer a.active {
-    color: #f5f5f5 !important;
+    color: #EF7F2E !important;
 }
 
-/* Footer Navigation: #212529 Bold, and on hover #f5f5f5 */
+/* Footer Navigation: Refined Slate-300 on Deep Slate, Hover MFF-Orange (#EF7F2E) */
 footer a.footer-nav-link,
 footer nav a,
 footer ul li a:not(.btn-cta):not(.social-link),
 footer a:not(.btn-cta):not(.social-link) {
-    color: #212529 !important;
-    font-weight: 700 !important;
+    color: #CBD5E1 !important;
+    font-weight: 500 !important;
     text-decoration: none !important;
-    transition: color 0.15s ease-in-out;
+    transition: color 0.18s ease-in-out;
 }
 
 footer a.footer-nav-link:hover,
 footer nav a:hover,
 footer ul li a:not(.btn-cta):not(.social-link):hover,
 footer a:not(.btn-cta):not(.social-link):hover {
-    color: #f5f5f5 !important;
+    color: #EF7F2E !important;
     text-decoration: none !important;
 }
 
@@ -262,15 +277,15 @@ footer a:not(.btn-cta):not(.social-link):hover {
 .dark footer nav a,
 .dark footer ul li a:not(.btn-cta):not(.social-link),
 .dark footer a:not(.btn-cta):not(.social-link) {
-    color: #212529 !important;
-    font-weight: 700 !important;
+    color: #CBD5E1 !important;
+    font-weight: 500 !important;
 }
 
 .dark footer a.footer-nav-link:hover,
 .dark footer nav a:hover,
 .dark footer ul li a:not(.btn-cta):not(.social-link):hover,
 .dark footer a:not(.btn-cta):not(.social-link):hover {
-    color: #f5f5f5 !important;
+    color: #EF7F2E !important;
 }
 
 footer .btn-cta,
@@ -278,36 +293,39 @@ footer .btn-cta:hover {
     color: #FFFFFF !important;
 }
 
-/* Footer icons: #fff */
+/* Footer contact icons: MFF-Orange (#EF7F2E) accent */
 footer svg:not(.brand-logo-svg):not(.social-svg),
 footer .footer-icon {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
+    color: #EF7F2E !important;
+    stroke: #EF7F2E !important;
 }
 
-/* Footer Social Icons: white by default, MFF-Green (#2AAC59) on hover */
+/* Footer Social Icons: Subtle glass circle, MFF-Orange (#EF7F2E) fill on hover */
 footer a.social-link {
-    color: #FFFFFF !important;
-    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: #E2E8F0 !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
     text-decoration: none !important;
     transition: all 0.2s ease-in-out !important;
 }
 
 footer a.social-link:hover {
-    color: #2AAC59 !important;
-    background-color: #FFFFFF !important;
+    color: #FFFFFF !important;
+    background-color: #EF7F2E !important;
+    border-color: #EF7F2E !important;
+    transform: translateY(-2px);
     text-decoration: none !important;
 }
 
 footer a.social-link svg.social-svg {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
+    color: #E2E8F0 !important;
+    stroke: #E2E8F0 !important;
     transition: color 0.2s ease-in-out, stroke 0.2s ease-in-out !important;
 }
 
 footer a.social-link:hover svg.social-svg {
-    color: #2AAC59 !important;
-    stroke: #2AAC59 !important;
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
 }
 
 /* Footer column headings (Programs, About MFF, Headquarters) */

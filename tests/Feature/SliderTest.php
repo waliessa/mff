@@ -7,6 +7,8 @@ use App\Filament\Resources\Sliders\Pages\ViewSlider;
 use App\Models\Slider;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -150,4 +152,56 @@ test('admin can access filament slider edit and view pages', function () {
 
     Livewire::test(ViewSlider::class, ['record' => $slider->id])
         ->assertSuccessful();
+});
+
+test('homepage hero slider renders crisp responsive 12:5 layout without contrast-degrading image-rendering', function () {
+    Slider::query()->delete();
+
+    Slider::factory()->create([
+        'title' => 'Crisp Campus Hero',
+        'overlay_style' => 'subtle',
+        'is_active' => true,
+    ]);
+
+    $response = $this->get('/');
+
+    $response->assertOk();
+    $response->assertSee('lg:aspect-[12/5]', false);
+    $response->assertDontSee('-webkit-optimize-contrast', false);
+    $response->assertSee('from-slate-950/45', false);
+});
+
+test('slider form rejects low resolution images that would appear blurry and accepts 1920x800 images', function () {
+    Storage::fake('public');
+    $this->actingAs($this->admin);
+
+    $lowResImage = UploadedFile::fake()->image('blurry.jpg', 600, 300);
+
+    Livewire::test(CreateSlider::class)
+        ->fillForm([
+            'title' => 'Low Res Slide',
+            'image' => $lowResImage,
+            'overlay_style' => 'medium',
+            'sort_order' => 1,
+            'is_active' => true,
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['image']);
+
+    $crispImage = UploadedFile::fake()->image('crisp-campus.jpg', 1920, 800);
+
+    Livewire::test(CreateSlider::class)
+        ->fillForm([
+            'title' => 'Crisp High Res Slide',
+            'image' => $crispImage,
+            'overlay_style' => 'medium',
+            'sort_order' => 2,
+            'is_active' => true,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $this->assertDatabaseHas('sliders', [
+        'title' => 'Crisp High Res Slide',
+    ]);
 });

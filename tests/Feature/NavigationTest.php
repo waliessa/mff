@@ -84,8 +84,8 @@ test('homepage renders dynamic footer menus for programs, about mff, and legal w
     $response->assertSee('Terms of Governance');
     $response->assertDontSee('Bootstrap 5 Demo');
 
-    // Theme branding in footer
-    $response->assertSee('bg-[#EF7F2E]', false);
+    // Theme branding in footer (Deep Slate with MFF Orange & MFF Green accents)
+    $response->assertSee('bg-[#0F172A]', false);
     $response->assertSee('#2AAC59', false);
     $response->assertSee('#EF7F2E', false);
     $response->assertDontSee('PCP Certified Non-Profit');
@@ -93,8 +93,38 @@ test('homepage renders dynamic footer menus for programs, about mff, and legal w
     $response->assertDontSee('Audited 2025/2026');
     $response->assertDontSee('Donate & Support A Child');
 
-    // Footer nav text is #212529, bold, and on hover #f5f5f5
-    $response->assertSee('footer-nav-link text-[#212529] font-bold hover:text-[#f5f5f5]', false);
+    // Footer nav links use refined slate-300 on deep slate, hovering to MFF Orange (#EF7F2E)
+    $response->assertSee('footer-nav-link text-slate-300 font-medium hover:text-[#EF7F2E]', false);
+});
+
+test('inactive footer programs menu is hidden from frontend display', function () {
+    $footerPrograms = Menu::where('location', 'footer_programs')->first();
+    $footerPrograms->update(['is_active' => false]);
+
+    $response = $this->get('/');
+
+    $response->assertOk();
+    $response->assertDontSee('Inclusive Schooling');
+    $response->assertDontSee('Special Needs Therapy');
+});
+
+test('footer programs falls back to active programs when footer programs menu has no items', function () {
+    $footerPrograms = Menu::where('location', 'footer_programs')->first();
+    $footerPrograms->items()->delete();
+
+    $category = ProgramCategory::factory()->create(['is_active' => true]);
+    $program = Program::factory()->create([
+        'program_category_id' => $category->id,
+        'title' => 'Therapy Unit',
+        'slug' => 'therapy-unit',
+        'is_active' => true,
+    ]);
+
+    $response = $this->get('/');
+
+    $response->assertOk();
+    $response->assertSee('Therapy Unit');
+    $response->assertSee(route('programs.show', $program->slug), false);
 });
 
 test('inactive menu items are hidden from frontend display', function () {
