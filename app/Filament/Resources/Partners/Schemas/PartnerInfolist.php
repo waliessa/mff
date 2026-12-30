@@ -35,7 +35,9 @@ class PartnerInfolist
 
                             TextEntry::make('description')
                                 ->label('Description')
-                                ->placeholder('No description provided.'),
+                                ->html()
+                                ->placeholder('No description provided.')
+                                ->columnSpanFull(),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),

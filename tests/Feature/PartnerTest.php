@@ -22,6 +22,7 @@ test('homepage renders active partners in slider and excludes inactive', functio
     Partner::factory()->create([
         'name' => 'Active Corporate Sponsor',
         'website_url' => 'https://sponsor.org',
+        'description' => '<h3>Strategic Collaboration</h3><p>Supporting <strong>inclusive classrooms</strong> across Gilgit-Baltistan.</p>',
         'sort_order' => 1,
         'is_active' => true,
     ]);
@@ -37,6 +38,9 @@ test('homepage renders active partners in slider and excludes inactive', functio
     $response->assertSee('id="partners"', false);
     $response->assertSee('Partners & Supporters');
     $response->assertSee('Active Corporate Sponsor');
+    $response->assertSee('View Details');
+    $response->assertSee('Visit Website');
+    $response->assertSee('<h3>Strategic Collaboration</h3><p>Supporting <strong>inclusive classrooms</strong> across Gilgit-Baltistan.</p>', false);
     $response->assertDontSee('Hidden Inactive Foundation');
     $response->assertSee('bg-slate-50 dark:bg-slate-900', false);
 });
@@ -65,14 +69,16 @@ test('admin can configure partners section title and subtitle via action', funct
     ]);
 });
 
-test('admin can create a partner via filament', function () {
+test('admin can create a partner via filament with rich editor description', function () {
     $this->actingAs($this->admin);
+
+    $richDescription = '<h2>Partnership Overview</h2><p>Supporting <strong>inclusive childhood rehabilitation</strong> and teacher training across Gilgit-Baltistan.</p><ul><li>Inclusive classroom equipment</li><li>Specialist therapy workshops</li></ul>'.str_repeat('<p>Long-term educational partnership impact details for community sustainability.</p>', 10);
 
     Livewire::test(CreatePartner::class)
         ->fillForm([
             'name' => 'UNICEF Global Education',
             'website_url' => 'https://www.unicef.org',
-            'description' => 'Supporting inclusive childhood rehabilitation.',
+            'description' => $richDescription,
             'sort_order' => 10,
             'is_active' => true,
         ])
@@ -83,6 +89,10 @@ test('admin can create a partner via filament', function () {
         'name' => 'UNICEF Global Education',
         'website_url' => 'https://www.unicef.org',
     ]);
+
+    $partner = Partner::where('name', 'UNICEF Global Education')->first();
+    expect($partner->description)->toContain('<h2>Partnership Overview</h2>');
+    expect(strlen($partner->description))->toBeGreaterThan(500);
 });
 
 test('admin can edit a partner via filament', function () {
@@ -113,9 +123,11 @@ test('admin can view a partner in filament infolist', function () {
 
     $partner = Partner::factory()->create([
         'name' => 'Viewable Partner Institution',
+        'description' => '<p>Joint <strong>community health</strong> initiative.</p>',
     ]);
 
     Livewire::test(ViewPartner::class, ['record' => $partner->getRouteKey()])
         ->assertSuccessful()
-        ->assertSee('Viewable Partner Institution');
+        ->assertSee('Viewable Partner Institution')
+        ->assertSeeHtml('<strong>community health</strong>');
 });

@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Partners\Schemas;
 
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
@@ -34,13 +34,29 @@ class PartnerForm
                                 ->placeholder('https://www.example.com')
                                 ->url()
                                 ->maxLength(255)
-                                ->helperText('If provided, clicking the logo on the website will open this link in a new tab.'),
+                                ->helperText('Optional official website link displayed on the partner card and inside the detail modal (opens in a new tab).'),
 
-                            Textarea::make('description')
-                                ->label('Description / Partnership Note')
-                                ->placeholder('Brief summary of how this partner collaborates with Mehnaz Fatima Foundation...')
-                                ->rows(3)
-                                ->maxLength(500),
+                            RichEditor::make('description')
+                                ->label('Description / Partnership Details')
+                                ->placeholder('Write full details about this partner, collaboration highlights, joint initiatives, and impact...')
+                                ->toolbarButtons([
+                                    ['undo', 'redo'],
+                                    ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                                    ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'],
+                                    ['textColor', 'highlight', 'small', 'lead', 'code', 'clearFormatting'],
+                                    ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                                    ['bulletList', 'orderedList'],
+                                    ['blockquote', 'codeBlock', 'horizontalRule', 'details'],
+                                    ['link', 'attachFiles', 'table', 'grid'],
+                                ])
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('partners/content')
+                                ->fileAttachmentsVisibility('public')
+                                ->customTextColors()
+                                ->resizableImages()
+                                ->stickyToolbar()
+                                ->columnSpanFull()
+                                ->helperText('Full rich editor enabled: headings (H1-H6), styling, colors, alignment, lists, quotes, tables, grids, collapsible details, and resizable media. Shown inside the partner detail modal on the website.'),
                         ]),
                 ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),
