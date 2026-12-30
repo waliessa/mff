@@ -2,64 +2,48 @@
     $siteSettings = $siteSettings ?? rescue(fn () => \App\Models\SiteSetting::current(), null, false);
     $heroBgImage = $siteSettings?->impact_hero_bg_image_url ?? asset('images/bredcrum.jpg');
 
-    // Default Stats matching the design
+    // Fallback Stats used only when no active ImpactMetric records exist
     $defaultStats = collect([
         (object) [
             'value' => '500+',
             'title' => 'Student enrolled',
             'description' => 'Children receiving quality education',
-            'theme' => 'blue',
-            'color' => '#3B82F6',
-            'bg_class' => 'bg-blue-50/70 dark:bg-slate-900 border-blue-100 dark:border-slate-800',
-            'icon_bg' => 'bg-blue-100 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400',
-            'text_color' => 'text-blue-600 dark:text-blue-400',
-            'icon' => 'user-group',
+            'color' => 'orange',
+            'icon' => 'users',
         ],
         (object) [
             'value' => '500+',
             'title' => 'Scholarships awarded',
             'description' => 'Children receiving quality education',
-            'theme' => 'pink',
-            'color' => '#EC4899',
-            'bg_class' => 'bg-pink-50/70 dark:bg-slate-900 border-pink-100 dark:border-slate-800',
-            'icon_bg' => 'bg-pink-100 text-pink-600 dark:bg-pink-950/70 dark:text-pink-400',
-            'text_color' => 'text-pink-600 dark:text-pink-400',
+            'color' => 'green',
             'icon' => 'academic-cap',
         ],
         (object) [
             'value' => '50+',
             'title' => 'Teachers Trained',
             'description' => 'Inclusive education support',
-            'theme' => 'orange',
-            'color' => '#EF7F2E',
-            'bg_class' => 'bg-orange-50/70 dark:bg-slate-900 border-orange-100 dark:border-slate-800',
-            'icon_bg' => 'bg-orange-100 text-[#EF7F2E] dark:bg-orange-950/70 dark:text-orange-400',
-            'text_color' => 'text-[#EF7F2E] dark:text-orange-400',
-            'icon' => 'user',
+            'color' => 'orange',
+            'icon' => 'users',
         ],
         (object) [
             'value' => '250+',
             'title' => 'community Programs',
             'description' => 'Successfully completed Programs',
-            'theme' => 'amber',
-            'color' => '#F59E0B',
-            'bg_class' => 'bg-amber-50/70 dark:bg-slate-900 border-amber-100 dark:border-slate-800',
-            'icon_bg' => 'bg-amber-100 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400',
-            'text_color' => 'text-amber-500 dark:text-amber-400',
+            'color' => 'green',
             'icon' => 'sparkles',
         ],
         (object) [
             'value' => '50+',
             'title' => 'Academic Achievements',
             'description' => 'Inclusive education support',
-            'theme' => 'green',
-            'color' => '#2AAC59',
-            'bg_class' => 'bg-emerald-50/70 dark:bg-slate-900 border-emerald-100 dark:border-slate-800',
-            'icon_bg' => 'bg-emerald-100 text-[#2AAC59] dark:bg-emerald-950/70 dark:text-emerald-400',
-            'text_color' => 'text-[#2AAC59] dark:text-emerald-400',
-            'icon' => 'check-badge',
+            'color' => 'orange',
+            'icon' => 'award',
         ],
     ]);
+
+    $displayMetrics = ($metrics ?? collect())->isNotEmpty()
+        ? $metrics
+        : $defaultStats;
 
     // Default Success Story matching design
     if (!isset($successStories) || $successStories->isEmpty()) {
@@ -268,86 +252,34 @@
         </section>
 
         <!-- ================= SECTION 2: IMPACT AT A GLANCE (STATS & INFOGRAPHICS) ================= -->
-        <section class="py-12 sm:py-16 lg:py-20 bg-white dark:bg-slate-950">
+        <section class="py-12 sm:py-16 lg:py-20 bg-slate-50/60 dark:bg-slate-950">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <!-- Section Heading -->
-                <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-2.5">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-0">
                         Impact at a Glance (Stats &amp; Infographics)
                     </h2>
+                    @if ($siteSettings?->impact_subtitle)
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto mb-0">
+                            {{ $siteSettings->impact_subtitle }}
+                        </p>
+                    @endif
                 </div>
 
-                <!-- 5 Stat Cards (Row 1: 3 cards, Row 2: 2 cards centered) -->
-                <div class="space-y-4 sm:space-y-6 max-w-5xl mx-auto">
-                    <!-- Top Row: 3 Cards -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                        @foreach ($defaultStats->slice(0, 3) as $stat)
-                            <div class="p-5 sm:p-6 rounded-2xl border {{ $stat->bg_class }} shadow-xs hover:shadow-md transition-shadow">
-                                <div class="flex items-start gap-4">
-                                    <div class="w-12 h-12 rounded-xl {{ $stat->icon_bg }} flex items-center justify-center shrink-0">
-                                        @if ($stat->icon === 'user-group')
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                            </svg>
-                                        @elseif ($stat->icon === 'academic-cap')
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                                            </svg>
-                                        @elseif ($stat->icon === 'user')
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                            </svg>
-                                        @endif
-                                    </div>
-                                    <div>
-                                        <div class="text-2xl sm:text-3xl font-black {{ $stat->text_color }} tracking-tight">
-                                            {{ $stat->value }}
-                                        </div>
-                                        <div class="font-bold text-slate-900 dark:text-white text-sm sm:text-base mt-0.5">
-                                            {{ $stat->title }}
-                                        </div>
-                                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                                            {{ $stat->description }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <!-- Bottom Row: 2 Cards Centered -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto">
-                        @foreach ($defaultStats->slice(3, 2) as $stat)
-                            <div class="p-5 sm:p-6 rounded-2xl border {{ $stat->bg_class }} shadow-xs hover:shadow-md transition-shadow">
-                                <div class="flex items-start gap-4">
-                                    <div class="w-12 h-12 rounded-xl {{ $stat->icon_bg }} flex items-center justify-center shrink-0">
-                                        @if ($stat->icon === 'sparkles')
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                                            </svg>
-                                        @elseif ($stat->icon === 'check-badge')
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                                            </svg>
-                                        @endif
-                                    </div>
-                                    <div>
-                                        <div class="text-2xl sm:text-3xl font-black {{ $stat->text_color }} tracking-tight">
-                                            {{ $stat->value }}
-                                        </div>
-                                        <div class="font-bold text-slate-900 dark:text-white text-sm sm:text-base mt-0.5">
-                                            {{ $stat->title }}
-                                        </div>
-                                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                                            {{ $stat->description }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
+                <!-- Dynamic Impact Metric Cards (sourced from /admin/impact-metrics) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    @foreach ($displayMetrics as $metric)
+                        <x-impact-metric-card :metric="$metric" />
+                    @endforeach
                 </div>
+
+                @if ($siteSettings?->impact_footer_text)
+                    <div class="text-center max-w-3xl mx-auto mt-8 sm:mt-10">
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-0">
+                            {{ $siteSettings->impact_footer_text }}
+                        </p>
+                    </div>
+                @endif
             </div>
         </section>
 

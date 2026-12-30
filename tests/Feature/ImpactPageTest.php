@@ -3,6 +3,7 @@
 use App\Filament\Pages\ManageImpactPage;
 use App\Filament\Resources\ImpactMetrics\Pages\ListImpactMetrics;
 use App\Models\AchievementAward;
+use App\Models\ImpactMetric;
 use App\Models\LatestUpdate;
 use App\Models\SiteSetting;
 use App\Models\SuccessStory;
@@ -38,6 +39,47 @@ test('public impact page returns 200 and renders breadcrumbs and sections', func
         ->assertSee('Testimonials')
         ->assertSee('Achievements &amp; Awards', false)
         ->assertSee('News &amp; Events', false);
+});
+
+test('impact page renders active impact metrics from impact-metrics resource in order and excludes inactive', function () {
+    ImpactMetric::query()->delete();
+
+    ImpactMetric::factory()->create([
+        'title' => 'Households Supported',
+        'value' => '2500+',
+        'description' => 'Families given essential food relief during COVID-19.',
+        'icon' => 'heart',
+        'color' => 'orange',
+        'sort_order' => 2,
+        'is_active' => true,
+    ]);
+
+    ImpactMetric::factory()->create([
+        'title' => 'Inclusive Students Served',
+        'value' => '986+',
+        'description' => 'Students enrolled in our inclusive school community.',
+        'icon' => 'users',
+        'color' => 'green',
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    ImpactMetric::factory()->inactive()->create([
+        'title' => 'Hidden Draft Metric',
+        'value' => '9999+',
+        'sort_order' => 3,
+    ]);
+
+    $response = $this->get('/impact');
+
+    $response->assertSuccessful()
+        ->assertSeeInOrder(['Inclusive Students Served', 'Households Supported'])
+        ->assertSee('986+')
+        ->assertSee('2500+')
+        ->assertSee('Families given essential food relief during COVID-19.')
+        ->assertDontSee('Hidden Draft Metric')
+        ->assertDontSee('9999+')
+        ->assertDontSee('Student enrolled');
 });
 
 test('impact page displays seeded success story and testimonials', function () {
