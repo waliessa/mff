@@ -31,21 +31,28 @@
                     $mDesc = is_array($metric) ? ($metric['description'] ?? '') : $metric->description;
                     $mColor = is_array($metric) ? ($metric['color'] ?? 'orange') : $metric->color;
                     $isGreen = $mColor === 'green';
-                    $colorHex = $isGreen ? '#2AAC59' : '#EF7F2E';
+                    $textColorClass = $isGreen ? 'text-[#2AAC59]' : 'text-[#EF7F2E]';
+                    $accentBarClass = $isGreen ? 'bg-[#2AAC59]' : 'bg-[#EF7F2E]';
+                    $hoverBorderClass = $isGreen
+                        ? 'hover:border-[#2AAC59]/45 dark:hover:border-[#2AAC59]/50'
+                        : 'hover:border-[#EF7F2E]/45 dark:hover:border-[#EF7F2E]/50';
                 @endphp
-                <div class="bg-white dark:bg-slate-800/80 rounded-2xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-700/80 hover:-translate-y-1 transition-all">
-                    <div class="text-3xl sm:text-4xl font-black mb-1.5" style="color: {{ $colorHex }};">
-                        {{ $mValue }}
-                    </div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-1 leading-snug">
-                        {{ $mTitle }}
-                    </h3>
-                    @if ($mDesc)
-                        <div class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                            {{ $mDesc }}
+                <article class="group bg-white dark:bg-slate-800/80 rounded-2xl shadow-xs hover:shadow-lg border border-slate-200/85 dark:border-slate-700/80 {{ $hoverBorderClass }} hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
+                    <div class="h-1 w-full {{ $accentBarClass }} opacity-70 group-hover:opacity-100 transition-opacity duration-300 shrink-0"></div>
+                    <div class="p-6 flex flex-col flex-1">
+                        <div class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-none tabular-nums break-words mb-3 {{ $textColorClass }}">
+                            {{ $mValue }}
                         </div>
-                    @endif
-                </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-1.5 leading-snug">
+                            {{ $mTitle }}
+                        </h3>
+                        @if (filled($mDesc))
+                            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-0">
+                                {{ $mDesc }}
+                            </p>
+                        @endif
+                    </div>
+                </article>
             @endforeach
         </div>
     </div>
