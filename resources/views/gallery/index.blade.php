@@ -1,6 +1,6 @@
 @php
     $siteSettings = $siteSettings ?? rescue(fn () => \App\Models\SiteSetting::current(), null, false);
-    $heroBgImage = $siteSettings?->gallery_hero_bg_image_url ?? $siteSettings?->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+    $heroBgImage = $siteSettings?->gallery_hero_bg_image_url ?? asset('images/default-breadcrum.jpg');
     $schoolName = $siteSettings?->school_name ?? 'Mehnaz Fatima Foundation';
     $pageTitle = 'Campus & Activities Photo Gallery';
     $pageDescription = 'Explore photographs and visual moments of inclusive education, specialized therapies, campus life, and milestones at ' . $schoolName . '.';
@@ -214,13 +214,10 @@
                         </span>
                     </div>
 
-                    <!-- Page Headline & Subtitle -->
+                    <!-- Page Headline -->
                     <h1 class="text-base sm:text-lg lg:text-xl font-bold !text-white tracking-tight leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] !mb-0">
                         Photo Gallery &amp; Campus Life
                     </h1>
-                    <p class="text-xs sm:text-[13px] text-white/95 leading-relaxed font-normal max-w-xl drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] !mb-0">
-                        Visual glimpses into our inclusive classrooms, specialized rehabilitation therapies, sports days, student celebrations, and community initiatives in Gilgit-Baltistan.
-                    </p>
                 </div>
             </div>
         </section>

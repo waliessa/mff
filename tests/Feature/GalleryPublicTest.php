@@ -29,6 +29,8 @@ test('public gallery page returns 200 and renders categories and images with lig
     $response->assertSuccessful()
         ->assertSee('Campus &amp; Activities Photo Gallery', false)
         ->assertSee('Photo Gallery &amp; Campus Life', false)
+        ->assertSee('images/default-breadcrum.jpg', false)
+        ->assertDontSee('Visual glimpses into our inclusive classrooms')
         ->assertSee('Campus &amp; Classrooms', false)
         ->assertSee('Sensory Integration Play Therapy')
         ->assertSee('Rehab Wing Jutial')

@@ -362,7 +362,7 @@ class SiteSetting extends Model
             return Storage::disk('public')->url($this->gallery_hero_bg_image);
         }
 
-        return $this->about_hero_bg_image_url ?? asset('images/about/about-hero-bg.png');
+        return asset('images/default-breadcrum.jpg');
     }
 
     public function getMessagesHeroBgImageUrlAttribute(): string
