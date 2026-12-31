@@ -50,6 +50,21 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Settings Management
             'manage_settings',
+
+            // Trainings & Professional Development Management
+            'ViewAny:Training',
+            'View:Training',
+            'Create:Training',
+            'Update:Training',
+            'Delete:Training',
+            'DeleteAny:Training',
+            'Restore:Training',
+            'ForceDelete:Training',
+            'ForceDeleteAny:Training',
+            'RestoreAny:Training',
+            'Replicate:Training',
+            'Reorder:Training',
+            'View:ManageTrainingPage',
         ];
 
         foreach ($permissions as $permission) {
@@ -75,6 +90,19 @@ class RolesAndPermissionsSeeder extends Seeder
                 'edit_records',
                 'delete_records',
                 'manage_settings',
+                'ViewAny:Training',
+                'View:Training',
+                'Create:Training',
+                'Update:Training',
+                'Delete:Training',
+                'DeleteAny:Training',
+                'Restore:Training',
+                'ForceDelete:Training',
+                'ForceDeleteAny:Training',
+                'RestoreAny:Training',
+                'Replicate:Training',
+                'Reorder:Training',
+                'View:ManageTrainingPage',
             ],
             'Manager' => [
                 'access_admin_panel',
@@ -85,12 +113,22 @@ class RolesAndPermissionsSeeder extends Seeder
                 'create_records',
                 'edit_records',
                 'delete_records',
+                'ViewAny:Training',
+                'View:Training',
+                'Create:Training',
+                'Update:Training',
+                'Delete:Training',
+                'View:ManageTrainingPage',
             ],
             'Editor' => [
                 'access_admin_panel',
                 'view_records',
                 'create_records',
                 'edit_records',
+                'ViewAny:Training',
+                'View:Training',
+                'Create:Training',
+                'Update:Training',
             ],
             'User' => [
                 'view_records',

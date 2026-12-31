@@ -62,7 +62,7 @@
                             <svg class="w-3 h-3 text-slate-300 drop-shadow-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
-                            <span class="text-[#EF7F2E] font-semibold drop-shadow-xs line-clamp-1 max-w-xs sm:max-w-md">
+                            <span class="text-white font-semibold drop-shadow-xs line-clamp-1 max-w-xs sm:max-w-md">
                                 {{ $page->title }}
                             </span>
                         </nav>

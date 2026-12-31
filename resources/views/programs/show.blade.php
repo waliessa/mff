@@ -120,14 +120,14 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                     </svg>
                                 @endif
-                                <span class="text-[#EF7F2E] font-semibold drop-shadow-xs truncate max-w-xs">
+                                <span class="text-white font-semibold drop-shadow-xs truncate max-w-xs">
                                     {{ $program->title }}
                                 </span>
                             </nav>
 
                             @if ($program->category)
-                                <a href="{{ route('programs.category', $program->category->slug) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#EF7F2E]/20 text-[#EF7F2E] hover:bg-[#EF7F2E]/30 border border-[#EF7F2E]/30 drop-shadow-xs !no-underline transition-colors">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
+                                <a href="{{ route('programs.category', $program->category->slug) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#EF7F2E] text-white hover:bg-[#D96B1D] border border-[#EF7F2E]/80 shadow-xs !no-underline transition-colors">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
                                     {{ $program->category->name }}
                                 </a>
                             @endif

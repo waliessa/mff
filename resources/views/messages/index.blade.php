@@ -62,11 +62,11 @@
                             <svg class="w-3 h-3 text-slate-300 drop-shadow-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
-                            <span class="text-[#EF7F2E] font-semibold drop-shadow-xs">{{ $pageTitle }}</span>
+                            <span class="text-white font-semibold drop-shadow-xs">{{ $pageTitle }}</span>
                         </nav>
 
-                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#EF7F2E]/20 text-[#EF7F2E] border border-[#EF7F2E]/30 drop-shadow-xs">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#EF7F2E] text-white border border-[#EF7F2E]/80 shadow-xs">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
                             Leadership Perspectives
                         </span>
                     </div>

@@ -81,6 +81,7 @@ class NavigationSeeder extends Seeder
             ['title' => 'Special Needs & Therapy', 'url' => '#programs', 'description' => 'Speech, physio & behavioral rehabilitation', 'sort_order' => 2],
             ['title' => 'Early Childhood Development', 'url' => '#programs', 'description' => 'Montessori-inspired foundation programs', 'sort_order' => 3],
             ['title' => 'Community & Water Projects', 'url' => '#programs', 'description' => 'Clean drinking water & nutrition drives', 'sort_order' => 4],
+            ['title' => 'Trainings & Professional Development', 'url' => '/trainings', 'description' => 'Campus workshops, internships & capacity building', 'sort_order' => 5],
         ];
 
         foreach ($programsChildren as $child) {

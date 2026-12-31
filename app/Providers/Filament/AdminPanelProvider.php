@@ -63,6 +63,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Careers Section')->icon(Heroicon::OutlinedBriefcase)->collapsed(),
                 NavigationGroup::make('Academic Management')->icon(Heroicon::OutlinedCalendarDays)->collapsed(),
                 NavigationGroup::make('Academic Programs')->icon(Heroicon::OutlinedAcademicCap)->collapsed(),
+                NavigationGroup::make('Trainings Section')->icon(Heroicon::OutlinedPresentationChartLine)->collapsed(),
                 NavigationGroup::make('Website Management')->icon(Heroicon::OutlinedGlobeAlt)->collapsed(),
                 NavigationGroup::make('Donation Section')->icon(Heroicon::OutlinedHeart)->collapsed(),
                 NavigationGroup::make('Volunteer Section')->icon(Heroicon::OutlinedUserGroup)->collapsed(),
@@ -350,6 +351,8 @@ class AdminPanelProvider extends PanelProvider
                     li[data-group-label="Academic Management"] .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-icon { color: #818CF8 !important; }
                     li[data-group-label="Academic Programs"] .fi-sidebar-group-btn > svg:first-child,
                     li[data-group-label="Academic Programs"] .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-icon { color: #38BDF8 !important; }
+                    li[data-group-label="Trainings Section"] .fi-sidebar-group-btn > svg:first-child,
+                    li[data-group-label="Trainings Section"] .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-icon { color: #FB923C !important; }
                     li[data-group-label="Website Management"] .fi-sidebar-group-btn > svg:first-child,
                     li[data-group-label="Website Management"] .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-icon { color: #2DD4BF !important; }
                     li[data-group-label="Donation Section"] .fi-sidebar-group-btn > svg:first-child,

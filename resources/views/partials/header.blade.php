@@ -130,6 +130,7 @@
                         (object) ['title' => 'Our Team', 'description' => 'Patrons, Board & Leadership', 'formatted_url' => url('/our-team'), 'target' => '_self'],
                         (object) ['title' => 'Organogram', 'description' => 'Our leadership & organizational structure', 'formatted_url' => url('/organogram'), 'target' => '_self'],
                         (object) ['title' => 'School Facilities', 'description' => 'Therapeutic, athletic & academic spaces', 'formatted_url' => route('facilities.index'), 'target' => '_self'],
+                        (object) ['title' => 'Trainings & Development', 'description' => 'Professional development, workshops & internships', 'formatted_url' => route('trainings.index'), 'target' => '_self'],
                     ]),
                 ],
                 (object) [
@@ -275,6 +276,15 @@
                 $itemTitle = strtolower($item->title ?? '');
                 $itemUrlLower = strtolower($url);
                 if ($itemTitle === 'impact' || str_contains($itemUrlLower, 'impact')) {
+                    return true;
+                }
+            }
+
+            // 5. Trainings route match
+            if (request()->routeIs('trainings.*') || request()->is('trainings*')) {
+                $itemTitle = strtolower($item->title ?? '');
+                $itemUrlLower = strtolower($url);
+                if (str_contains($itemTitle, 'training') || str_contains($itemUrlLower, 'training')) {
                     return true;
                 }
             }

@@ -223,6 +223,12 @@
                                 </a>
                             </li>
                             <li>
+                                <a href="{{ route('trainings.index') }}" class="footer-nav-link group flex items-start gap-2 text-slate-300 font-medium hover:text-[#EF7F2E] transition-colors py-0.5 leading-snug !no-underline">
+                                    <span class="text-[#2AAC59] group-hover:text-[#EF7F2E] group-hover:translate-x-1 transition-all text-sm font-bold leading-snug shrink-0">&rsaquo;</span>
+                                    <span>Trainings &amp; Development</span>
+                                </a>
+                            </li>
+                            <li>
                                 <a href="{{ url('/annual-reports') }}" class="footer-nav-link group flex items-start gap-2 text-slate-300 font-medium hover:text-[#EF7F2E] transition-colors py-0.5 leading-snug !no-underline">
                                     <span class="text-[#2AAC59] group-hover:text-[#EF7F2E] group-hover:translate-x-1 transition-all text-sm font-bold leading-snug shrink-0">&rsaquo;</span>
                                     <span>Annual Financials</span>

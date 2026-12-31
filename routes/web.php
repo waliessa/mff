@@ -21,6 +21,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SchoolFacilityController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VideoGalleryController;
 use App\Http\Controllers\VolunteerController;
 use App\Models\AboutPillar;
@@ -214,6 +215,13 @@ Route::get('/facilities/{facility:slug}', [SchoolFacilityController::class, 'sho
 Route::redirect('/school-facilities', '/facilities');
 Route::redirect('/about/facilities', '/facilities');
 Route::redirect('/about/school-facilities', '/facilities');
+
+Route::get('/trainings', [TrainingController::class, 'index'])->name('trainings.index');
+Route::redirect('/training', '/trainings');
+Route::redirect('/professional-development', '/trainings');
+Route::redirect('/trainings-and-professional-development', '/trainings');
+Route::redirect('/about/trainings', '/trainings');
+Route::redirect('/programs/trainings', '/trainings');
 
 Route::get('/programs', [ProgramController::class, 'index'])->name('programs.index');
 Route::get('/programs/category/{category:slug}', [ProgramController::class, 'category'])->name('programs.category');

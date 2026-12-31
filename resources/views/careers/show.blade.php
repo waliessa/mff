@@ -81,10 +81,10 @@
                             <svg class="w-3 h-3 text-slate-300 drop-shadow-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
-                            <span class="text-[#EF7F2E] font-semibold drop-shadow-xs truncate max-w-xs">{{ $job->title }}</span>
+                            <span class="text-white font-semibold drop-shadow-xs truncate max-w-xs">{{ $job->title }}</span>
                         </nav>
 
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2AAC59]/20 text-[#2AAC59] border border-[#2AAC59]/30 drop-shadow-xs">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2AAC59] text-white border border-[#2AAC59]/80 shadow-xs">
                             {{ $job->department }}
                         </span>
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/10 text-white border border-white/15 drop-shadow-xs">

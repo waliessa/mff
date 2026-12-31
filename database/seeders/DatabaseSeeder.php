@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             PostSeeder::class,
             CustomPageSeeder::class,
             DownloadSeeder::class,
+            TrainingSeeder::class,
         ]);
     }
 }
