@@ -199,6 +199,7 @@ Route::redirect('/documents', '/downloads');
 Route::redirect('/resources/downloads', '/downloads');
 
 Route::get('/donate', [DonationController::class, 'index'])->name('donate');
+Route::post('/donate/feedback', [DonationController::class, 'storeFeedback'])->name('donate.feedback');
 Route::redirect('/donations', '/donate');
 Route::redirect('/donation', '/donate');
 Route::redirect('/give', '/donate');
