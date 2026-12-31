@@ -798,7 +798,7 @@
                         <!-- Cloudflare Turnstile (automatically skipped on local) -->
                         @if ($isTurnstileActive && filled($turnstileSiteKey))
                             <div class="pt-1">
-                                <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="auto"></div>
+                                <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="light"></div>
                                 @error('turnstile')
                                     <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
                                 @enderror

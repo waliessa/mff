@@ -24,7 +24,7 @@
 
                     this.widgetId = window.turnstile.render(this.$refs.turnstileContainer, {
                         sitekey: this.siteKey,
-                        theme: 'auto',
+                        theme: 'light',
                         callback: (token) => {
                             $wire.set('turnstileToken', token, false);
                         },

@@ -510,7 +510,7 @@
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
                                     Security Verification<span class="text-[#EF7F2E] ml-0.5 font-bold">*</span>
                                 </label>
-                                <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="auto"></div>
+                                <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="light"></div>
                                 @error('turnstile')
                                     <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
                                 @enderror

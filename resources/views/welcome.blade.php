@@ -1554,7 +1554,7 @@
                     <!-- Cloudflare Turnstile Integration (automatically skipped on local) -->
                     @if ($siteSettings?->shouldRenderTurnstileWidget())
                         <div class="pt-2 flex flex-col items-center justify-center">
-                            <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="auto"></div>
+                            <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="light"></div>
                             @error('cf-turnstile-response')
                                 <p class="text-xs text-rose-500 font-medium mt-1">{{ $message }}</p>
                             @enderror

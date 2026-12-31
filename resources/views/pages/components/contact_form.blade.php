@@ -32,7 +32,7 @@
             </div>
             @if ($siteSettings?->shouldRenderTurnstileWidget())
                 <div class="pt-1">
-                    <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="auto"></div>
+                    <div class="cf-turnstile" data-sitekey="{{ $siteSettings->effective_turnstile_site_key }}" data-theme="light"></div>
                     @error('cf-turnstile-response')
                         <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
                     @enderror

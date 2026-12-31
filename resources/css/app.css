@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -41,6 +42,11 @@
 }
 
 @layer base {
+    :root {
+        color-scheme: light;
+        color-scheme: only light;
+    }
+
     body {
         @apply font-sans text-mff-text;
         font-size: 1rem;
