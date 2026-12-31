@@ -17,8 +17,8 @@
                 'label' => 'Alumni',
                 'value' => '900 +',
                 'icon' => 'graduation-cap',
-                'icon_color' => '#EF7F2E',
-                'card_theme_color' => '#EF7F2E',
+                'icon_color' => '#2AAC59',
+                'card_theme_color' => '#2AAC59',
                 'card_bg_color' => '#ffffff',
                 'is_active' => true,
             ],
@@ -35,8 +35,8 @@
                 'label' => 'Students',
                 'value' => '700+',
                 'icon' => 'students',
-                'icon_color' => '#EF7F2E',
-                'card_theme_color' => '#EF7F2E',
+                'icon_color' => '#2AAC59',
+                'card_theme_color' => '#2AAC59',
                 'card_bg_color' => '#ffffff',
                 'is_active' => true,
             ],
@@ -47,8 +47,17 @@
         ->filter(fn ($item) => (bool) ($item['is_active'] ?? true))
         ->values();
 
+    $statCount = $activeStats->count();
     $statsKicker = $siteSettings?->stats_section_kicker ?: 'Statistics';
     $statsTitle = $siteSettings?->stats_section_title ?: 'Some Statistics About MFF';
+
+    // Smart card width for perfectly balanced centered rows (e.g. 4+3 for 7, 3+3 for 6, 4 for 4)
+    $cardWidthClasses = match (true) {
+        $statCount === 1 => 'w-full sm:w-80',
+        $statCount === 2 => 'w-full sm:w-[calc(50%-0.625rem)] lg:w-80',
+        $statCount === 3, $statCount === 6 => 'w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)]',
+        default => 'w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.938rem)]',
+    };
 
     $parseValue = function (string $raw): array {
         $raw = trim($raw);
@@ -58,6 +67,7 @@
             $number = is_numeric($numericStr) ? (float) $numericStr : 0;
             $suffix = $matches[3];
             $hasComma = str_contains($matches[2], ',');
+
             return [
                 'prefix' => $prefix,
                 'target' => $number,
@@ -67,6 +77,7 @@
                 'raw' => $raw,
             ];
         }
+
         return [
             'prefix' => '',
             'target' => 0,
@@ -86,36 +97,50 @@
             $r = hexdec(substr($clean, 0, 2));
             $g = hexdec(substr($clean, 2, 2));
             $b = hexdec(substr($clean, 4, 2));
+
             return "rgba({$r}, {$g}, {$b}, {$alpha})";
         }
+
         return "rgba(239, 127, 46, {$alpha})";
     };
 @endphp
 
 @if ($statsSectionActive && $activeStats->isNotEmpty())
-    <section id="homepage-statistics" class="py-10 sm:py-14 bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Section Header (Aligned & Equal to Sibling Sections: Center, 2xl sm:3xl lg:4xl font-extrabold) -->
-            <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 space-y-2.5">
+    <section id="homepage-statistics" class="relative overflow-hidden py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#FDF6EB]/80 via-[#FAF7F2]/50 to-white dark:from-slate-900/90 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200/80 dark:border-slate-800">
+        <!-- Subtle Ambient Brand Glows -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#EF7F2E]/[0.07] blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#2AAC59]/[0.07] blur-3xl" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
                 @if (filled($statsKicker))
                     <div>
-                        <span class="text-xs sm:text-sm font-bold tracking-wider text-[#EF7F2E] uppercase inline-block">
-                            {{ $statsKicker }}
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase bg-orange-100/80 dark:bg-orange-950/60 text-[#D96B1D] dark:text-orange-300 border border-orange-200/80 dark:border-orange-800/60">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#EF7F2E]"></span>
+                            <span>{{ $statsKicker }}</span>
                         </span>
                     </div>
                 @endif
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-['Outfit',var(--font-sans)]">
                     {{ $statsTitle }}
                 </h2>
+
+                <div class="flex items-center justify-center gap-1.5 pt-0.5" aria-hidden="true">
+                    <span class="h-1 w-10 rounded-full bg-[#EF7F2E]"></span>
+                    <span class="h-1 w-5 rounded-full bg-[#2AAC59]"></span>
+                </div>
+
                 @if (filled($siteSettings?->stats_section_description))
-                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto pt-1 !mb-0">
                         {{ $siteSettings->stats_section_description }}
                     </p>
                 @endif
             </div>
 
-            <!-- Statistics Cards Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            <!-- Centered Symmetrical Metric Cards Grid -->
+            <div class="flex flex-wrap justify-center gap-4 sm:gap-5">
                 @foreach ($activeStats as $stat)
                     @php
                         $statValueRaw = (string) ($stat['value'] ?? '0');
@@ -123,141 +148,163 @@
                         $statIcon = strtolower((string) ($stat['icon'] ?? 'building'));
                         $themeColor = !empty($stat['card_theme_color']) ? $stat['card_theme_color'] : '#EF7F2E';
                         $iconColor = !empty($stat['icon_color']) ? $stat['icon_color'] : $themeColor;
-                        $cardBg = !empty($stat['card_bg_color']) ? $stat['card_bg_color'] : '#ffffff';
+                        $rawCardBg = trim((string) ($stat['card_bg_color'] ?? ''));
+                        $isDefaultWhiteBg = $rawCardBg === '' || in_array(strtolower($rawCardBg), ['#fff', '#ffffff'], true);
                         $parsed = $parseValue($statValueRaw);
-                        $badgeBg = $hexToRgba($themeColor, 0.12);
+                        $iconTintBg = $hexToRgba($iconColor, 0.11);
+                        $iconRingColor = $hexToRgba($iconColor, 0.22);
+                        $cornerGlow = $hexToRgba($themeColor, 0.12);
                     @endphp
 
-                    <div
-                        class="group relative overflow-hidden rounded-2xl p-7 sm:p-8 border border-slate-100 dark:border-slate-800 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col items-center justify-center text-center"
-                        style="background-color: {{ $cardBg }};"
+                    <article
+                        class="{{ $cardWidthClasses }} group relative overflow-hidden rounded-2xl p-5 sm:p-6 {{ $isDefaultWhiteBg ? 'bg-white dark:bg-slate-900' : '' }} border border-slate-200/85 dark:border-slate-800 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.13)] dark:hover:shadow-[0_18px_36px_-12px_rgba(0,0,0,0.45)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between text-left"
+                        @if (! $isDefaultWhiteBg) style="background-color: {{ $rawCardBg }};" @endif
                         onmouseenter="this.style.borderColor = '{{ $themeColor }}66'"
                         onmouseleave="this.style.borderColor = ''"
                     >
-                        <!-- Faint Architectural City Skyline Watermark -->
+                        <!-- Crisp Top Accent Bar -->
                         <div
-                            class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none opacity-[0.08] dark:opacity-[0.04] overflow-hidden flex items-end justify-center transition-opacity duration-300 group-hover:opacity-[0.14]"
-                            style="color: {{ $themeColor }};"
+                            class="absolute top-0 inset-x-0 h-[3px] opacity-85 group-hover:opacity-100 transition-opacity"
+                            style="background: linear-gradient(90deg, {{ $iconColor }}, {{ $themeColor }});"
                             aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 400 80" class="w-full h-full" fill="currentColor" preserveAspectRatio="none">
-                                <path d="M0,80 L0,55 L15,55 L15,40 L30,40 L30,55 L45,55 L45,25 L65,25 L65,55 L80,55 L80,45 L95,45 L95,55 L115,55 L115,18 L140,18 L140,55 L155,55 L155,32 L175,32 L175,55 L195,55 L195,28 L210,28 L210,12 L230,12 L230,28 L245,28 L245,55 L265,55 L265,38 L280,38 L280,55 L300,55 L300,22 L325,22 L325,55 L345,55 L345,34 L365,34 L365,55 L400,55 L400,80 Z" />
-                            </svg>
+                        ></div>
+
+                        <!-- Soft Corner Ambient Glow -->
+                        <div
+                            class="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-300"
+                            style="background: radial-gradient(circle, {{ $cornerGlow }} 0%, transparent 70%);"
+                            aria-hidden="true"
+                        ></div>
+
+                        <!-- Top Row: Refined Icon Squircle + Subtle Accent Dot -->
+                        <div class="relative z-10 flex items-start justify-between gap-3 mb-5">
+                            <div
+                                class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105"
+                                style="background-color: {{ $iconTintBg }}; color: {{ $iconColor }}; box-shadow: inset 0 0 0 1px {{ $iconRingColor }};"
+                            >
+                                @if ($statIcon === 'building' || $statIcon === 'classrooms' || $statIcon === 'school')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                                    </svg>
+                                @elseif ($statIcon === 'graduation-cap' || $statIcon === 'alumni' || $statIcon === 'graduates')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
+                                    </svg>
+                                @elseif ($statIcon === 'teachers' || $statIcon === 'teacher' || $statIcon === 'faculty')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                                    </svg>
+                                @elseif ($statIcon === 'students' || $statIcon === 'children' || $statIcon === 'youth')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                                    </svg>
+                                @elseif ($statIcon === 'book-open' || $statIcon === 'books')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+                                    </svg>
+                                @elseif ($statIcon === 'award' || $statIcon === 'medal')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+                                    </svg>
+                                @elseif ($statIcon === 'heart' || $statIcon === 'care')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                                    </svg>
+                                @elseif ($statIcon === 'users' || $statIcon === 'community')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                    </svg>
+                                @elseif ($statIcon === 'globe')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253" />
+                                    </svg>
+                                @elseif ($statIcon === 'trophy')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
+                                    </svg>
+                                @elseif ($statIcon === 'smile')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z" />
+                                    </svg>
+                                @else
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814" />
+                                    </svg>
+                                @endif
+                            </div>
+
+                            <span
+                                class="w-2.5 h-2.5 rounded-full mt-1 opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all"
+                                style="background-color: {{ $themeColor }};"
+                                aria-hidden="true"
+                            ></span>
                         </div>
 
-                        <!-- Icon Circular Badge Container -->
-                        <div
-                            class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center mx-auto mb-5 transition-transform duration-300 group-hover:scale-110 shrink-0 relative z-10"
-                            style="background-color: {{ $badgeBg }}; color: {{ $iconColor }};"
-                        >
-                            @if ($statIcon === 'building' || $statIcon === 'classrooms' || $statIcon === 'school')
-                                <!-- Solid Classroom/Building Silhouette Icon -->
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M4 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v18h2a1 1 0 1 1 0 2H2a1 1 0 1 1 0-2h2V3zm4 3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H8zm6 0a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2zm-6 6a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H8zm6 0a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-2zM9 19v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3H9z"/>
-                                </svg>
-                            @elseif ($statIcon === 'graduation-cap' || $statIcon === 'alumni' || $statIcon === 'graduates')
-                                <!-- Solid Student Graduate with Mortarboard Silhouette Icon -->
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2 1 7l11 5 9-4.09V15h2V7L12 2z"/>
-                                    <path d="M12 14.5c2.2 0 4-1.8 4-4a4 4 0 0 0-8 0c0 2.2 1.8 4 4 4z"/>
-                                    <path d="M5 21c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v1H5v-1z"/>
-                                </svg>
-                            @elseif ($statIcon === 'teachers' || $statIcon === 'teacher' || $statIcon === 'faculty')
-                                <!-- Solid Teachers & Faculty Group Silhouette Icon -->
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <circle cx="12" cy="7" r="3.2"/>
-                                    <path d="M7 19.5c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5V21H7v-1.5z"/>
-                                    <circle cx="5.5" cy="8.5" r="2.5"/>
-                                    <path d="M1 19.5c0-2.2 1.8-3.5 4-3.5.7 0 1.4.2 2 .5-.6.9-1 2-1 3.2V21H1v-1.5z"/>
-                                    <circle cx="18.5" cy="8.5" r="2.5"/>
-                                    <path d="M18 16.5c.6-.3 1.3-.5 2-.5 2.2 0 4 1.3 4 3.5V21h-5v-1.3c0-1.2-.4-2.3-1-3.2z"/>
-                                </svg>
-                            @elseif ($statIcon === 'students' || $statIcon === 'children' || $statIcon === 'youth')
-                                <!-- Solid Two Students Silhouette Icon -->
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <circle cx="7.5" cy="7" r="3.2"/>
-                                    <path d="M2 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5v2H2v-2z"/>
-                                    <circle cx="16.5" cy="7" r="3.2"/>
-                                    <path d="M11 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5v2h-11v-2z"/>
-                                </svg>
-                            @elseif ($statIcon === 'book-open' || $statIcon === 'books')
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M19 2H6c-1.2 0-2.2.9-2.4 2.1C3.2 4.6 3 5.3 3 6v13c0 1.7 1.3 3 3 3h13c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 20c-.6 0-1-.4-1-1s.4-1 1-1h13v2H6zm13-4H6c-1.1 0-2 .4-2.6 1-.3-.3-.4-.6-.4-1V6c0-.6.4-1 1-1h14v11z"/>
-                                </svg>
-                            @elseif ($statIcon === 'award' || $statIcon === 'medal')
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C9.24 2 7 4.24 7 7c0 2.45 1.76 4.49 4.08 4.92L8.5 17.5l2.5-1.5 2.5 1.5-1.08-3.08A4.992 4.992 0 0 0 17 7c0-2.76-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"/>
-                                    <path d="M12 17.5 15.5 22l-3.5-1.5-3.5 1.5 3.5-4.5z"/>
-                                </svg>
-                            @elseif ($statIcon === 'heart' || $statIcon === 'care')
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                </svg>
-                            @elseif ($statIcon === 'users' || $statIcon === 'community')
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
-                                </svg>
-                            @elseif ($statIcon === 'globe')
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-                                </svg>
-                            @elseif ($statIcon === 'trophy')
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H8v2h8v-2h-3v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
-                                </svg>
-                            @elseif ($statIcon === 'smile')
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>
-                                </svg>
-                            @else
-                                <!-- Default Academic Cap -->
-                                <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
-                                    <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
-                                </svg>
-                            @endif
-                        </div>
-
-                        <!-- Counter Number (Starts at 0 on website load and animates up to target) -->
-                        <div
-                            class="text-2xl sm:text-3xl lg:text-[2.25rem] font-extrabold text-slate-900 dark:text-white tracking-tight mb-1.5 relative z-10"
-                            x-data="{
-                                target: {{ (float) $parsed['target'] }},
-                                prefix: '{{ addslashes($parsed['prefix']) }}',
-                                suffix: '{{ addslashes($parsed['suffix']) }}',
-                                hasComma: {{ $parsed['has_comma'] ? 'true' : 'false' }},
-                                display: '{{ addslashes($parsed['initial']) }}',
-                                init() {
-                                    const startVal = 0;
-                                    const endVal = this.target;
-                                    const duration = 2000;
-                                    const startTime = performance.now();
-                                    const step = (now) => {
-                                        const elapsed = now - startTime;
-                                        const progress = Math.min(elapsed / duration, 1);
-                                        const easeOut = 1 - Math.pow(1 - progress, 3);
-                                        const val = Math.floor(startVal + (endVal - startVal) * easeOut);
-                                        const formatted = this.hasComma ? val.toLocaleString() : val;
-                                        this.display = this.prefix + formatted + this.suffix;
-                                        if (progress < 1) {
-                                            requestAnimationFrame(step);
+                        <!-- Metric Number & Label -->
+                        <div class="relative z-10 space-y-2">
+                            <div
+                                class="font-['Outfit',var(--font-sans)] text-3xl sm:text-[2.2rem] font-extrabold text-slate-900 dark:text-white tracking-tight leading-none tabular-nums"
+                                x-data="{
+                                    target: {{ (float) $parsed['target'] }},
+                                    prefix: '{{ addslashes($parsed['prefix']) }}',
+                                    suffix: '{{ addslashes($parsed['suffix']) }}',
+                                    hasComma: {{ $parsed['has_comma'] ? 'true' : 'false' }},
+                                    display: '{{ addslashes($parsed['initial']) }}',
+                                    started: false,
+                                    animate() {
+                                        if (this.started) return;
+                                        this.started = true;
+                                        const startVal = 0;
+                                        const endVal = this.target;
+                                        const duration = 1800;
+                                        const startTime = performance.now();
+                                        const step = (now) => {
+                                            const elapsed = now - startTime;
+                                            const progress = Math.min(elapsed / duration, 1);
+                                            const easeOut = 1 - Math.pow(1 - progress, 3);
+                                            const val = Math.floor(startVal + (endVal - startVal) * easeOut);
+                                            const formatted = this.hasComma ? val.toLocaleString() : val;
+                                            this.display = this.prefix + formatted + this.suffix;
+                                            if (progress < 1) {
+                                                requestAnimationFrame(step);
+                                            } else {
+                                                const finalVal = this.hasComma ? endVal.toLocaleString() : endVal;
+                                                this.display = this.prefix + finalVal + this.suffix;
+                                            }
+                                        };
+                                        requestAnimationFrame(step);
+                                    },
+                                    init() {
+                                        if ('IntersectionObserver' in window) {
+                                            const io = new IntersectionObserver((entries) => {
+                                                if (entries.some((e) => e.isIntersecting)) {
+                                                    this.animate();
+                                                    io.disconnect();
+                                                }
+                                            }, { threshold: 0.2 });
+                                            io.observe(this.$el);
                                         } else {
-                                            const finalVal = this.hasComma ? endVal.toLocaleString() : endVal;
-                                            this.display = this.prefix + finalVal + this.suffix;
+                                            this.animate();
                                         }
-                                    };
-                                    requestAnimationFrame(step);
-                                }
-                            }"
-                        >
-                            <span x-text="display">{{ $parsed['initial'] }}</span>
-                        </div>
+                                    }
+                                }"
+                            >
+                                <span x-text="display">{{ $parsed['initial'] }}</span>
+                            </div>
 
-                        <!-- Card Label -->
-                        <div class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200 relative z-10 leading-snug">
-                            {{ $statLabel }}
+                            <!-- Expanding Brand Accent Micro-Rule -->
+                            <div
+                                class="h-0.5 w-7 group-hover:w-12 rounded-full transition-all duration-300"
+                                style="background-color: {{ $themeColor }};"
+                                aria-hidden="true"
+                            ></div>
+
+                            <!-- Card Label -->
+                            <p class="text-xs sm:text-[13.5px] font-semibold text-slate-600 dark:text-slate-300 leading-snug !mb-0 capitalize">
+                                {{ $statLabel }}
+                            </p>
                         </div>
-                    </div>
+                    </article>
                 @endforeach
             </div>
         </div>
