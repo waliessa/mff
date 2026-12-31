@@ -32,13 +32,15 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-
+use Filament\Enums\ThemeMode;
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
         return $panel
+            ->defaultThemeMode(ThemeMode::Light)
             ->default()
+            ->darkMode(false)
             ->id('admin')
             ->path('cms_admin_access')
             ->login(Login::class)
