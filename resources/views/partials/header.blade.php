@@ -4,6 +4,9 @@
         mobileMenuOpen: false,
         openDropdown: null,
         mobileDropdown: null,
+        navVisibleCount: null,
+        navItemWidths: [],
+        lastIs2xl: window.innerWidth >= 1536,
         currentHash: window.location.hash || '',
         activeHash: (window.location.hash || '').replace('#', '').toLowerCase(),
         init() {
@@ -41,6 +44,87 @@
                     }
                 });
             }
+
+            this.$nextTick(() => {
+                this.measureAndUpdateNav();
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => this.measureAndUpdateNav(true));
+                }
+                const headerRow = this.$refs.headerRow;
+                if (headerRow && typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(() => this.measureAndUpdateNav(false));
+                    ro.observe(headerRow);
+                } else {
+                    window.addEventListener('resize', () => this.measureAndUpdateNav(false), { passive: true });
+                }
+            });
+        },
+        measureAndUpdateNav(forceRemeasure = false) {
+            const nav = this.$refs.desktopNav;
+            if (!nav || window.innerWidth < 1280) {
+                this.navVisibleCount = null;
+                return;
+            }
+
+            const items = Array.from(nav.querySelectorAll('[data-nav-index]'));
+            if (!items.length) {
+                this.navVisibleCount = 0;
+                return;
+            }
+
+            const is2xl = window.innerWidth >= 1536;
+            const crossedBreakpoint = is2xl !== this.lastIs2xl;
+            this.lastIs2xl = is2xl;
+
+            if (forceRemeasure || crossedBreakpoint || this.navItemWidths.length !== items.length) {
+                this.navVisibleCount = null;
+                this.$nextTick(() => {
+                    this.navItemWidths = items.map(el => Math.ceil(el.getBoundingClientRect().width));
+                    this.computeNavFit();
+                });
+                return;
+            }
+
+            this.computeNavFit();
+        },
+        computeNavFit() {
+            const nav = this.$refs.desktopNav;
+            if (!nav || window.innerWidth < 1280) {
+                this.navVisibleCount = null;
+                return;
+            }
+
+            const available = nav.clientWidth;
+            if (available <= 0 || !this.navItemWidths.length) {
+                return;
+            }
+
+            const computedStyle = window.getComputedStyle(nav);
+            const gap = parseFloat(computedStyle.columnGap || computedStyle.gap || '4') || 4;
+            const totalItems = this.navItemWidths.length;
+
+            const totalAllWidth = this.navItemWidths.reduce((sum, w, idx) => sum + w + (idx > 0 ? gap : 0), 0);
+            if (totalAllWidth <= available) {
+                this.navVisibleCount = totalItems;
+                return;
+            }
+
+            const moreButtonWidth = 78 + gap;
+            const budget = Math.max(0, available - moreButtonWidth);
+            let used = 0;
+            let count = 0;
+
+            for (let i = 0; i < totalItems; i++) {
+                const nextWidth = this.navItemWidths[i] + (count > 0 ? gap : 0);
+                if (used + nextWidth <= budget) {
+                    used += nextWidth;
+                    count++;
+                } else {
+                    break;
+                }
+            }
+
+            this.navVisibleCount = count;
         },
         isNavActive(hashTarget, isServerActive) {
             const isHomePage = (window.location.pathname === '/' || window.location.pathname === '');
@@ -335,7 +419,7 @@
     @if ($showTopbar)
         <!-- Top Utility Bar (Visible on mobile and desktop) -->
         <div class="topbar block bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800/80 text-[12px] sm:text-[13px] py-1.5 px-4 sm:px-6 lg:px-8 transition-colors">
-            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+            <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
                 <!-- Left: Social Media Icons -->
                 <div class="flex items-center gap-1 sm:gap-2 text-[#EF7F2E] shrink-0">
                     @if (!empty($siteSettings?->social_links))
@@ -399,29 +483,42 @@
 
     <!-- Main Navigation Header -->
     <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 shadow-xs transition-colors z-30 px-2.5 min-[380px]:px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex items-center justify-between h-14 sm:h-20 gap-1.5 min-[380px]:gap-2 sm:gap-4">
-                <!-- Brand: Logo & Tagline -->
-                <a href="{{ url('/') }}" class="flex items-center gap-1.5 min-[380px]:gap-2.5 sm:gap-3.5 min-w-0 group py-1 hover:no-underline no-underline shrink min-w-0">
+        <div class="max-w-[1440px] mx-auto">
+            <div x-ref="headerRow" class="flex items-center justify-between h-14 sm:h-20 gap-2 sm:gap-3 xl:gap-4 2xl:gap-6">
+                <!-- Brand: Logo & Tagline (Never truncates on desktop) -->
+                <a href="{{ url('/') }}" class="flex items-center gap-1.5 min-[380px]:gap-2.5 sm:gap-3 min-w-0 shrink xl:shrink-0 group py-1 hover:no-underline no-underline">
                     <!-- Official Mehnaz Fatima Foundation Circular Seal Logo -->
                     <img
                         src="{{ $siteSettings?->logo_url ?? asset('images/logo.png') }}"
                         alt="{{ $siteSettings?->logo_alt ?? ($siteSettings?->school_name ?? 'Mehnaz Fatima Foundation Logo') }}"
-                        class="w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform drop-shadow-xs"
+                        class="w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-10 sm:h-10 xl:w-10 xl:h-10 2xl:w-11 2xl:h-11 rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform drop-shadow-xs"
                     >
                     <div class="flex flex-col min-w-0">
-                        <span class="text-[11.5px] min-[360px]:text-[12.5px] min-[400px]:text-[14px] sm:text-[15px] md:text-[16px] 2xl:text-[18px] font-bold text-[#EF7F2E] tracking-tight leading-tight whitespace-nowrap hover:no-underline no-underline transition-colors truncate max-w-[130px] min-[360px]:max-w-[170px] min-[420px]:max-w-none">
+                        <span class="text-[11.5px] min-[360px]:text-[12.5px] min-[400px]:text-[14px] sm:text-[15px] md:text-[16px] xl:text-[15.5px] 2xl:text-[17px] font-bold text-[#EF7F2E] tracking-tight leading-tight whitespace-nowrap hover:no-underline no-underline transition-colors truncate xl:overflow-visible xl:text-clip max-w-[145px] min-[360px]:max-w-[180px] min-[420px]:max-w-none">
                             {{ $siteSettings?->school_name ?? 'Mehnaz Fatima Foundation' }}
                         </span>
-                        <span class="hidden md:block text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-normal leading-tight mt-0.5 truncate tracking-tight hover:no-underline no-underline">
+                        <span class="hidden md:block text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-normal leading-tight mt-0.5 whitespace-nowrap tracking-tight hover:no-underline no-underline">
                             {{ $siteSettings?->school_tagline ?? 'Stimulating lives through quality education & inclusive services' }}
                         </span>
                     </div>
                 </a>
 
-                <!-- Desktop Navigation Menu with Interactive Dropdowns (Text: #212529, Hover: MFF-Orange #EF7F2E, Active: #EF7F2E, No Underline) -->
-                <nav class="menubar hidden xl:flex items-center gap-4 xl:gap-5 2xl:gap-7 text-[13px] font-medium text-[#212529] dark:text-slate-100">
-                    @foreach ($mainNavItems as $navItem)
+                <!-- Desktop Navigation Menu with Interactive Dropdowns & Automatic Priority+ Overflow -->
+                @php
+                    $desktopNavCount = $mainNavItems->count();
+                    $overflowActiveIndices = [];
+                    foreach ($mainNavItems->values() as $idx => $itemCheck) {
+                        if ($isItemActive($itemCheck)) {
+                            $overflowActiveIndices[] = $idx;
+                        }
+                    }
+                @endphp
+                <nav
+                    x-ref="desktopNav"
+                    aria-label="Primary Navigation"
+                    class="menubar hidden xl:flex items-center justify-center flex-1 min-w-0 gap-0.5 2xl:gap-1.5 text-[12.5px] 2xl:text-[13.5px] font-medium text-[#212529] dark:text-slate-100"
+                >
+                    @foreach ($mainNavItems->values() as $navIndex => $navItem)
                         @php
                             $hasSub = is_callable([$navItem, 'hasChildren'])
                                 ? $navItem->hasChildren()
@@ -429,11 +526,14 @@
                             $dropdownKey = 'item-' . ($navItem->id ?? \Illuminate\Support\Str::slug($navItem->title));
                             $parentActive = $isItemActive($navItem);
                             $parentHash = $getHash($navItem->formatted_url ?? ($navItem->url ?? ''));
+                            $alignRight = $desktopNavCount > 4 && $navIndex >= (int) ceil($desktopNavCount / 2);
                         @endphp
 
                         @if ($hasSub)
                             <div
-                                class="relative py-3 group"
+                                data-nav-index="{{ $navIndex }}"
+                                x-show="navVisibleCount === null || {{ $navIndex }} < navVisibleCount"
+                                class="relative py-3 group shrink-0"
                                 @mouseenter="openDropdown = '{{ $dropdownKey }}'"
                                 @mouseleave="openDropdown = null"
                                 @click.outside="openDropdown === '{{ $dropdownKey }}' && (openDropdown = null)"
@@ -441,15 +541,15 @@
                                 <button
                                     type="button"
                                     @click="toggleDropdown('{{ $dropdownKey }}')"
-                                    class="flex items-center gap-1 text-[#212529] dark:text-slate-100 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:no-underline no-underline transition-colors focus:outline-none {{ $parentActive ? 'active !text-[#EF7F2E] font-bold' : '' }}"
+                                    class="inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg text-[#212529] dark:text-slate-100 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:bg-orange-50/70 dark:hover:bg-slate-800/70 hover:no-underline no-underline transition-colors focus:outline-none cursor-pointer {{ $parentActive ? 'active !text-[#EF7F2E] font-bold bg-orange-50/70 dark:bg-slate-800/70' : '' }}"
                                     :class="{
-                                        '!text-[#EF7F2E] font-semibold': openDropdown === '{{ $dropdownKey }}',
-                                        'active !text-[#EF7F2E] font-bold': isNavActive('{{ $parentHash }}', {{ $parentActive ? 'true' : 'false' }})
+                                        '!text-[#EF7F2E] font-semibold bg-orange-50/70 dark:bg-slate-800/70': openDropdown === '{{ $dropdownKey }}',
+                                        'active !text-[#EF7F2E] font-bold bg-orange-50/70 dark:bg-slate-800/70': isNavActive('{{ $parentHash }}', {{ $parentActive ? 'true' : 'false' }})
                                     }"
                                     @if ($parentActive) aria-current="page" @endif
                                 >
-                                    <span>{{ $navItem->title }}</span>
-                                    <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="{'rotate-180': openDropdown === '{{ $dropdownKey }}'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <span class="whitespace-nowrap">{{ $navItem->title }}</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="{'rotate-180': openDropdown === '{{ $dropdownKey }}'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                     </svg>
                                 </button>
@@ -462,7 +562,7 @@
                                     x-transition:leave="transition ease-in duration-100"
                                     x-transition:leave-start="opacity-100 translate-y-0"
                                     x-transition:leave-end="opacity-0 translate-y-1"
-                                    class="absolute top-full left-0 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 py-2.5 z-50 mt-1 before:absolute before:-top-3 before:left-0 before:right-0 before:h-3 before:content-['']"
+                                    class="absolute top-full {{ $alignRight ? 'right-0' : 'left-0' }} w-72 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 py-2.5 z-50 mt-1 before:absolute before:-top-3 before:left-0 before:right-0 before:h-3 before:content-['']"
                                 >
                                     @foreach ($navItem->children as $child)
                                         @php
@@ -505,29 +605,107 @@
                                 $itemHash = $getHash($navItem->formatted_url ?? ($navItem->url ?? ''));
                             @endphp
                             <a
+                                data-nav-index="{{ $navIndex }}"
+                                x-show="navVisibleCount === null || {{ $navIndex }} < navVisibleCount"
                                 href="{{ $formatNavUrl($navItem->formatted_url) }}"
                                 target="{{ $navItem->target ?? '_self' }}"
-                                class="text-[#212529] dark:text-slate-100 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:no-underline no-underline transition-colors py-2 {{ $itemActive ? 'active !text-[#EF7F2E] font-bold' : '' }}"
-                                :class="{ 'active !text-[#EF7F2E] font-bold': isNavActive('{{ $itemHash }}', {{ $itemActive ? 'true' : 'false' }}) }"
+                                class="inline-flex items-center whitespace-nowrap shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg text-[#212529] dark:text-slate-100 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:bg-orange-50/70 dark:hover:bg-slate-800/70 hover:no-underline no-underline transition-colors {{ $itemActive ? 'active !text-[#EF7F2E] font-bold bg-orange-50/70 dark:bg-slate-800/70' : '' }}"
+                                :class="{ 'active !text-[#EF7F2E] font-bold bg-orange-50/70 dark:bg-slate-800/70': isNavActive('{{ $itemHash }}', {{ $itemActive ? 'true' : 'false' }}) }"
                                 @if ($itemActive) aria-current="page" @endif
                             >
                                 {{ $navItem->title }}
                             </a>
                         @endif
                     @endforeach
+
+                    <!-- Automatic Priority+ "More" Overflow Dropdown (Only appears if links exceed available desktop width) -->
+                    @if ($desktopNavCount > 0)
+                        <div
+                            x-show="navVisibleCount !== null && navVisibleCount < {{ $desktopNavCount }}"
+                            x-cloak
+                            class="relative py-3 shrink-0"
+                            @mouseenter="openDropdown = '__more__'"
+                            @mouseleave="openDropdown = null"
+                            @click.outside="openDropdown === '__more__' && (openDropdown = null)"
+                        >
+                            <button
+                                type="button"
+                                @click="toggleDropdown('__more__')"
+                                class="inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-[#212529] dark:text-slate-100 hover:text-[#EF7F2E] dark:hover:text-[#EF7F2E] hover:bg-orange-50/70 dark:hover:bg-slate-800/70 transition-colors focus:outline-none cursor-pointer"
+                                :class="{
+                                    '!text-[#EF7F2E] font-bold bg-orange-50/70 dark:bg-slate-800/70': openDropdown === '__more__' || @js($overflowActiveIndices).some(idx => idx >= navVisibleCount)
+                                }"
+                            >
+                                <span>More</span>
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="{'rotate-180': openDropdown === '__more__'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div
+                                x-show="openDropdown === '__more__'"
+                                x-cloak
+                                x-transition:enter="transition ease-out duration-150"
+                                x-transition:enter-start="opacity-0 translate-y-1"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-100"
+                                x-transition:leave-start="opacity-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 translate-y-1"
+                                class="absolute top-full right-0 w-64 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 py-2 z-50 mt-1 before:absolute before:-top-3 before:left-0 before:right-0 before:h-3 before:content-['']"
+                            >
+                                @foreach ($mainNavItems->values() as $navIndex => $navItem)
+                                    @php
+                                        $hasSub = is_callable([$navItem, 'hasChildren'])
+                                            ? $navItem->hasChildren()
+                                            : (!empty($navItem->children) && count($navItem->children) > 0);
+                                        $overflowItemActive = $isItemActive($navItem);
+                                    @endphp
+                                    <div x-show="navVisibleCount !== null && {{ $navIndex }} >= navVisibleCount">
+                                        @if ($hasSub)
+                                            <div class="px-3.5 pt-2 pb-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                                {{ $navItem->title }}
+                                            </div>
+                                            @foreach ($navItem->children as $child)
+                                                @php
+                                                    $childActive = $isUrlActive($child->formatted_url ?? ($child->url ?? ''), $child);
+                                                @endphp
+                                                <a
+                                                    href="{{ $formatNavUrl($child->formatted_url) }}"
+                                                    target="{{ $child->target ?? '_self' }}"
+                                                    @click="closeAll()"
+                                                    class="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#212529] dark:text-slate-100 hover:bg-orange-50/70 dark:hover:bg-slate-800/80 hover:text-[#EF7F2E] rounded-lg mx-1.5 transition-colors {{ $childActive ? 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold' : '' }}"
+                                                >
+                                                    <span>{{ $child->title }}</span>
+                                                </a>
+                                            @endforeach
+                                        @else
+                                            <a
+                                                href="{{ $formatNavUrl($navItem->formatted_url) }}"
+                                                target="{{ $navItem->target ?? '_self' }}"
+                                                @click="closeAll()"
+                                                class="flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-[#212529] dark:text-slate-100 hover:bg-orange-50/70 dark:hover:bg-slate-800/80 hover:text-[#EF7F2E] rounded-lg mx-1.5 transition-colors {{ $overflowItemActive ? 'active bg-orange-50/80 dark:bg-slate-800/80 !text-[#EF7F2E] font-bold' : '' }}"
+                                            >
+                                                <span>{{ $navItem->title }}</span>
+                                            </a>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </nav>
 
                 <!-- Right Actions: Donate CTA & Mobile Hamburger -->
-                <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                     @if ($mainCtaItem)
                         <!-- CTA Button (Dynamic, matches Figma design) -->
                         <a
                             href="{{ $formatNavUrl($mainCtaItem->formatted_url) }}"
                             target="{{ $mainCtaItem->target ?? '_self' }}"
-                            class="inline-flex items-center gap-1 sm:gap-1.5 {{ ($mainCtaItem->button_style === 'orange') ? 'bg-[#EF7F2E] hover:bg-[#D96B1D]' : 'bg-[#16a34a] hover:bg-[#15803d]' }} text-white font-semibold text-[11px] min-[380px]:text-xs sm:text-sm px-2.5 min-[380px]:px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-lg shadow-xs hover:shadow transition-all whitespace-nowrap shrink-0"
+                            class="inline-flex items-center gap-1 sm:gap-1.5 {{ ($mainCtaItem->button_style === 'orange') ? 'bg-[#EF7F2E] hover:bg-[#D96B1D]' : 'bg-[#16a34a] hover:bg-[#15803d]' }} text-white font-semibold text-[11px] min-[380px]:text-xs xl:text-[13px] 2xl:text-sm px-2.5 min-[380px]:px-3.5 xl:px-4 2xl:px-5 py-1.5 sm:py-2 xl:py-2.5 rounded-lg shadow-xs hover:shadow transition-all whitespace-nowrap shrink-0"
                         >
                             <span>{{ $mainCtaItem->title }}</span>
-                            <svg class="hidden min-[360px]:inline-block w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="hidden min-[360px]:inline-block w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                         </a>
